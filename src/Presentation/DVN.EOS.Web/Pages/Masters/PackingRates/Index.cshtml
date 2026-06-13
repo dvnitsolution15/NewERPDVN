@@ -1,0 +1,32 @@
+﻿@page "/Masters/PackingRates"
+@model DVN.EOS.Web.Pages.Masters.PackingRates.PackingRatesModel
+@{ ViewData["Title"] = "Packing Rates"; ViewData["ActiveMenu"] = "MasterPackingRates"; }
+<div class="dvn-page-header"><div><div class="dvn-breadcrumb">Master Data</div>
+    <h1 class="dvn-page-title"><i class="bi bi-box me-2"></i>Packing Rates</h1>
+    <div class="dvn-page-subtitle">Packing cost per piece by category. Category 0 = applies to all.</div></div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Current Rates</h6></div>
+    <table class="table table-sm mb-0"><thead><tr><th>Category</th><th class="text-end">₹ / Piece</th><th>Domain</th><th>Effective</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Rates) {
+            <tr><td>@(r.CategoryId==0?"All Categories":Model.CatName(r.CategoryId))</td>
+                <td class="text-end fw-bold">₹@r.PricePerPieceINR.ToString("0.00")</td>
+                <td>@r.DomainId</td><td>@r.EffectiveDate.ToString("dd MMM yyyy")</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Add Packing Rate</h6></div>
+    <div class="card-body"><form method="post"><div class="row g-2">
+        <div class="col-md-3"><label class="form-label">Category (0=All)</label>
+            <input type="number" name="CategoryId" value="0" class="form-control"/></div>
+        <div class="col-md-2"><label class="form-label">₹ per Piece</label>
+            <input type="number" name="PricePerPiece" step="0.01" class="form-control" required/></div>
+        <div class="col-md-2"><label class="form-label">Domain</label>
+            <input type="number" name="DomainId" value="1" class="form-control"/></div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-plus-lg me-1"></i>Add</button></div>
+    </div></form></div>
+</div>

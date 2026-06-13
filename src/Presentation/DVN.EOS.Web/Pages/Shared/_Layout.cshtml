@@ -1,0 +1,275 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — DVN-EOS</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/dvneos.css" asp-append-version="true" />
+</head>
+<body class="dvn-body">
+
+    <!-- Top Navbar -->
+    <nav class="navbar navbar-expand-lg dvn-navbar fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand dvn-brand" href="/Dashboard">
+                <span class="dvn-logo-icon">💎</span>
+                <span class="dvn-logo-text">DVN-EOS</span>
+            </a>
+
+            <div class="navbar-nav ms-auto d-flex flex-row align-items-center gap-3">
+                <!-- Global Search -->
+                <form class="d-flex" action="/search" method="get">
+                    <div class="input-group input-group-sm">
+                        <input class="form-control dvn-search" type="search" name="q" placeholder="Search..." />
+                        <button class="btn dvn-btn-search" type="submit"><i class="bi bi-search"></i></button>
+                    </div>
+                </form>
+
+                <!-- Notifications -->
+                <a href="/notifications" class="dvn-nav-icon position-relative">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger dvn-badge" id="notif-count">0</span>
+                </a>
+
+                <!-- User Menu -->
+                <div class="dropdown">
+                    <button class="btn dvn-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle me-1"></i>
+                        <span id="user-name">@User.Identity?.Name</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dvn-dropdown">
+                        <li><a class="dropdown-item" href="/profile"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="/auth/sessions"><i class="bi bi-shield-lock me-2"></i>Active Sessions</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="/auth/logout">
+                                @Html.AntiForgeryToken()
+                                <button class="dropdown-item text-danger" type="submit">
+                                    <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar + Main Content -->
+    <div class="dvn-shell">
+        <!-- Sidebar -->
+        <aside class="dvn-sidebar" id="dvn-sidebar">
+            <nav class="dvn-sidenav">
+
+                <div class="dvn-sidenav-section">
+                    <a href="/Dashboard" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">DESIGN MASTER</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/PLM/Designs" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Designs" ? "active" : "")">
+                        <i class="bi bi-gem"></i><span>Design Master</span>
+                    </a>
+                    <a href="/PLM/Designs/Create" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "DesignCreate" ? "active" : "")">
+                        <i class="bi bi-plus-circle"></i><span>Add New Design</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">SALES</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Commercial/RFQs" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "RFQs" ? "active" : "")">
+                        <i class="bi bi-inbox"></i><span>RFQ Pipeline</span>
+                    </a>
+                    <a href="/Commercial/Inquiries" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Inquiries" ? "active" : "")">
+                        <i class="bi bi-envelope-open"></i><span>Inquiries</span>
+                    </a>
+                    <a href="/Commercial/DVNQuotations" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "DVNQuotations" ? "active" : "")">
+                        <i class="bi bi-file-text"></i><span>Quotations</span>
+                        <span style="font-size:.6rem;background:#1e4d8c;color:#fff;border-radius:3px;padding:1px 4px;margin-left:auto">QT</span>
+                    </a>
+                    <a href="/Commercial/DVNProforma" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "DVNProforma" ? "active" : "")">
+                        <i class="bi bi-file-earmark-text"></i><span>Proforma Invoice</span>
+                        <span style="font-size:.6rem;background:#1e4d8c;color:#fff;border-radius:3px;padding:1px 4px;margin-left:auto">PI</span>
+                    </a>
+                    <a href="/Commercial/DVNOrders" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "DVNOrders" ? "active" : "")">
+                        <i class="bi bi-bag-check"></i><span>Sales Orders</span>
+                    </a>
+                    <a href="/Commercial/Customers" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Customers" ? "active" : "")">
+                        <i class="bi bi-people"></i><span>Customers</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">PRODUCTION</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/MES/Board" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "ProductionBoard" ? "active" : "")">
+                        <i class="bi bi-kanban"></i><span>Production Board</span>
+                    </a>
+                    <a href="/MES/Orders" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "ProductionOrders" ? "active" : "")">
+                        <i class="bi bi-list-task"></i><span>Job Cards</span>
+                    </a>
+                    <a href="/MES/Routings" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() is "ProductionRoutings" or "Routings" ? "active" : "")">
+                        <i class="bi bi-diagram-3"></i><span>Routing Templates</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">MASTER DATA</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Masters/Categories" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterCategories" ? "active" : "")">
+                        <i class="bi bi-tags"></i><span>Category &amp; Subcategory</span>
+                    </a>
+                    <a href="/Masters/Metals" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterMetals" ? "active" : "")">
+                        <i class="bi bi-brilliance"></i><span>Metal Master</span>
+                    </a>
+                    <a href="/Masters/MetalRates" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterMetalRates" ? "active" : "")">
+                        <i class="bi bi-graph-up-arrow"></i><span>Metal Rates (Kitco)</span>
+                    </a>
+                    <a href="/Masters/PriceCalculator" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterPriceCalc" ? "active" : "")">
+                        <i class="bi bi-calculator-fill"></i><span>Price Calculator</span>
+                    </a>
+                    <a href="/Masters/StoneCalculator" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterStoneCalc" ? "active" : "")">
+                        <i class="bi bi-gem"></i><span>Stone Calculator</span>
+                    </a>
+                    <a href="/Masters/ChainCalculator" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterChainCalc" ? "active" : "")">
+                        <i class="bi bi-link-45deg"></i><span>Chain Calculator</span>
+                    </a>
+                    <a href="/Masters/FindingsCalculator" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterFindingsCalc" ? "active" : "")">
+                        <i class="bi bi-tools"></i><span>Findings Calculator</span>
+                    </a>
+                    <a href="/Masters/Stones" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterStones" ? "active" : "")">
+                        <i class="bi bi-circle-half"></i><span>Stone Master</span>
+                    </a>
+                    <a href="/Masters/StonePrices" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterStonePrices" ? "active" : "")">
+                        <i class="bi bi-table"></i><span>Stone Price Master</span>
+                    </a>
+                    <a href="/Masters/Grades" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterGrades" ? "active" : "")">
+                        <i class="bi bi-award"></i><span>Grade Master (A/B/C)</span>
+                    </a>
+                    <a href="/Masters/Domains" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterDomains" ? "active" : "")">
+                        <i class="bi bi-globe"></i><span>Website Domains</span>
+                    </a>
+                    <a href="/Masters/Vendors" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MasterVendors" ? "active" : "")">
+                        <i class="bi bi-building"></i><span>Vendors</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">METAL CONTROL</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Metal/Balances" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MetalBalances" ? "active" : "")">
+                        <i class="bi bi-currency-exchange"></i><span>Metal Balances</span>
+                    </a>
+                    <a href="/Metal/Ledger" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "MetalLedger" ? "active" : "")">
+                        <i class="bi bi-journal-text"></i><span>Metal Ledger</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">INVENTORY</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Inventory/Items" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "InventoryItems" ? "active" : "")">
+                        <i class="bi bi-list-columns-reverse"></i><span>Item Master</span>
+                    </a>
+                    <a href="/Inventory/Stock" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "StockOverview" ? "active" : "")">
+                        <i class="bi bi-boxes"></i><span>Stock Overview</span>
+                    </a>
+                    <a href="/Inventory/StoneLedger" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "StoneLedger" ? "active" : "")">
+                        <i class="bi bi-gem"></i><span>Stone Ledger</span>
+                    </a>
+                    <a href="/Inventory/Lots" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Lots" ? "active" : "")">
+                        <i class="bi bi-layers"></i><span>Lots / Batches</span>
+                    </a>
+                    <a href="/Inventory/Reservations" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Reservations" ? "active" : "")">
+                        <i class="bi bi-lock"></i><span>Reservations</span>
+                    </a>
+                    <a href="/Inventory/Shortfalls" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Shortfalls" ? "active" : "")">
+                        <i class="bi bi-exclamation-triangle"></i><span>Shortfalls</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">PROCUREMENT</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Procurement/PurchaseRequests" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "PurchaseRequests" ? "active" : "")">
+                        <i class="bi bi-file-earmark-plus"></i><span>Purchase Requests</span>
+                    </a>
+                    <a href="/Procurement/PurchaseOrders" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "PurchaseOrders" ? "active" : "")">
+                        <i class="bi bi-cart-check"></i><span>Purchase Orders</span>
+                    </a>
+                    <a href="/Procurement/GoodsReceipts" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "GoodsReceipts" ? "active" : "")">
+                        <i class="bi bi-inbox-fill"></i><span>Goods Receipts</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">WHATSAPP CRM</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/CRM/WhatsApp" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "WhatsApp" ? "active" : "")">
+                        <i class="bi bi-whatsapp" style="color:#25D366"></i><span>WhatsApp Inbox</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">FINANCE</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/Finance/Invoices" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Invoices" ? "active" : "")">
+                        <i class="bi bi-receipt"></i><span>Invoices</span>
+                    </a>
+                    <a href="/Finance/GoldLoans" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "GoldLoans" ? "active" : "")">
+                        <i class="bi bi-piggy-bank"></i><span>Gold Loans</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">HR</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/HR/Employees" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Employees" ? "active" : "")">
+                        <i class="bi bi-person-badge"></i><span>Employees</span>
+                    </a>
+                    <a href="/HR/Attendance" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Attendance" ? "active" : "")">
+                        <i class="bi bi-calendar-check"></i><span>Attendance</span>
+                    </a>
+                </div>
+
+                <div class="dvn-sidenav-label">ADMINISTRATION</div>
+                <div class="dvn-sidenav-section">
+                    <a href="/IAM/Users" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Users" ? "active" : "")">
+                        <i class="bi bi-person-gear"></i><span>Users</span>
+                    </a>
+                    <a href="/IAM/Roles" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "Roles" ? "active" : "")">
+                        <i class="bi bi-shield-check"></i><span>Roles</span>
+                    </a>
+                    <a href="/System/AuditLog" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "AuditLog" ? "active" : "")">
+                        <i class="bi bi-activity"></i><span>Audit Log</span>
+                    </a>
+                    <a href="/System/Health" class="dvn-sidenav-item @(ViewData["ActiveMenu"]?.ToString() == "SystemHealth" ? "active" : "")">
+                        <i class="bi bi-heart-pulse"></i><span>System Health</span>
+                    </a>
+                </div>
+
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="dvn-main" id="dvn-main">
+            @* Global TempData alerts shown on all pages *@
+            @if (TempData["Success"] is string success)
+            {
+                <div class="dvn-alert dvn-alert-success mb-4" data-auto-dismiss="6000">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <div>@success</div>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="dvn-alert dvn-alert-critical mb-4">
+                    <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                    <div>@error</div>
+                </div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/dvneos.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

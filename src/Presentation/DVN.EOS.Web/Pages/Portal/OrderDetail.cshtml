@@ -1,0 +1,66 @@
+@page "/portal/orders/{id:guid}"
+@model DVN.EOS.Web.Pages.Portal.PortalOrderDetailModel
+@{
+    ViewData["Title"] = $"Order {Model.Order?.OrderNumber}";
+    Layout = "_PortalLayout";
+    var o = Model.Order;
+}
+@if (o is null) { <div class="container py-4"><div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Order not found.</div></div></div> return; }
+
+<div class="portal-hero">
+    <div class="container">
+        <h1 class="portal-title">Order @o.OrderNumber</h1>
+        <p class="portal-subtitle">Placed @o.OrderDate.ToString("dd MMMM yyyy") &nbsp;|&nbsp; @o.TotalValue.ToString("N2") @o.CurrencyCode</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">Order Status</h6></div>
+                <div class="text-center py-3">
+                    <span class="dvn-badge-status @o.Status.ToLower().Replace("inproduction","in_progress").Replace("qcpassed","active") fs-6">
+                        @o.Status.Replace("InProduction","In Production").Replace("QCPassed","QC Passed").Replace("ReadyForDispatch","Ready")
+                    </span>
+                </div>
+                @{
+                    var stages = new[] { ("Confirmed",20), ("InProduction",50), ("QCPassed",80), ("Dispatched",90), ("Delivered",100) };
+                    var pct = stages.FirstOrDefault(s => s.Item1 == o.Status).Item2;
+                    if (pct == 0) pct = 10;
+                }
+                <div class="dvn-progress mx-3 mb-2"><div class="dvn-progress-bar" style="width:@pct%"></div></div>
+                <div class="small text-muted text-center">Production Progress</div>
+
+                <hr />
+                <table class="w-100 small">
+                    <tr><td class="text-muted py-1">Order Date</td><td>@o.OrderDate.ToString("dd MMM yyyy")</td></tr>
+                    <tr><td class="text-muted py-1">Delivery Date</td><td class="fw-bold">@(o.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "TBD")</td></tr>
+                    <tr><td class="text-muted py-1">Total Value</td><td class="fw-bold">@o.TotalValue.ToString("N2") @o.CurrencyCode</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">Order Lines</h6></div>
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead><tr><th>Product</th><th>Spec</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
+                        <tbody>
+                            @foreach (var line in o.LineItems)
+                            {
+                                <tr>
+                                    <td><strong>@line.ProductDescription</strong></td>
+                                    <td><small>@(line.MetalSpec ?? "") @(line.StoneSpec ?? "")</small></td>
+                                    <td>@line.Quantity</td>
+                                    <td>@line.UnitPrice.ToString("N2")</td>
+                                    <td class="fw-bold">@line.TotalPrice.ToString("N2") @line.CurrencyCode</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

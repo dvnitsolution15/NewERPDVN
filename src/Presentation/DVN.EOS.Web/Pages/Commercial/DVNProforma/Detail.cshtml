@@ -1,0 +1,158 @@
+@page "/Commercial/DVNProforma/{id:int}"
+@model DVN.EOS.Web.Pages.Commercial.DVNProforma.PIDetailModel
+@{ ViewData["Title"] = $"PI {Model.PI?.PINo}"; ViewData["ActiveMenu"] = "DVNProforma";
+   ViewData["InquiryImages"] = Model.InquiryImages;
+   ViewData["InquirySpecs"]  = Model.InquirySpecs; }
+@if (Model.PI is null) { <div class="alert alert-danger">Not found.</div> return; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNProforma">Proforma Invoices</a></div>
+        <h1 class="dvn-page-title"><span class="badge bg-info text-dark me-2">@Model.PI.PINo</span>@Model.PI.CustomerName</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <span class="dvn-badge-status @(Model.PI.Status=="Accepted"?"active":Model.PI.Status=="Cancelled"?"red":"inactive")">@Model.PI.Status</span>
+        <a href="?handler=DownloadExcel" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+        </a>
+        @if (Model.ExistingOrder is not null) {
+            <a href="/Commercial/DVNOrders/@Model.ExistingOrder.DvnOrderId" class="btn btn-outline-success">
+                <i class="bi bi-bag-check-fill me-1"></i>Order @Model.ExistingOrder.OrderNo
+            </a>
+        } else {
+            <a href="/Commercial/DVNOrders/Create?piId=@Model.PI.PIId" class="btn btn-dvn-navy">
+                <i class="bi bi-bag-check me-1"></i>Confirm Order
+            </a>
+        }
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Sub Total</div>
+            <div class="fw-bold">$@Model.PI.SubTotalUSD.ToString("N2")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Shipping + Other</div>
+            <div class="fw-bold">$@((Model.PI.ShippingChargesUSD + Model.PI.OtherChargesUSD).ToString("N2"))</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3 border-success">
+            <div class="text-muted small">TOTAL PAYABLE</div>
+            <div class="fw-bold fs-4 text-success">$@Model.PI.TotalPayableUSD.ToString("N2")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Advance @Model.PI.AdvanceRequiredPct%</div>
+            <div class="fw-bold text-warning">$@(Model.PI.AdvanceAmountUSD?.ToString("N2") ?? "0.00")</div>
+        </div>
+    </div>
+</div>
+
+<!-- Bill To + Shipment -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Bill To</h6></div>
+            <div class="card-body">
+                <strong>@Model.PI.CustomerName</strong><br/>
+                @Model.PI.CustomerAddress<br/>
+                @Model.PI.CustomerCity, @Model.PI.CustomerCountry
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Shipment</h6></div>
+            <div class="card-body">
+                <div><strong>Terms:</strong> @Model.PI.ShippingTerms</div>
+                <div><strong>Port of Loading:</strong> @Model.PI.PortOfLoading</div>
+                <div><strong>Port of Discharge:</strong> @Model.PI.PortOfDischarge</div>
+                <div><strong>Expected Delivery:</strong> @(Model.PI.ExpectedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</div>
+                @if (Model.LinkedQuotations.Any()) {
+                    <div class="mt-2"><strong>Ref. Quotation@(Model.LinkedQuotations.Count > 1 ? "s" : ""):</strong>
+                        @foreach (var q in Model.LinkedQuotations) {
+                            <a href="/Commercial/DVNQuotations/@q.QuotationId" class="text-decoration-none fw-bold me-2">@q.QuotationNo</a>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Line Items -->
+<div class="dvn-card mb-3">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Line Items</h6></div>
+    <div style="overflow-x:auto">
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr><th>#</th><th>SKU</th><th>Description</th><th>Metal</th><th>Size</th><th>Qty</th><th>Pcs</th><th>HS Code</th><th class="text-end">$/pc</th><th class="text-end">Total $</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.PI.Lines.OrderBy(x => x.Sequence))
+                {
+                    <tr>
+                        <td>@l.Sequence</td>
+                        <td>@if (!string.IsNullOrEmpty(l.DesignSKU)) { <span class="badge bg-dark">@l.DesignSKU</span> }</td>
+                        <td>@l.Description</td>
+                        <td>@l.MetalSpec</td>
+                        <td>@(l.Size ?? "—")</td>
+                        <td>@l.Quantity @l.Unit</td>
+                        <td class="fw-bold">@l.TotalPcs</td>
+                        <td><small class="text-muted">@l.HSCode</small></td>
+                        <td class="text-end">$@l.UnitPriceUSD.ToString("N2")</td>
+                        <td class="text-end fw-bold">$@l.TotalPriceUSD.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light"><td colspan="9" class="text-end text-muted">Sub Total</td><td class="text-end">$@Model.PI.SubTotalUSD.ToString("N2")</td></tr>
+                <tr class="table-light"><td colspan="9" class="text-end text-muted">Shipping</td><td class="text-end">$@Model.PI.ShippingChargesUSD.ToString("N2")</td></tr>
+                <tr class="table-light fw-bold"><td colspan="9" class="text-end">TOTAL PAYABLE</td><td class="text-end text-success">$@Model.PI.TotalPayableUSD.ToString("N2")</td></tr>
+                <tr class="table-warning"><td colspan="9" class="text-end">Advance (@Model.PI.AdvanceRequiredPct%)</td><td class="text-end fw-bold">$@(Model.PI.AdvanceAmountUSD?.ToString("N2") ?? "0.00")</td></tr>
+                <tr class="table-light"><td colspan="9" class="text-end text-muted">Balance Due</td><td class="text-end">$@(Model.PI.BalanceDueUSD?.ToString("N2") ?? "0.00")</td></tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.PI.BankingDetails))
+{
+    <div class="dvn-card mb-3">
+        <div class="dvn-card-header"><h6 class="dvn-card-title">Banking Details</h6></div>
+        <div class="card-body"><pre class="mb-0" style="font-size:.85rem">@Model.PI.BankingDetails</pre></div>
+    </div>
+}
+
+<!-- Design Reference Images from Inquiry -->
+<partial name="_InquiryImagesGallery" />
+
+<div class="d-flex gap-2 mt-4">
+    <form method="post" asp-page-handler="Accept">
+        <button class="btn btn-success">Mark Accepted</button>
+    </form>
+    <form method="post" asp-page-handler="Cancel">
+        <button class="btn btn-outline-danger">Cancel PI</button>
+    </form>
+    <a href="?handler=DownloadExcel" class="btn btn-outline-success ms-auto">
+        <i class="bi bi-file-earmark-excel me-1"></i>Download Excel for Client
+    </a>
+    @if (Model.ExistingOrder is not null) {
+        <a href="/Commercial/DVNOrders/@Model.ExistingOrder.DvnOrderId" class="btn btn-outline-success">
+            <i class="bi bi-bag-check-fill me-1"></i>Order @Model.ExistingOrder.OrderNo
+        </a>
+    } else {
+        <a href="/Commercial/DVNOrders/Create?piId=@Model.PI.PIId" class="btn btn-dvn-navy">
+            <i class="bi bi-bag-check me-1"></i>Confirm Order
+        </a>
+    }
+</div>

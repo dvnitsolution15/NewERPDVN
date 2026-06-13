@@ -1,0 +1,466 @@
+2026-06-06 12:07:41.510 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 12:07:41.528 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-06 12:07:41.534 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-06 12:07:41.555 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-06 12:07:41.561 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 12:07:41.561 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-06 12:07:41.562 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-06 12:07:41.565 +05:30 [INF] Applying migration '20260606063729_DVNInquiryImageSpecId'.
+2026-06-06 12:07:41.626 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [sales].[InquiryImages] ADD [SpecId] int NULL;
+2026-06-06 12:07:41.626 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InquiryImages_SpecId] ON [sales].[InquiryImages] ([SpecId]);
+2026-06-06 12:07:41.628 +05:30 [ERR] Failed executing DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [sales].[InquiryImages] ADD CONSTRAINT [FK_InquiryImages_InquirySpecs_SpecId] FOREIGN KEY ([SpecId]) REFERENCES [sales].[InquirySpecs] ([SpecId]) ON DELETE SET NULL;
+2026-06-06 12:10:01.390 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 12:10:01.416 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-06 12:10:01.420 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-06 12:10:20.724 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 12:10:20.742 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-06 12:10:20.748 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-06 12:10:20.770 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-06 12:10:20.774 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 12:10:20.775 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-06 12:10:20.776 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-06 12:10:20.779 +05:30 [INF] Applying migration '20260606064014_DVNInquiryImageSpecId'.
+2026-06-06 12:10:20.837 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [sales].[InquiryImages] ADD [SpecId] int NULL;
+2026-06-06 12:10:20.838 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InquiryImages_SpecId] ON [sales].[InquiryImages] ([SpecId]);
+2026-06-06 12:10:20.839 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [sales].[InquiryImages] ADD CONSTRAINT [FK_InquiryImages_InquirySpecs_SpecId] FOREIGN KEY ([SpecId]) REFERENCES [sales].[InquirySpecs] ([SpecId]);
+2026-06-06 12:10:20.840 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260606064014_DVNInquiryImageSpecId', N'9.0.6');
+2026-06-06 12:10:20.843 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result
+2026-06-06 16:52:42.038 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:42.054 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:42.054 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.341 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.356 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.356 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.827 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.827 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:52:53.827 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:12.703 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:12.718 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:12.718 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:13.269 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 16:53:13.278 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-06 16:53:13.282 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-06 16:53:25.817 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:25.831 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:25.831 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:38.515 +05:30 [WRN] The 'InventoryBaseUnit' property 'BaseUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'Gram', since this is the CLR default for the 'InventoryBaseUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:38.530 +05:30 [WRN] The 'InventoryCostUnit' property 'CostUnit' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'PerGram', since this is the CLR default for the 'InventoryCostUnit' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:38.530 +05:30 [WRN] The 'InventoryItemType' property 'ItemType' on entity type 'InventoryItem' is configured with a database-generated default, but has no configured sentinel value. The database-generated default will always be used for inserts when the property has the value 'RawMetal', since this is the CLR default for the 'InventoryItemType' type. Consider using a nullable type, using a nullable backing field, or setting the sentinel value for the property to ensure the database default is used when, and only when, appropriate. See https://aka.ms/efcore-docs-default-values for more information.
+2026-06-06 16:53:38.936 +05:30 [INF] Executed DbCommand (8ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 16:53:38.940 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-06 16:53:38.946 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-06 16:53:38.969 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-06 16:53:38.972 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-06 16:53:38.973 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-06 16:53:38.974 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-06 16:53:38.977 +05:30 [INF] Applying migration '20260606112326_DVNInventoryPhase1'.
+2026-06-06 16:53:39.084 +05:30 [INF] Executed DbCommand (20ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @var sysname;
+SELECT @var = [d].[name]
+FROM [sys].[default_constraints] [d]
+INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+WHERE ([d].[parent_object_id] = OBJECT_ID(N'[inventory].[StockBalances]') AND [c].[name] = N'CurrentWeightGrams');
+IF @var IS NOT NULL EXEC(N'ALTER TABLE [inventory].[StockBalances] DROP CONSTRAINT [' + @var + '];');
+ALTER TABLE [inventory].[StockBalances] ALTER COLUMN [CurrentWeightGrams] decimal(14,4) NOT NULL;
+2026-06-06 16:53:39.090 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @var1 sysname;
+SELECT @var1 = [d].[name]
+FROM [sys].[default_constraints] [d]
+INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+WHERE ([d].[parent_object_id] = OBJECT_ID(N'[inventory].[StockBalances]') AND [c].[name] = N'CurrentQty');
+IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [inventory].[StockBalances] DROP CONSTRAINT [' + @var1 + '];');
+ALTER TABLE [inventory].[StockBalances] ALTER COLUMN [CurrentQty] decimal(14,4) NOT NULL;
+2026-06-06 16:53:39.091 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [CurrentPureGrams] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.091 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [CurrentWeightCarats] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.092 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [ReservedPureGrams] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.092 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [ReservedQty] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.093 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [ReservedWeightCarats] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.093 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [ReservedWeightGrams] decimal(14,4) NOT NULL DEFAULT 0.0;
+2026-06-06 16:53:39.094 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[StockBalances] ADD [RowVersion] rowversion NOT NULL;
+2026-06-06 16:53:39.094 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [metal].[MetalLedgerEntries] ADD [LotId] bigint NULL;
+2026-06-06 16:53:39.095 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [metal].[MetalLedgerEntries] ADD [PieceCount] int NULL;
+2026-06-06 16:53:39.095 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [BaseUnit] nvarchar(10) NOT NULL DEFAULT ('Piece');
+2026-06-06 16:53:39.096 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [ClarityId] int NULL;
+2026-06-06 16:53:39.096 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [ColorId] int NULL;
+2026-06-06 16:53:39.097 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [CostUnit] nvarchar(15) NOT NULL DEFAULT ('PerPiece');
+2026-06-06 16:53:39.097 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [DesignId] uniqueidentifier NULL;
+2026-06-06 16:53:39.097 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [FinenessPpM] decimal(6,1) NULL;
+2026-06-06 16:53:39.098 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [ItemType] nvarchar(30) NOT NULL DEFAULT ('Consumable');
+2026-06-06 16:53:39.099 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [RowVersion] rowversion NOT NULL;
+2026-06-06 16:53:39.099 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [ShapeId] int NULL;
+2026-06-06 16:53:39.100 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [SizeId] int NULL;
+2026-06-06 16:53:39.100 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+ALTER TABLE [inventory].[InventoryItems] ADD [StoneId] int NULL;
+2026-06-06 16:53:39.101 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[GoodsReceiptNotes] (
+    [Id] uniqueidentifier NOT NULL,
+    [GRNNumber] nvarchar(30) NOT NULL,
+    [POId] uniqueidentifier NOT NULL,
+    [VendorId] uniqueidentifier NOT NULL,
+    [GRNDate] date NOT NULL,
+    [Status] nvarchar(20) NOT NULL,
+    [InspectionResult] nvarchar(30) NOT NULL,
+    [QualityInspectionId] uniqueidentifier NULL,
+    [Notes] nvarchar(1000) NULL,
+    [PostedBy] uniqueidentifier NULL,
+    [PostedAt] datetimeoffset NULL,
+    [RowVersion] rowversion NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [CreatedAt] datetimeoffset NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [UpdatedAt] datetimeoffset NOT NULL,
+    [UpdatedBy] uniqueidentifier NOT NULL,
+    [IsDeleted] bit NOT NULL,
+    [DeletedAt] datetimeoffset NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_GoodsReceiptNotes] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.102 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [inventory].[InventoryLots] (
+    [Id] bigint NOT NULL IDENTITY,
+    [TenantId] uniqueidentifier NOT NULL,
+    [ItemId] uniqueidentifier NOT NULL,
+    [LotNumber] nvarchar(50) NOT NULL,
+    [ReceiptDate] datetimeoffset NOT NULL,
+    [VendorId] uniqueidentifier NULL,
+    [GRNId] uniqueidentifier NULL,
+    [GRNLineId] int NULL,
+    [QtyReceived] decimal(14,4) NOT NULL,
+    [WeightGramsReceived] decimal(14,4) NOT NULL,
+    [WeightCaratsReceived] decimal(14,4) NOT NULL,
+    [RemainingQty] decimal(14,4) NOT NULL,
+    [RemainingWeightGrams] decimal(14,4) NOT NULL,
+    [RemainingWeightCarats] decimal(14,4) NOT NULL,
+    [UnitCost] decimal(18,4) NOT NULL,
+    [CostCurrency] nvarchar(3) NOT NULL,
+    [CostUnit] nvarchar(20) NOT NULL,
+    [Status] nvarchar(20) NOT NULL,
+    [Notes] nvarchar(500) NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [CreatedAt] datetimeoffset NOT NULL,
+    CONSTRAINT [PK_InventoryLots] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.102 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [inventory].[InventoryReservations] (
+    [Id] uniqueidentifier NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [ItemId] uniqueidentifier NOT NULL,
+    [LotId] bigint NULL,
+    [SalesOrderId] int NOT NULL,
+    [SalesOrderLineId] int NOT NULL,
+    [ProductionOrderId] uniqueidentifier NULL,
+    [ReservedQty] decimal(14,4) NOT NULL,
+    [ReservedWeightGrams] decimal(14,4) NOT NULL,
+    [ReservedWeightCarats] decimal(14,4) NOT NULL,
+    [ReservedPureGrams] decimal(14,4) NOT NULL,
+    [Status] nvarchar(20) NOT NULL,
+    [Notes] nvarchar(500) NULL,
+    [ReservedBy] uniqueidentifier NOT NULL,
+    [ReservedAt] datetimeoffset NOT NULL,
+    [IssuedBy] uniqueidentifier NULL,
+    [IssuedAt] datetimeoffset NULL,
+    [ReleasedBy] uniqueidentifier NULL,
+    [ReleasedAt] datetimeoffset NULL,
+    [RowVersion] rowversion NOT NULL,
+    CONSTRAINT [PK_InventoryReservations] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.103 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [costing].[PILineAnnexures] (
+    [Id] uniqueidentifier NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [PILineId] int NOT NULL,
+    [PIId] int NOT NULL,
+    [ComponentType] nvarchar(50) NOT NULL,
+    [Description] nvarchar(300) NOT NULL,
+    [GrossWeightGrams] decimal(12,4) NULL,
+    [FinenessPpM] decimal(6,1) NULL,
+    [PureWeightGrams] decimal(12,4) NULL,
+    [Pieces] int NULL,
+    [WeightCarats] decimal(10,4) NULL,
+    [UnitCost] decimal(18,4) NOT NULL,
+    [CostUnit] nvarchar(20) NOT NULL,
+    [CostCurrency] nvarchar(3) NOT NULL,
+    [TotalCostPerPc] decimal(18,4) NOT NULL,
+    [Quantity] int NOT NULL,
+    [TotalCostForLine] decimal(18,4) NOT NULL,
+    [MetalRateSnapshotId] uniqueidentifier NULL,
+    [IncludedInCeiling] bit NOT NULL,
+    [LockedAt] datetimeoffset NOT NULL,
+    [LockedBy] uniqueidentifier NOT NULL,
+    CONSTRAINT [PK_PILineAnnexures] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.104 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[PurchaseOrders] (
+    [Id] uniqueidentifier NOT NULL,
+    [PONumber] nvarchar(30) NOT NULL,
+    [VendorId] uniqueidentifier NOT NULL,
+    [PRId] uniqueidentifier NULL,
+    [Currency] nvarchar(3) NOT NULL,
+    [ExchangeRate] decimal(18,6) NOT NULL,
+    [PaymentTerms] nvarchar(200) NULL,
+    [DeliveryTerms] nvarchar(200) NULL,
+    [ExpectedDeliveryDate] date NULL,
+    [Status] nvarchar(30) NOT NULL,
+    [TotalValue] decimal(18,4) NOT NULL,
+    [Notes] nvarchar(1000) NULL,
+    [CostCeilingCheckPassed] bit NOT NULL,
+    [CostCeilingOverrideBy] uniqueidentifier NULL,
+    [CostCeilingOverrideAt] datetimeoffset NULL,
+    [CostCeilingOverrideReason] nvarchar(1000) NULL,
+    [ApprovedBy] uniqueidentifier NULL,
+    [ApprovedAt] datetimeoffset NULL,
+    [SentAt] datetimeoffset NULL,
+    [RowVersion] rowversion NOT NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [CreatedAt] datetimeoffset NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [UpdatedAt] datetimeoffset NOT NULL,
+    [UpdatedBy] uniqueidentifier NOT NULL,
+    [IsDeleted] bit NOT NULL,
+    [DeletedAt] datetimeoffset NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_PurchaseOrders] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.105 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[PurchaseRequests] (
+    [Id] uniqueidentifier NOT NULL,
+    [PRNumber] nvarchar(30) NOT NULL,
+    [Department] nvarchar(100) NOT NULL,
+    [Priority] nvarchar(20) NOT NULL,
+    [Status] nvarchar(20) NOT NULL,
+    [ApprovedBy] uniqueidentifier NULL,
+    [ApprovedAt] datetimeoffset NULL,
+    [Notes] nvarchar(1000) NULL,
+    [TenantId] uniqueidentifier NOT NULL,
+    [CreatedAt] datetimeoffset NOT NULL,
+    [CreatedBy] uniqueidentifier NOT NULL,
+    [UpdatedAt] datetimeoffset NOT NULL,
+    [UpdatedBy] uniqueidentifier NOT NULL,
+    [IsDeleted] bit NOT NULL,
+    [DeletedAt] datetimeoffset NULL,
+    [DeletedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_PurchaseRequests] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.105 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [inventory].[StoneLedger] (
+    [Id] bigint NOT NULL IDENTITY,
+    [TenantId] uniqueidentifier NOT NULL,
+    [StoneId] int NOT NULL,
+    [ShapeId] int NOT NULL,
+    [SizeId] int NOT NULL,
+    [ColorId] int NOT NULL,
+    [ClarityId] int NOT NULL,
+    [MovementType] nvarchar(30) NOT NULL,
+    [Pieces] int NOT NULL,
+    [Carats] decimal(14,4) NOT NULL,
+    [Grams] decimal(14,4) NOT NULL,
+    [LotId] bigint NULL,
+    [ReferenceType] nvarchar(100) NOT NULL,
+    [ReferenceId] nvarchar(100) NULL,
+    [Notes] nvarchar(1000) NULL,
+    [EntryAt] datetimeoffset NOT NULL,
+    [EnteredBy] uniqueidentifier NOT NULL,
+    CONSTRAINT [PK_StoneLedger] PRIMARY KEY ([Id])
+);
+2026-06-06 16:53:39.106 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[GRNLines] (
+    [Id] uniqueidentifier NOT NULL,
+    [GRNId] uniqueidentifier NOT NULL,
+    [POLineId] uniqueidentifier NOT NULL,
+    [ItemId] uniqueidentifier NOT NULL,
+    [ReceivedQty] decimal(14,4) NOT NULL,
+    [ReceivedWeightGrams] decimal(14,4) NOT NULL,
+    [ReceivedWeightCarats] decimal(14,4) NOT NULL,
+    [ActualUnitCost] decimal(18,4) NOT NULL,
+    [CostUnit] nvarchar(20) NOT NULL,
+    [CostCurrency] nvarchar(3) NOT NULL,
+    [LotId] bigint NULL,
+    [AnnexureCeiling] decimal(18,4) NULL,
+    [CeilingBreached] bit NOT NULL,
+    [OverrideApprovedBy] uniqueidentifier NULL,
+    [OverrideApprovedAt] datetimeoffset NULL,
+    [OverrideReason] nvarchar(1000) NULL,
+    CONSTRAINT [PK_GRNLines] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_GRNLines_GoodsReceiptNotes_GRNId] FOREIGN KEY ([GRNId]) REFERENCES [procurement].[GoodsReceiptNotes] ([Id]) ON DELETE CASCADE
+);
+2026-06-06 16:53:39.107 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[PurchaseOrderLines] (
+    [Id] uniqueidentifier NOT NULL,
+    [POId] uniqueidentifier NOT NULL,
+    [PRLineId] uniqueidentifier NULL,
+    [ItemId] uniqueidentifier NOT NULL,
+    [Description] nvarchar(500) NOT NULL,
+    [OrderedQty] decimal(14,4) NOT NULL,
+    [OrderedWeightGrams] decimal(14,4) NOT NULL,
+    [OrderedWeightCarats] decimal(14,4) NOT NULL,
+    [UOM] nvarchar(20) NOT NULL,
+    [UnitCost] decimal(18,4) NOT NULL,
+    [CostUnit] nvarchar(20) NOT NULL,
+    [CostCurrency] nvarchar(3) NOT NULL,
+    [TotalCost] decimal(18,4) NOT NULL,
+    [ReceivedQty] decimal(14,4) NOT NULL,
+    [ReceivedWeightGrams] decimal(14,4) NOT NULL,
+    [LineStatus] nvarchar(30) NOT NULL,
+    [AnnexureCeilingValue] decimal(18,4) NULL,
+    [CeilingCurrency] nvarchar(3) NULL,
+    [CeilingBreached] bit NOT NULL,
+    CONSTRAINT [PK_PurchaseOrderLines] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_PurchaseOrderLines_PurchaseOrders_POId] FOREIGN KEY ([POId]) REFERENCES [procurement].[PurchaseOrders] ([Id]) ON DELETE CASCADE
+);
+2026-06-06 16:53:39.108 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [procurement].[PurchaseRequestLines] (
+    [Id] uniqueidentifier NOT NULL,
+    [PRId] uniqueidentifier NOT NULL,
+    [ItemId] uniqueidentifier NOT NULL,
+    [Description] nvarchar(500) NOT NULL,
+    [RequiredQty] decimal(14,4) NOT NULL,
+    [RequiredWeightGrams] decimal(14,4) NOT NULL,
+    [RequiredWeightCarats] decimal(14,4) NOT NULL,
+    [UOM] nvarchar(20) NOT NULL,
+    [RequiredByDate] date NULL,
+    [SalesOrderId] int NULL,
+    [ProductionOrderId] uniqueidentifier NULL,
+    [SuggestedVendorId] uniqueidentifier NULL,
+    [EstimatedUnitCost] decimal(18,4) NULL,
+    [CostCurrency] nvarchar(3) NULL,
+    [Status] nvarchar(30) NOT NULL,
+    CONSTRAINT [PK_PurchaseRequestLines] PRIMARY KEY ([Id]),
+    CONSTRAINT [FK_PurchaseRequestLines_PurchaseRequests_PRId] FOREIGN KEY ([PRId]) REFERENCES [procurement].[PurchaseRequests] ([Id]) ON DELETE CASCADE
+);
+2026-06-06 16:53:39.109 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InventoryItems_TenantId_ItemType] ON [inventory].[InventoryItems] ([TenantId], [ItemType]);
+2026-06-06 16:53:39.109 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_GoodsReceiptNotes_TenantId_GRNNumber] ON [procurement].[GoodsReceiptNotes] ([TenantId], [GRNNumber]);
+2026-06-06 16:53:39.110 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_GoodsReceiptNotes_TenantId_POId] ON [procurement].[GoodsReceiptNotes] ([TenantId], [POId]);
+2026-06-06 16:53:39.110 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_GRNLines_GRNId] ON [procurement].[GRNLines] ([GRNId]);
+2026-06-06 16:53:39.111 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InventoryLots_TenantId_ItemId_Status] ON [inventory].[InventoryLots] ([TenantId], [ItemId], [Status]);
+2026-06-06 16:53:39.111 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_InventoryLots_TenantId_LotNumber] ON [inventory].[InventoryLots] ([TenantId], [LotNumber]);
+2026-06-06 16:53:39.111 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InventoryReservations_TenantId_ItemId_Status] ON [inventory].[InventoryReservations] ([TenantId], [ItemId], [Status]);
+2026-06-06 16:53:39.112 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_InventoryReservations_TenantId_SalesOrderId_Status] ON [inventory].[InventoryReservations] ([TenantId], [SalesOrderId], [Status]);
+2026-06-06 16:53:39.113 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PILineAnnexures_PIId] ON [costing].[PILineAnnexures] ([PIId]);
+2026-06-06 16:53:39.113 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PILineAnnexures_PILineId] ON [costing].[PILineAnnexures] ([PILineId]);
+2026-06-06 16:53:39.114 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PurchaseOrderLines_POId] ON [procurement].[PurchaseOrderLines] ([POId]);
+2026-06-06 16:53:39.114 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_PurchaseOrders_TenantId_PONumber] ON [procurement].[PurchaseOrders] ([TenantId], [PONumber]);
+2026-06-06 16:53:39.114 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PurchaseOrders_TenantId_Status] ON [procurement].[PurchaseOrders] ([TenantId], [Status]);
+2026-06-06 16:53:39.115 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PurchaseRequestLines_PRId] ON [procurement].[PurchaseRequestLines] ([PRId]);
+2026-06-06 16:53:39.115 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_PurchaseRequests_TenantId_PRNumber] ON [procurement].[PurchaseRequests] ([TenantId], [PRNumber]);
+2026-06-06 16:53:39.115 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_PurchaseRequests_TenantId_Status] ON [procurement].[PurchaseRequests] ([TenantId], [Status]);
+2026-06-06 16:53:39.116 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StoneLedger_TenantId_ReferenceType_ReferenceId] ON [inventory].[StoneLedger] ([TenantId], [ReferenceType], [ReferenceId]);
+2026-06-06 16:53:39.116 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StoneLedger_TenantId_StoneId_ShapeId_SizeId_ColorId_ClarityId_EntryAt] ON [inventory].[StoneLedger] ([TenantId], [StoneId], [ShapeId], [SizeId], [ColorId], [ClarityId], [EntryAt]);
+2026-06-06 16:53:39.116 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260606112326_DVNInventoryPhase1', N'9.0.6');
+2026-06-06 16:53:39.119 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result

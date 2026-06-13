@@ -1,0 +1,102 @@
+@page "/Procurement/Vendors/Create"
+@model DVN.EOS.Web.Pages.Procurement.Vendors.CreateModel
+@{
+    ViewData["Title"] = "New Vendor";
+    ViewData["ActiveMenu"] = "Vendors";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Procurement/Vendors">Vendors</a> / New Vendor</div>
+        <h1 class="dvn-page-title">Register New Vendor</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="dvn-card" style="max-width:700px">
+    <form method="post">
+        <div class="row g-3 mb-3">
+            <div class="col-md-8">
+                <label class="dvn-form-label">Legal Name *</label>
+                <input asp-for="LegalName" class="dvn-input" placeholder="Full legal company name" required />
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Category *</label>
+                <select asp-for="Category" class="dvn-input" required>
+                    <option value="">Select...</option>
+                    <option value="MetalSupplier">Metal Supplier</option>
+                    <option value="StoneDealer">Stone Dealer</option>
+                    <option value="FindingSupplier">Finding Supplier</option>
+                    <option value="PackagingSupplier">Packaging</option>
+                    <option value="ChemicalSupplier">Chemicals / Plating</option>
+                    <option value="MoldMaker">Mold Maker</option>
+                    <option value="ServiceProvider">Service Provider</option>
+                    <option value="FreightForwarder">Freight Forwarder</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Trading Name</label>
+                <input asp-for="TradeName" class="dvn-input" placeholder="Brand / trading name" />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Country</label>
+                <input asp-for="Country" class="dvn-input" placeholder="e.g. India, China, Thailand" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="dvn-form-label">Currency</label>
+                <select asp-for="CurrencyCode" class="dvn-input">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="INR">INR</option>
+                    <option value="CNY">CNY</option>
+                    <option value="THB">THB</option>
+                    <option value="AED">AED</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Payment Terms</label>
+                <select asp-for="PaymentTerms" class="dvn-input">
+                    <option value="">Select...</option>
+                    <option value="Advance">Full Advance</option>
+                    <option value="Net30">Net 30 Days</option>
+                    <option value="Net60">Net 60 Days</option>
+                    <option value="50-50">50/50</option>
+                    <option value="LC">Letter of Credit</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Tax ID / GST</label>
+                <input asp-for="TaxId" class="dvn-input" placeholder="Tax / GST registration number" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Primary Contact</label>
+                <input asp-for="ContactName" class="dvn-input" placeholder="Contact person name" />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Contact Email</label>
+                <input asp-for="ContactEmail" type="email" class="dvn-input" placeholder="contact@vendor.com" />
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-dvn-primary">
+                <i class="bi bi-building me-1"></i>Register Vendor
+            </button>
+            <a href="/Procurement/Vendors" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

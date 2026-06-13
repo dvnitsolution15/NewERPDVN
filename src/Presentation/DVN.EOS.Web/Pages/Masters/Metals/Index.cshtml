@@ -1,0 +1,284 @@
+@page "/Masters/Metals"
+@model DVN.EOS.Web.Pages.Masters.Metals.IndexModel
+@{
+    ViewData["Title"] = "Metal Master";
+    ViewData["ActiveMenu"] = "MasterMetals";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-brilliance me-2"></i>Metal Master</h4>
+    </div>
+
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success alert-dismissible fade show py-2"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show py-2"><i class="bi bi-x-circle me-2"></i>@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+    <ul class="nav nav-tabs mb-3" id="metalTabs">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-metals">Metals</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-karats">Karats</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-tones">Tones</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-chartvalues">Chart Values</a></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Metals Tab -->
+        <div class="tab-pane fade show active" id="tab-metals">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Metals</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Code</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var m in Model.Metals)
+                            {
+                                <tr class="@(m.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@m.MetalId</td>
+                                    <td>@m.MetalName</td>
+                                    <td><code>@m.MetalCode</code></td>
+                                    <td>@(m.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditMetal',{editMetalId:@m.MetalId,editMetalName:'@m.MetalName.Replace("'","\\'")',editMetalCode:'@(m.MetalCode?.Replace("'","\\'") ?? "")'})">
+                                            <i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleMetal" class="d-inline">
+                                            <input type="hidden" name="id" value="@m.MetalId" />
+                                            <button type="submit" class="btn btn-xs @(m.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="@(m.IsActive ? "Deactivate" : "Activate")"><i class="bi bi-@(m.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddMetal" class="row g-2">
+                        <div class="col-5"><input type="text" name="metalName" class="form-control form-control-sm" placeholder="Metal name" required maxlength="50" /></div>
+                        <div class="col-3"><input type="text" name="metalCode" class="form-control form-control-sm" placeholder="Code (AU)" maxlength="10" /></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Karats Tab -->
+        <div class="tab-pane fade" id="tab-karats">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Metal Karats</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Metal</th><th>Karat</th><th>Purity</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var k in Model.Karats)
+                            {
+                                var kvStr = k.KaratValue.ToString("0.0000").Replace(',','.');
+                                <tr class="@(k.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@k.KaratId</td>
+                                    <td>@(Model.Metals.FirstOrDefault(m => m.MetalId == k.MetalId)?.MetalName ?? "-")</td>
+                                    <td><strong>@k.KaratName</strong></td>
+                                    <td>@kvStr</td>
+                                    <td>@(k.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditKarat',{editKaratId:@k.KaratId,editKaratName:'@k.KaratName.Replace("'","\\'")',editKaratValue:@kvStr})">
+                                            <i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleKarat" class="d-inline">
+                                            <input type="hidden" name="id" value="@k.KaratId" />
+                                            <button type="submit" class="btn btn-xs @(k.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(k.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddKarat" class="row g-2">
+                        <div class="col-3">
+                            <select name="metalId" class="form-select form-select-sm" required>
+                                <option value="">Metal...</option>
+                                @foreach (var m in Model.Metals.Where(m => m.IsActive)) { <option value="@m.MetalId">@m.MetalName</option> }
+                            </select>
+                        </div>
+                        <div class="col-3"><input type="text" name="karatName" class="form-control form-control-sm" placeholder="18K" required maxlength="20" /></div>
+                        <div class="col-3"><input type="number" name="karatValue" step="0.0001" min="0" max="1" class="form-control form-control-sm" placeholder="0.7500" required /></div>
+                        <div class="col-3"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tones Tab -->
+        <div class="tab-pane fade" id="tab-tones">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Metal Tones</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Tone</th><th>Color</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var t in Model.Tones)
+                            {
+                                <tr class="@(t.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@t.ToneId</td>
+                                    <td>@t.ToneName</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(t.ColorHex))
+                                        {
+                                            <span class="d-inline-block me-2 border" style="width:18px;height:18px;background:@t.ColorHex;vertical-align:middle;border-radius:3px"></span>
+                                            <code>@t.ColorHex</code>
+                                        }
+                                    </td>
+                                    <td>@(t.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditTone',{editToneId:@t.ToneId,editToneName:'@t.ToneName.Replace("'","\\'")',editToneColor:'@(t.ColorHex?.Replace("'","\\'") ?? "")'})">
+                                            <i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleTone" class="d-inline">
+                                            <input type="hidden" name="id" value="@t.ToneId" />
+                                            <button type="submit" class="btn btn-xs @(t.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(t.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddTone" class="row g-2">
+                        <div class="col-5"><input type="text" name="toneName" class="form-control form-control-sm" placeholder="Tone name" required maxlength="50" /></div>
+                        <div class="col-3"><input type="text" name="colorHex" class="form-control form-control-sm" placeholder="#FFD700" maxlength="7" /></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Tone</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart Values Tab -->
+        <div class="tab-pane fade" id="tab-chartvalues">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Metal Chart Values</strong> <small class="text-muted ms-2">MetalWeight = WaxWeight &times; ChartValue</small></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Metal</th><th>Karat</th><th>Chart Value</th><th>Description</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var cv in Model.ChartValues)
+                            {
+                                var mName = Model.Metals.FirstOrDefault(m => m.MetalId == cv.MetalId)?.MetalName ?? "-";
+                                var kName = Model.Karats.FirstOrDefault(k => k.KaratId == cv.KaratId)?.KaratName ?? "-";
+                                var cvStr = cv.ChartValue.ToString("0.0000").Replace(',','.');
+                                <tr class="@(cv.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@cv.ChartValueId</td>
+                                    <td>@mName</td>
+                                    <td><strong>@kName</strong></td>
+                                    <td><span class="badge bg-primary fs-6">@cvStr</span></td>
+                                    <td><small class="text-muted">@cv.Description</small></td>
+                                    <td>@(cv.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditCV',{editCVId:@cv.ChartValueId,editCVValue:@cvStr,editCVDesc:'@(cv.Description?.Replace("'","\\'") ?? "")'})">
+                                            <i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleChartValue" class="d-inline">
+                                            <input type="hidden" name="id" value="@cv.ChartValueId" />
+                                            <button type="submit" class="btn btn-xs @(cv.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(cv.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddChartValue" class="row g-2">
+                        <div class="col-3">
+                            <select name="cvMetalId" class="form-select form-select-sm" required id="cv-metal">
+                                <option value="">Metal...</option>
+                                @foreach (var m in Model.Metals.Where(m => m.IsActive)) { <option value="@m.MetalId">@m.MetalName</option> }
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <select name="cvKaratId" class="form-select form-select-sm" required id="cv-karat">
+                                <option value="">Karat...</option>
+                                @foreach (var k in Model.Karats) { <option value="@k.KaratId" data-metal="@k.MetalId">@k.KaratName</option> }
+                            </select>
+                        </div>
+                        <div class="col-2"><input type="number" name="chartValue" step="0.0001" min="0" class="form-control form-control-sm" placeholder="1.4400" required /></div>
+                        <div class="col-2"><input type="text" name="cvDescription" class="form-control form-control-sm" placeholder="Description" maxlength="200" /></div>
+                        <div class="col-2"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Metal Modal -->
+<div class="modal fade" id="modalEditMetal" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Metal</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditMetal">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editMetalId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Name</label><input type="text" name="metalName" id="editMetalName" class="form-control form-control-sm" required maxlength="50" /></div>
+            <div><label class="form-label form-label-sm">Code</label><input type="text" name="metalCode" id="editMetalCode" class="form-control form-control-sm" maxlength="10" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Karat Modal -->
+<div class="modal fade" id="modalEditKarat" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Karat</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditKarat">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editKaratId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Karat Name</label><input type="text" name="karatName" id="editKaratName" class="form-control form-control-sm" required maxlength="20" /></div>
+            <div><label class="form-label form-label-sm">Purity (0–1)</label><input type="number" name="karatValue" id="editKaratValue" class="form-control form-control-sm" step="0.0001" min="0" max="1" required /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Tone Modal -->
+<div class="modal fade" id="modalEditTone" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Tone</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditTone">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editToneId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Tone Name</label><input type="text" name="toneName" id="editToneName" class="form-control form-control-sm" required maxlength="50" /></div>
+            <div><label class="form-label form-label-sm">Color Hex</label><input type="text" name="colorHex" id="editToneColor" class="form-control form-control-sm" placeholder="#FFD700" maxlength="7" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Chart Value Modal -->
+<div class="modal fade" id="modalEditCV" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Chart Value</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditChartValue">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editCVId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Chart Value</label><input type="number" name="chartValue" id="editCVValue" class="form-control form-control-sm" step="0.0001" min="0" required /></div>
+            <div><label class="form-label form-label-sm">Description</label><input type="text" name="cvDescription" id="editCVDesc" class="form-control form-control-sm" maxlength="200" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+@section Scripts {
+<script>
+function openModal(modalId, fields) {
+    Object.entries(fields).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (el) el.value = val;
+    });
+    new bootstrap.Modal(document.getElementById(modalId)).show();
+}
+
+document.getElementById('cv-metal').addEventListener('change', function () {
+    const metalId = parseInt(this.value);
+    Array.from(document.getElementById('cv-karat').options).forEach(opt => {
+        if (opt.value === '') return;
+        opt.hidden = (parseInt(opt.dataset.metal) !== metalId);
+    });
+    document.getElementById('cv-karat').value = '';
+});
+</script>
+}

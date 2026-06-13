@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\bin\Release\net9.0\DVN.EOS.WhatsApp.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\bin\Release\net9.0\DVN.EOS.WhatsApp.dll
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\bin\Release\net9.0\DVN.EOS.WhatsApp.pdb
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS..CE002E38.Up2Date
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.dll
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\refint\DVN.EOS.WhatsApp.dll
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\DVN.EOS.WhatsApp.pdb
+D:\251\DES\src\Supporting\DVN.EOS.WhatsApp\obj\Release\net9.0\ref\DVN.EOS.WhatsApp.dll

@@ -1,0 +1,504 @@
+﻿@page "/CRM/WhatsApp"
+@model DVN.EOS.Web.Pages.CRM.WhatsApp.IndexModel
+@{
+    ViewData["Title"] = "WhatsApp Inbox";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>WhatsApp Inbox — DVN-EOS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+<style>
+:root{--g:#00a884;--dark:#111b21;--panel:#202c33;--hover:#2a3942;--bi:#1f2c34;--bo:#005c4b;--txt:#e9edef;--muted:#8696a0;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--dark);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;height:100vh;overflow:hidden;}
+a.back{position:fixed;top:10px;right:12px;z-index:200;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 12px;font-size:.78rem;text-decoration:none;}
+.shell{display:flex;height:100vh;}
+.sb{width:370px;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.05);flex-shrink:0;}
+.sb-top{background:var(--panel);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.logo{width:38px;height:38px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.ico{background:none;border:none;color:var(--muted);font-size:1rem;padding:7px;border-radius:50%;cursor:pointer;}
+.ico:hover{background:var(--hover);color:var(--txt);}
+.cl{flex:1;overflow-y:auto;}
+.cl::-webkit-scrollbar{width:4px;}
+.cl::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px;}
+.ci{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.03);}
+.ci:hover,.ci.act{background:var(--hover);}
+.av{width:48px;height:48px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:#fff;flex-shrink:0;position:relative;}
+.ud{position:absolute;top:-2px;right:-2px;background:#e53e3e;border-radius:50%;width:16px;height:16px;font-size:.58rem;display:flex;align-items:center;justify-content:center;}
+.ci-info{flex:1;min-width:0;}
+.cn{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cp{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.chat{flex:1;display:flex;flex-direction:column;background:var(--dark);}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);}
+.ca{display:none;flex-direction:column;height:100%;}
+.ch{background:var(--panel);padding:10px 18px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(255,255,255,.05);}
+.ch .av{width:42px;height:42px;}
+.ww{background:rgba(214,158,46,.1);border:1px solid rgba(214,158,46,.3);padding:8px 16px;font-size:.8rem;color:#f6ad55;display:none;align-items:center;gap:10px;}
+.ai-bar{background:rgba(0,168,132,.08);border-bottom:1px solid rgba(0,168,132,.15);padding:7px 16px;font-size:.78rem;color:var(--g);display:none;align-items:center;gap:10px;}
+.ai-bar.on{display:flex;}
+.msgs{flex:1;overflow-y:auto;padding:14px 8%;}
+.msgs::-webkit-scrollbar{width:4px;}
+.msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:4px;}
+.mr{display:flex;margin-bottom:3px;}
+.mr.in{justify-content:flex-start;}
+.mr.out{justify-content:flex-end;}
+.bb{max-width:65%;padding:8px 12px;border-radius:8px;}
+.in .bb{background:var(--bi);border-top-left-radius:2px;}
+.out .bb{background:var(--bo);border-top-right-radius:2px;}
+.bb.dft{background:rgba(214,158,46,.08);border:1.5px solid rgba(214,158,46,.3);max-width:74%;}
+.bt{color:var(--txt);font-size:.875rem;line-height:1.5;word-break:break-word;white-space:pre-wrap;}
+.bm{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;}
+.btime{color:var(--muted);font-size:.66rem;}
+.tick{font-size:.72rem;color:var(--muted);}
+.ds{text-align:center;margin:14px 0;}
+.ds span{background:rgba(255,255,255,.07);border-radius:8px;padding:3px 14px;font-size:.73rem;color:var(--muted);}
+.ai-lbl{background:rgba(0,168,132,.2);border-radius:4px;padding:1px 7px;font-size:.63rem;color:var(--g);display:inline-block;margin-bottom:5px;}
+/* DRAFT - Most important UI element */
+.dft-hdr{display:flex;align-items:center;gap:6px;color:#f6ad55;font-size:.73rem;font-weight:700;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08);}
+.dft-hint{font-size:.7rem;color:var(--muted);margin-bottom:8px;background:rgba(0,0,0,.2);border-radius:6px;padding:6px 8px;}
+.dft-ta{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:var(--txt);font-size:.875rem;padding:10px;min-height:80px;resize:vertical;margin-bottom:10px;line-height:1.5;}
+.dft-ta:focus{outline:none;border-color:var(--g);}
+.dft-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.btn-app{background:var(--g);color:#000;border:none;border-radius:20px;padding:8px 20px;font-size:.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.btn-app:hover:not(:disabled){background:#00c49a;}
+.btn-app:disabled{background:#2a5a4a;color:rgba(255,255,255,.4);cursor:not-allowed;}
+.btn-rej{background:rgba(252,129,129,.1);color:#fc8181;border:1px solid rgba(252,129,129,.2);border-radius:20px;padding:8px 16px;font-size:.82rem;cursor:pointer;}
+.btn-reg{background:rgba(255,255,255,.07);color:var(--muted);border:none;border-radius:20px;padding:8px 16px;font-size:.82rem;cursor:pointer;}
+.btn-reg:hover{color:var(--txt);background:rgba(255,255,255,.12);}
+.spin{display:none;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#000;border-radius:50%;}
+.spin.go{display:inline-block;animation:spin .7s linear infinite;}
+@@keyframes spin{to{transform:rotate(360deg);}}
+.inp-area{background:var(--panel);padding:10px 16px;display:flex;align-items:flex-end;gap:10px;}
+.inp-wrap{flex:1;background:var(--hover);border-radius:12px;padding:10px 14px;}
+.inp{background:none;border:none;color:var(--txt);width:100%;resize:none;font-size:.875rem;outline:none;min-height:22px;max-height:100px;}
+.inp::placeholder{color:var(--muted);}
+.snd{background:var(--g);border:none;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;cursor:pointer;flex-shrink:0;}
+.snd:disabled{background:#2a5a4a;cursor:not-allowed;}
+.fb{background:var(--panel);border:none;border-radius:16px;color:var(--muted);padding:4px 14px;font-size:.75rem;cursor:pointer;}
+.fb.act{background:var(--g);color:#fff;}
+.qbar{background:var(--panel);border-top:1px solid rgba(255,255,255,.05);padding:6px 14px;display:none;gap:6px;flex-wrap:wrap;}
+.qbar.on{display:flex;}
+.qb{background:var(--hover);border:1px solid rgba(255,255,255,.07);border-radius:14px;color:var(--txt);font-size:.73rem;padding:4px 12px;cursor:pointer;}
+.dots{display:inline-flex;gap:4px;}
+.dots span{width:6px;height:6px;border-radius:50%;background:var(--g);animation:blink 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:.2s;}.dots span:nth-child(3){animation-delay:.4s;}
+@@keyframes blink{0%,80%,100%{opacity:.3;transform:scale(1);}40%{opacity:1;transform:scale(1.2);}}
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.tm{padding:10px 18px;border-radius:8px;font-size:.85rem;box-shadow:0 4px 12px rgba(0,0,0,.3);max-width:320px;}
+</style>
+</head>
+<body>
+<a href="/Dashboard" class="back"><i class="bi bi-grid-3x3-gap me-1"></i>ERP</a>
+<div id="toasts"></div>
+<div class="shell">
+<div class="sb">
+  <div class="sb-top">
+    <div style="display:flex;align-items:center;gap:10px;font-weight:700">
+      <div class="logo">💬</div>
+      <div><div style="font-size:.95rem">WhatsApp Inbox</div><div style="font-size:.67rem;color:var(--muted);font-weight:400">DVN Jewelry · 919909189990</div></div>
+    </div>
+    <div style="display:flex;gap:4px">
+      <button class="ico" onclick="loadC()" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+      <button class="ico" onclick="document.getElementById('qbar').classList.toggle('on')" title="Templates"><i class="bi bi-lightning-charge"></i></button>
+    </div>
+  </div>
+  <div style="padding:8px 12px"><input type="search" id="si" placeholder="🔍 Search..." oninput="render()" style="width:100%;background:var(--panel);border:none;border-radius:8px;color:var(--txt);padding:8px 14px;font-size:.875rem;"/></div>
+  <div style="display:flex;gap:6px;padding:6px 12px 8px">
+    <button class="fb act" onclick="setF('',this)">All</button>
+    <button class="fb" onclick="setF('Open',this)">Open</button>
+    <button class="fb" onclick="setF('Escalated',this)">🔴 Urgent</button>
+    <button class="fb" onclick="setF('Resolved',this)">Done</button>
+  </div>
+  <div class="cl" id="cl"><div style="text-align:center;padding:40px;color:var(--muted)"><div class="dots" style="justify-content:center;margin-bottom:10px"><span></span><span></span><span></span></div>Loading...</div></div>
+</div>
+<div class="chat">
+  <div class="empty" id="empty">
+    <i class="bi bi-chat-dots" style="font-size:4rem;opacity:.15;display:block;margin-bottom:16px"></i>
+    <h5 style="color:var(--muted);font-weight:400">Select a conversation</h5>
+    <p style="font-size:.83rem;margin-top:6px;color:var(--muted)">Customer messages appear here in real-time</p>
+  </div>
+  <div class="ca" id="ca">
+    <div class="ch">
+      <div class="av" id="hav">?</div>
+      <div><div style="font-weight:600" id="hn">—</div><div style="color:var(--g);font-size:.75rem" id="hs">—</div></div>
+      <div style="margin-left:auto;display:flex;gap:4px">
+        <button class="ico" onclick="tagC()" title="Tag"><i class="bi bi-tag"></i></button>
+        <button class="ico" onclick="escalate()" title="Escalate" style="color:#fc8181"><i class="bi bi-exclamation-triangle"></i></button>
+        <button class="ico" onclick="resolve()" title="Resolve" style="color:var(--g)"><i class="bi bi-check-circle"></i></button>
+      </div>
+    </div>
+    <div class="ww" id="ww"><i class="bi bi-clock-history"></i><span>24-hour window expired — only template messages allowed</span></div>
+    <div class="ai-bar" id="aibar"><div class="dots"><span></span><span></span><span></span></div>&nbsp;AI is generating a reply draft...</div>
+    <div class="msgs" id="msgs"></div>
+    <div class="qbar" id="qbar">
+      <button class="qb" onclick="qi('Thank you for contacting DVN Jewelry! How can I help you today?')">👋 Welcome</button>
+      <button class="qb" onclick="qi('Please share:\n1. Design reference\n2. Metal type & karat\n3. Quantity\n4. Delivery date needed')">💎 RFQ Info</button>
+      <button class="qb" onclick="qi('Your order is in production. We will update you once it reaches quality inspection.')">📦 Order Status</button>
+      <button class="qb" onclick="qi('Please share photos of the affected pieces for our QC team to investigate.')">🔧 Quality Issue</button>
+      <button class="qb" onclick="qi('Our office hours are Mon–Fri, 9AM–6PM IST. We will reply first thing tomorrow!')">🌙 After Hours</button>
+    </div>
+    <div class="inp-area">
+      <div class="inp-wrap"><textarea class="inp" id="mi" placeholder="Type a message..." rows="1" oninput="grow(this);chk()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea></div>
+      <button class="snd" id="sb" disabled onclick="send()"><i class="bi bi-send-fill"></i></button>
+    </div>
+  </div>
+</div>
+</div><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.12/signalr.min.js"></script>
+<script>
+const api = (url, opt) => fetch(url, { headers: { 'Content-Type': 'application/json', ...((opt||{}).headers||{}) }, credentials: 'include', ...opt });
+let convs = [], cur = null, filter = '', hub = null;
+
+/* ── BOOT ────────────────────────────────────────────────── */
+async function boot() {
+  await loadC();
+  initHub();
+}
+
+/* ── CONVERSATIONS ───────────────────────────────────────── */
+async function loadC() {
+  try {
+    const r = await api('/api/v1/whatsapp/conversations');
+    if (!r.ok) { toast('Could not load conversations: ' + r.status, 'danger'); return; }
+    const j = await r.json();
+    convs = Array.isArray(j) ? j : (j.data || []);
+    render();
+  } catch(e) { toast('Network error: ' + e.message, 'danger'); }
+}
+
+function setF(f, btn) {
+  filter = f;
+  document.querySelectorAll('.fb').forEach(b => b.classList.remove('act'));
+  btn.classList.add('act');
+  render();
+}
+
+function render() {
+  const q = (document.getElementById('si').value || '').toLowerCase();
+  let list = convs;
+  if (filter) list = list.filter(c => c.status === filter);
+  if (q) list = list.filter(c => (c.contactName||'').toLowerCase().includes(q) || (c.phoneNumber||'').includes(q));
+  const cl = document.getElementById('cl');
+  if (!list.length) { cl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted)">No conversations</div>'; return; }
+  cl.innerHTML = list.map(c => `
+  <div class="ci${cur&&cur.conversationId===c.conversationId?' act':''}" onclick="open_(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+    <div class="av">${initials(c.contactName)}${c.unreadCount>0?`<div class="ud">${c.unreadCount}</div>`:''}</div>
+    <div class="ci-info">
+      <div class="cn">${esc(c.contactName||c.phoneNumber)}</div>
+      <div class="cp">${esc(c.lastMessage||'No messages yet')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+      <div style="font-size:.63rem;color:var(--muted)">${fmtTime(c.lastMessageAt)}</div>
+      ${c.hasDraftPendingApproval?'<span style="background:rgba(214,158,46,.3);color:#f6ad55;border-radius:8px;padding:1px 7px;font-size:.62rem">DRAFT</span>':''}
+      ${c.status==='Escalated'?'<span style="color:#fc8181;font-size:.7rem">🔴</span>':''}
+    </div>
+  </div>`).join('');
+}
+
+/* ── OPEN CONV ───────────────────────────────────────────── */
+async function open_(c) {
+  cur = c;
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('ca').style.display = 'flex';
+  document.getElementById('hav').textContent = initials(c.contactName);
+  document.getElementById('hn').textContent = c.contactName || c.phoneNumber;
+  document.getElementById('hs').textContent = c.phoneNumber + ' · Loading...';
+  document.getElementById('msgs').innerHTML = '<div class="ds"><span>Loading...</span></div>';
+  document.getElementById('aibar').classList.remove('on');
+  if (hub) { try { await hub.invoke('SubscribeToConversation', c.conversationId); } catch {} }
+  await loadConv(c.conversationId);
+}
+
+/* ── LOAD CONV (marks read + messages + draft in one call) ── */
+async function loadConv(cid) {
+  try {
+    const r = await api(`/api/v1/whatsapp/conversations/${cid}`);
+    if (!r.ok) { document.getElementById('msgs').innerHTML = '<div class="ds"><span>Error loading</span></div>'; return; }
+    const j = await r.json();
+    const d = j.data;
+    const conv = d.conversation;
+    cur = { ...cur, ...conv };
+
+    // Update header with fresh data
+    document.getElementById('hn').textContent = conv.contactName || conv.phoneNumber;
+    document.getElementById('hs').textContent = conv.phoneNumber + (conv.isWithin24HourWindow === false ? ' · ⏱ 24h expired' : ' · Active');
+    const ww = document.getElementById('ww');
+    if (conv.isWithin24HourWindow === false) { ww.style.display = 'flex'; } else { ww.style.display = 'none'; }
+    document.getElementById('sb').disabled = (conv.isWithin24HourWindow === false);
+
+    // Clear unread badge in sidebar immediately
+    const idx = convs.findIndex(x => x.conversationId === conv.conversationId);
+    if (idx >= 0) convs[idx] = { ...convs[idx], unreadCount: 0 };
+    render();
+
+    // Render messages + pending AI draft
+    const msgs = Array.isArray(d.messages) ? d.messages : [];
+    const draft = d.pendingDraft;
+    const el = document.getElementById('msgs');
+    if (!msgs.length && !draft) { el.innerHTML = '<div class="ds"><span>No messages yet</span></div>'; return; }
+    let html = '', lastDay = '';
+    msgs.forEach(m => {
+      const day = fmtDay(m.createdAt);
+      if (day !== lastDay) { html += `<div class="ds"><span>${day}</span></div>`; lastDay = day; }
+      html += msgHtml(m);
+    });
+    if (draft) html += msgHtml(draft);
+    el.innerHTML = html;
+    el.scrollTop = el.scrollHeight;
+  } catch(e) { document.getElementById('msgs').innerHTML = '<div class="ds"><span>Error: ' + e.message + '</span></div>'; }
+}
+
+function msgHtml(m) {
+  const isDraft = m.status === 'Draft';
+  const isOut = m.direction === 'Outbound' || isDraft;
+  const cls = isDraft ? 'mr out' : (isOut ? 'mr out' : 'mr in');
+  if (isDraft) {
+    return `<div class="mr out" id="draft-${m.messageId}">
+      <div class="bb dft">
+        <div class="dft-hdr">🤖 <span>AI Draft — Awaiting Approval</span></div>
+        <div class="dft-hint">✏️ You can edit this reply before approving. It will NOT be sent until you click Approve.</div>
+        <textarea class="dft-ta" id="dta-${m.messageId}">${esc(m.textBody||'')}</textarea>
+        <div class="dft-acts">
+          <button class="btn-app" onclick="approve('${m.messageId}')">
+            <span class="spin" id="spin-${m.messageId}"></span>
+            <i class="bi bi-check-lg"></i> Approve & Send
+          </button>
+          <button class="btn-rej" onclick="reject_('${m.messageId}')">✕ Reject</button>
+          <button class="btn-reg" onclick="regen()">🔄 Regenerate</button>
+          <span style="font-size:.7rem;color:var(--muted);margin-left:auto">${fmtTime(m.createdAt)}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+  const tick = tickIcon(m.status);
+  return `<div class="${cls}" id="msg-${m.messageId}">
+    <div class="bb">
+      ${isOut && m.isAiGenerated ? '<div class="ai-lbl">AI</div>' : ''}
+      <div class="bt">${esc(m.textBody||'')}</div>
+      <div class="bm"><span class="btime">${fmtTime(m.createdAt||m.deliveredAt||m.readAt)}</span>${isOut?`<span class="tick">${tick}</span>`:''}</div>
+    </div>
+  </div>`;
+}
+
+function tickIcon(status) {
+  switch(status) {
+    case 'Sent': return '✓';
+    case 'Delivered': return '✓✓';
+    case 'Read': return '<span style="color:#53bdeb">✓✓</span>';
+    case 'Failed': return '<span style="color:#fc8181">⚠</span>';
+    default: return '🕐';
+  }
+}
+
+/* ── APPROVE ─────────────────────────────────────────────── */
+async function approve(mid) {
+  const ta = document.getElementById(`dta-${mid}`);
+  const spin = document.getElementById(`spin-${mid}`);
+  const btn = spin.closest('.btn-app');
+  if (!ta || !btn) return;
+  const text = ta.value.trim();
+  if (!text) { toast('Message text cannot be empty', 'warning'); return; }
+  btn.disabled = true;
+  spin.classList.add('go');
+  try {
+    // Save any edits first
+    await api(`/api/v1/whatsapp/messages/${mid}/draft`, { method: 'PUT', body: JSON.stringify({ text: text }) });
+    // Then approve (this triggers Meta API send)
+    const r = await api(`/api/v1/whatsapp/messages/${mid}/approve`, { method: 'POST', body: JSON.stringify({}) });
+    if (!r.ok) {
+      const err = await r.text();
+      toast('Send failed: ' + err, 'danger');
+      btn.disabled = false; spin.classList.remove('go');
+      return;
+    }
+    toast('✅ Message sent to customer!', 'success');
+    // Replace draft bubble with sent bubble
+    const draft = document.getElementById(`draft-${mid}`);
+    if (draft) {
+      draft.outerHTML = `<div class="mr out" id="msg-${mid}">
+        <div class="bb">
+          <div class="ai-lbl">AI · Sent</div>
+          <div class="bt">${esc(text)}</div>
+          <div class="bm"><span class="btime">${fmtTime(new Date().toISOString())}</span><span class="tick">✓</span></div>
+        </div>
+      </div>`;
+    }
+    // Update conv list
+    if (cur) cur.hasDraftPendingApproval = false;
+    await loadC();
+  } catch(e) {
+    toast('Error: ' + e.message, 'danger');
+    btn.disabled = false; spin.classList.remove('go');
+  }
+}
+
+/* ── REJECT ──────────────────────────────────────────────── */
+async function reject_(mid) {
+  if (!confirm('Reject this AI draft?')) return;
+  try {
+    const r = await api(`/api/v1/whatsapp/messages/${mid}/reject`, { method: 'POST', body: JSON.stringify({}) });
+    if (!r.ok) { toast('Reject failed', 'danger'); return; }
+    toast('Draft rejected', 'warning');
+    const el = document.getElementById(`draft-${mid}`);
+    if (el) el.remove();
+    if (cur) cur.hasDraftPendingApproval = false;
+    await loadC();
+  } catch(e) { toast('Error: ' + e.message, 'danger'); }
+}
+
+/* ── REGENERATE ──────────────────────────────────────────── */
+async function regen() {
+  if (!cur) return;
+  document.getElementById('aibar').classList.add('on');
+  try {
+    const r = await api(`/api/v1/whatsapp/conversations/${cur.conversationId}/regenerate-ai`, { method: 'POST', body: JSON.stringify({}) });
+    if (!r.ok) { toast('Regenerate failed', 'danger'); document.getElementById('aibar').classList.remove('on'); return; }
+    toast('🤖 New AI draft is being generated...', 'info');
+  } catch(e) { toast('Error: ' + e.message, 'danger'); document.getElementById('aibar').classList.remove('on'); }
+}
+
+/* ── SEND (manual) ───────────────────────────────────────── */
+async function send() {
+  if (!cur) return;
+  const ta = document.getElementById('mi');
+  const text = ta.value.trim();
+  if (!text) return;
+  const btn = document.getElementById('sb');
+  btn.disabled = true;
+  try {
+    const r = await api(`/api/v1/whatsapp/conversations/${cur.conversationId}/send`, { method: 'POST', body: JSON.stringify({ text: text }) });
+    if (!r.ok) { toast('Send failed: ' + r.status, 'danger'); btn.disabled = false; return; }
+    ta.value = ''; grow(ta);
+    toast('Sent', 'success');
+    await loadConv(cur.conversationId);
+    await loadC();
+  } catch(e) { toast('Error: ' + e.message, 'danger'); }
+  btn.disabled = false;
+}
+
+/* ── CONV ACTIONS ────────────────────────────────────────── */
+async function resolve() {
+  if (!cur) return;
+  if (!confirm('Mark this conversation as Resolved?')) return;
+  const r = await api(`/api/v1/whatsapp/conversations/${cur.conversationId}/resolve`, { method: 'POST', body: JSON.stringify({}) });
+  if (r.ok) { toast('Conversation resolved', 'success'); await loadC(); } else { toast('Failed', 'danger'); }
+}
+
+async function escalate() {
+  if (!cur) return;
+  const r = await api(`/api/v1/whatsapp/conversations/${cur.conversationId}/escalate`, { method: 'POST', body: JSON.stringify({}) });
+  if (r.ok) { toast('🔴 Escalated', 'warning'); await loadC(); } else { toast('Failed', 'danger'); }
+}
+
+function tagC() {
+  if (!cur) return;
+  toast('Tagging coming soon', 'info');
+}
+
+function qi(text) {
+  const ta = document.getElementById('mi');
+  ta.value = text;
+  grow(ta);
+  chk();
+  ta.focus();
+}
+
+/* ── SIGNALR HUB ─────────────────────────────────────────── */
+function initHub() {
+  hub = new signalR.HubConnectionBuilder()
+    .withUrl('/hubs/whatsapp')
+    .withAutomaticReconnect()
+    .configureLogging(signalR.LogLevel.Warning)
+    .build();
+
+  hub.on('NewMessageReceived', (conv, msg) => {
+    const idx = convs.findIndex(c => c.conversationId === conv.conversationId);
+    if (idx >= 0) convs[idx] = conv; else convs.unshift(conv);
+    render();
+    if (cur && cur.conversationId === conv.conversationId) {
+      document.getElementById('aibar').classList.remove('on');
+      const el = document.getElementById('msgs');
+      el.insertAdjacentHTML('beforeend', msgHtml(msg));
+      el.scrollTop = el.scrollHeight;
+    } else {
+      toast(`💬 New message from ${conv.contactName||conv.phoneNumber}`, 'info');
+    }
+  });
+
+  hub.on('DraftReady', (convId, draft) => {
+    document.getElementById('aibar').classList.remove('on');
+    if (cur && cur.conversationId === convId) {
+      const el = document.getElementById('msgs');
+      // Remove existing draft if any
+      document.querySelectorAll('[id^="draft-"]').forEach(d => d.remove());
+      el.insertAdjacentHTML('beforeend', msgHtml(draft));
+      el.scrollTop = el.scrollHeight;
+      toast('🤖 AI draft ready for review', 'info');
+    }
+    const c = convs.find(x => x.conversationId === convId);
+    if (c) { c.hasDraftPendingApproval = true; render(); }
+  });
+
+  hub.on('MessageStatusUpdated', (msgId, status, metaId) => {
+    const el = document.getElementById(`msg-${msgId}`);
+    if (el) {
+      const tick = el.querySelector('.tick');
+      if (tick) tick.innerHTML = tickIcon(status);
+    }
+  });
+
+  hub.on('ConversationUpdated', (conv) => {
+    const idx = convs.findIndex(c => c.conversationId === conv.conversationId);
+    if (idx >= 0) convs[idx] = conv; else convs.unshift(conv);
+    render();
+  });
+
+  hub.start().catch(e => console.warn('SignalR:', e));
+}
+
+/* ── UTILS ───────────────────────────────────────────────── */
+function esc(s) { const d = document.createElement('div'); d.textContent = s||''; return d.innerHTML; }
+function initials(n) { return (n||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), now = new Date();
+  if (d.toDateString() === now.toDateString()) return d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+}
+function fmtDay(iso) {
+  if (!iso) return 'Unknown';
+  const d = new Date(iso), now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  const y = new Date(); y.setDate(y.getDate()-1);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long'});
+}
+function grow(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+}
+function chk() {
+  const v = document.getElementById('mi').value.trim();
+  const w = cur && cur.isWithin24HourWindow !== false;
+  document.getElementById('sb').disabled = !(v && w);
+}
+function toast(msg, type='info') {
+  const colors = { success:'#25d366', danger:'#e53e3e', warning:'#f6ad55', info:'#63b3ed' };
+  const el = document.createElement('div');
+  el.className = 'tm';
+  el.style.background = colors[type]||colors.info;
+  el.style.color = type==='warning'||type==='info' ? '#000' : '#fff';
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.style.opacity = '0', 3000);
+  setTimeout(() => el.remove(), 3500);
+}
+
+boot();
+</script>
+</body>
+</html>

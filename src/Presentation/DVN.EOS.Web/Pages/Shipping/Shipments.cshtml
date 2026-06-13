@@ -1,0 +1,76 @@
+﻿@page "/Shipping/Shipments"
+@model DVN.EOS.Web.Pages.Shipping.ShipmentsModel
+@{
+    ViewData["Title"] = "Shipments";
+    ViewData["ActiveMenu"] = "Shipments";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Logistics / Shipping</div>
+        <h1 class="dvn-page-title">Shipments</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount shipments — @Model.InTransitCount in transit</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Shipping/Shipments/Create" class="btn btn-dvn-primary"><i class="bi bi-plus-lg me-1"></i>New Shipment</a>
+    </div>
+</div>
+
+@if (Model.InTransitCount > 0)
+{
+    <div class="dvn-alert dvn-alert-info mb-4">
+        <i class="bi bi-truck fs-5"></i>
+        <div><strong>@Model.InTransitCount shipment(s) currently in transit.</strong> Real-time tracking active via carrier APIs.</div>
+    </div>
+}
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3"><input name="search" value="@Model.Search" class="dvn-input" placeholder="Shipment number, tracking..." /></div>
+        <div class="col-md-2">
+            <select name="status" class="dvn-input">
+                <option value="">All Statuses</option>
+                <option value="Booked">Booked</option>
+                <option value="Collected">Collected</option>
+                <option value="InTransit">In Transit</option>
+                <option value="CustomsHold">Customs Hold</option>
+                <option value="OutForDelivery">Out for Delivery</option>
+                <option value="Delivered">Delivered</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Shipment #</th><th>Carrier</th><th>Tracking</th><th>Customer</th><th>Declared Value</th><th>Weight (kg)</th><th>Dispatched</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in Model.Shipments)
+                {
+                    <tr>
+                        <td><strong class="text-gold">@s.ShipmentNumber</strong></td>
+                        <td><span class="badge bg-secondary">@(s.CarrierCode ?? "—")</span></td>
+                        <td>
+                            @if (s.TrackingNumber is not null)
+                            {<code class="small">@s.TrackingNumber</code>}
+                            else{<span class="text-muted">—</span>}
+                        </td>
+                        <td>@s.CustomerId.ToString()[..8]…</td>
+                        <td>@s.DeclaredValue.ToString("N2") @s.DeclaredCurrency</td>
+                        <td>@s.TotalWeightKg.ToString("N3")</td>
+                        <td>@(s.DispatchedAt?.ToString("dd MMM HH:mm") ?? "—")</td>
+                        <td>
+                            <span class="dvn-badge-status @s.Status.ToString().ToLower().Replace("intransit","in_progress").Replace("outfordelivery","pending").Replace("delivered","active").Replace("customshold","amber")">
+                                @s.Status.ToString().Replace("InTransit","In Transit").Replace("OutForDelivery","Out for Delivery").Replace("CustomsHold","Customs Hold")
+                            </span>
+                        </td>
+                        <td><a href="/Shipping/Shipments/@s.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Shipments.Any()){<tr><td colspan="9" class="text-center py-4 text-muted">No shipments found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

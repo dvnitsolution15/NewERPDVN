@@ -1,0 +1,50 @@
+﻿@page "/Masters/LabourRates"
+@model DVN.EOS.Web.Pages.Masters.LabourRates.LabourRatesModel
+@{ ViewData["Title"] = "Labour Rates"; ViewData["ActiveMenu"] = "MasterLabourRates"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Master Data</div>
+    <h1 class="dvn-page-title"><i class="bi bi-person-workspace me-2"></i>Labour Rates</h1>
+    <div class="dvn-page-subtitle">Labour rates per category × metal × karat × grade (INR)</div></div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Current Rates (@Model.Rates.Count)</h6></div>
+    <div style="overflow-x:auto"><table class="table table-sm table-hover mb-0">
+        <thead><tr><th>Category</th><th>Metal</th><th>Karat</th><th>Grade</th><th>Basis</th><th class="text-end">Per Gram</th><th class="text-end">Per Piece</th><th>Domain</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Rates) {
+            <tr><td>@(Model.CatName(r.CategoryId))</td><td>@(Model.MetalName(r.MetalId))</td><td>@(Model.KaratName(r.KaratId))</td>
+                <td><span class="badge @(r.GradeId==1?"bg-warning text-dark":r.GradeId==2?"bg-info text-dark":"bg-secondary")">@(r.GradeId==1?"A":r.GradeId==2?"B":"C")</span></td>
+                <td><small class="text-muted">@r.LabourBasis</small></td>
+                <td class="text-end">@(r.PerGramRate>0?$"₹{r.PerGramRate:0.00}":"-")</td>
+                <td class="text-end">@(r.PerPieceRate>0?$"₹{r.PerPieceRate:0.00}":"-")</td>
+                <td>@r.DomainId</td></tr>
+            }
+        </tbody>
+    </table></div>
+</div>
+<div class="dvn-card">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Add Rate</h6></div>
+    <div class="card-body">
+        <form method="post"><div class="row g-2">
+            <div class="col-md-2"><label class="form-label">Category</label>
+                <select name="CategoryId" class="form-select">@foreach(var c in Model.Categories){<option value="@c.CategoryId">@c.CategoryName</option>}</select></div>
+            <div class="col-md-1"><label class="form-label">Metal</label>
+                <select name="MetalId" class="form-select">@foreach(var m in Model.Metals){<option value="@m.MetalId">@m.MetalName</option>}</select></div>
+            <div class="col-md-1"><label class="form-label">Karat</label>
+                <select name="KaratId" class="form-select">@foreach(var k in Model.Karats){<option value="@k.KaratId">@k.KaratName</option>}</select></div>
+            <div class="col-md-1"><label class="form-label">Grade</label>
+                <select name="GradeId" class="form-select"><option value="1">A</option><option value="2">B</option><option value="3">C</option></select></div>
+            <div class="col-md-1"><label class="form-label">Basis</label>
+                <select name="LabourBasis" class="form-select"><option>PerGram</option><option>PerPiece</option></select></div>
+            <div class="col-md-1"><label class="form-label">₹/gram</label>
+                <input type="number" name="PerGramRate" step="0.01" value="0" class="form-control"/></div>
+            <div class="col-md-1"><label class="form-label">₹/piece</label>
+                <input type="number" name="PerPieceRate" step="0.01" value="0" class="form-control"/></div>
+            <div class="col-md-1"><label class="form-label">Domain</label>
+                <input type="number" name="DomainId" value="1" class="form-control"/></div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-plus-lg me-1"></i>Add Rate</button></div>
+        </div></form>
+    </div>
+</div>

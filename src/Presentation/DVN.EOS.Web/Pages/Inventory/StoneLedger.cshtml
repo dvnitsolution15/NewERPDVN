@@ -1,0 +1,119 @@
+@page
+@model DVN.EOS.Web.Pages.Inventory.StoneLedgerModel
+@{
+    ViewData["Title"] = "Stone Ledger";
+    ViewData["ActiveMenu"] = "StoneLedger";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Stone Ledger</h2>
+        <small class="text-muted">Append-only stone movements — receipts, issues, returns, losses</small>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="text-muted small mb-1">Total Carats on Hand</div>
+            <div class="fs-4 fw-bold">@Model.TotalCaratsOnHand.ToString("N3") ct</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="text-muted small mb-1">Total Pieces on Hand</div>
+            <div class="fs-4 fw-bold">@Model.TotalPiecesOnHand.ToString("N0") pcs</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <div class="text-muted small mb-1">Distinct Stone Groups</div>
+            <div class="fs-4 fw-bold">@Model.Balances.Count</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent fw-semibold">Stone Balances (by Stone / Shape / Size / Colour / Clarity)</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Stone</th>
+                        <th>Shape</th>
+                        <th>Size</th>
+                        <th>Colour</th>
+                        <th>Clarity</th>
+                        <th class="text-end">Pieces</th>
+                        <th class="text-end">Carats</th>
+                        <th class="text-end">Grams</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model.Balances)
+                    {
+                        <tr>
+                            <td>@b.StoneId</td>
+                            <td>@b.ShapeId</td>
+                            <td>@b.SizeId</td>
+                            <td>@b.ColorId</td>
+                            <td>@b.ClarityId</td>
+                            <td class="text-end">@b.TotalPieces.ToString("N0")</td>
+                            <td class="text-end">@b.TotalCarats.ToString("N3")</td>
+                            <td class="text-end">@b.TotalGrams.ToString("N3")</td>
+                        </tr>
+                    }
+                    @if (!Model.Balances.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No stone ledger entries found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent fw-semibold">Recent Entries</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Movement</th>
+                        <th>Pieces</th>
+                        <th class="text-end">Carats</th>
+                        <th>Lot</th>
+                        <th>Reference</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.RecentEntries)
+                    {
+                        <tr>
+                            <td class="text-muted small">@e.EntryAt.ToString("dd MMM yy HH:mm")</td>
+                            <td>
+                                <span class="badge @(e.IsInflow ? "bg-success" : "bg-danger") bg-opacity-75 small">
+                                    @e.MovementType
+                                </span>
+                            </td>
+                            <td>@e.Pieces</td>
+                            <td class="text-end">@e.Carats.ToString("N3")</td>
+                            <td class="text-muted small">@(e.LotId.HasValue ? e.LotId.ToString() : "—")</td>
+                            <td class="small">@e.ReferenceType @e.ReferenceId</td>
+                            <td class="text-muted small">@e.Notes</td>
+                        </tr>
+                    }
+                    @if (!Model.RecentEntries.Any())
+                    {
+                        <tr><td colspan="7" class="text-center text-muted py-4">No entries yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

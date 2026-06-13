@@ -1,0 +1,959 @@
+2026-06-05 07:25:17.266 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:25:17.285 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-05 07:25:17.291 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-05 07:25:17.330 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-05 07:25:17.334 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:25:17.335 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-05 07:25:17.336 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-05 07:25:17.340 +05:30 [INF] Applying migration '20260605015506_DVNMasterDataPhase2'.
+2026-06-05 07:25:17.399 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF SCHEMA_ID(N'masters') IS NULL EXEC(N'CREATE SCHEMA [masters];');
+2026-06-05 07:25:17.401 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[Categories] (
+    [CategoryId] int NOT NULL IDENTITY,
+    [CategoryName] nvarchar(100) NOT NULL,
+    [DisplayOrder] int NOT NULL DEFAULT 0,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [CreatedAt] datetimeoffset NULL,
+    [CreatedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_Categories] PRIMARY KEY ([CategoryId])
+);
+2026-06-05 07:25:17.403 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[Grades] (
+    [GradeId] int NOT NULL IDENTITY,
+    [GradeCode] nvarchar(1) NOT NULL,
+    [GradeName] nvarchar(50) NOT NULL,
+    [Description] nvarchar(200) NULL,
+    [DisplayOrder] int NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_Grades] PRIMARY KEY ([GradeId])
+);
+2026-06-05 07:25:17.404 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[Metals] (
+    [MetalId] int NOT NULL IDENTITY,
+    [MetalName] nvarchar(50) NOT NULL,
+    [MetalCode] nvarchar(10) NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_Metals] PRIMARY KEY ([MetalId])
+);
+2026-06-05 07:25:17.406 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[MetalTones] (
+    [ToneId] int NOT NULL IDENTITY,
+    [ToneName] nvarchar(50) NOT NULL,
+    [ColorHex] nvarchar(7) NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_MetalTones] PRIMARY KEY ([ToneId])
+);
+2026-06-05 07:25:17.408 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StoneClarity] (
+    [ClarityId] int NOT NULL IDENTITY,
+    [ClarityName] nvarchar(50) NOT NULL,
+    [IsDefault] bit NOT NULL DEFAULT CAST(0 AS bit),
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_StoneClarity] PRIMARY KEY ([ClarityId])
+);
+2026-06-05 07:25:17.409 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StoneColors] (
+    [ColorId] int NOT NULL IDENTITY,
+    [ColorName] nvarchar(50) NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_StoneColors] PRIMARY KEY ([ColorId])
+);
+2026-06-05 07:25:17.411 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[Stones] (
+    [StoneId] int NOT NULL IDENTITY,
+    [StoneName] nvarchar(100) NOT NULL,
+    [StoneCode] nvarchar(20) NULL,
+    [IsDefault] bit NOT NULL DEFAULT CAST(0 AS bit),
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_Stones] PRIMARY KEY ([StoneId])
+);
+2026-06-05 07:25:17.412 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StoneShapes] (
+    [ShapeId] int NOT NULL IDENTITY,
+    [ShapeName] nvarchar(50) NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_StoneShapes] PRIMARY KEY ([ShapeId])
+);
+2026-06-05 07:25:17.414 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StoneSizes] (
+    [SizeId] int NOT NULL IDENTITY,
+    [SizeName] nvarchar(50) NOT NULL,
+    [SizeMM] decimal(8,2) NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_StoneSizes] PRIMARY KEY ([SizeId])
+);
+2026-06-05 07:25:17.416 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StoneVendors] (
+    [VendorId] int NOT NULL IDENTITY,
+    [VendorName] nvarchar(100) NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_StoneVendors] PRIMARY KEY ([VendorId])
+);
+2026-06-05 07:25:17.418 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[WebsiteDomains] (
+    [DomainId] int NOT NULL IDENTITY,
+    [DomainName] nvarchar(100) NOT NULL,
+    [DomainUrl] nvarchar(200) NULL,
+    [BuyingUnit] nvarchar(10) NOT NULL DEFAULT N'Pcs',
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [CreatedAt] datetimeoffset NULL,
+    CONSTRAINT [PK_WebsiteDomains] PRIMARY KEY ([DomainId])
+);
+2026-06-05 07:25:17.419 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[Subcategories] (
+    [SubcategoryId] int NOT NULL IDENTITY,
+    [CategoryId] int NOT NULL,
+    [SubcategoryName] nvarchar(150) NOT NULL,
+    [DisplayOrder] int NOT NULL DEFAULT 0,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_Subcategories] PRIMARY KEY ([SubcategoryId]),
+    CONSTRAINT [FK_Subcategories_Categories_CategoryId] FOREIGN KEY ([CategoryId]) REFERENCES [masters].[Categories] ([CategoryId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.421 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[MetalKarats] (
+    [KaratId] int NOT NULL IDENTITY,
+    [MetalId] int NOT NULL,
+    [KaratName] nvarchar(20) NOT NULL,
+    [KaratValue] decimal(8,4) NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_MetalKarats] PRIMARY KEY ([KaratId]),
+    CONSTRAINT [FK_MetalKarats_Metals_MetalId] FOREIGN KEY ([MetalId]) REFERENCES [masters].[Metals] ([MetalId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.424 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[MetalTaxCharges] (
+    [TaxId] int NOT NULL IDENTITY,
+    [MetalId] int NOT NULL,
+    [DomainId] int NOT NULL DEFAULT 1,
+    [ImportDutyPct] decimal(8,4) NOT NULL DEFAULT 0.0,
+    [OctroiPct] decimal(8,4) NOT NULL DEFAULT 0.0,
+    [VATPct] decimal(8,4) NOT NULL DEFAULT 0.0,
+    [ExcisePct] decimal(8,4) NOT NULL DEFAULT 0.0,
+    [GSTPct] decimal(8,4) NOT NULL DEFAULT 3.0,
+    [EffectiveDate] date NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [CreatedAt] datetimeoffset NULL,
+    CONSTRAINT [PK_MetalTaxCharges] PRIMARY KEY ([TaxId]),
+    CONSTRAINT [FK_MetalTaxCharges_Metals_MetalId] FOREIGN KEY ([MetalId]) REFERENCES [masters].[Metals] ([MetalId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.427 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[StonePriceMaster] (
+    [PriceId] int NOT NULL IDENTITY,
+    [StoneId] int NOT NULL,
+    [ShapeId] int NOT NULL,
+    [SizeId] int NOT NULL,
+    [ColorId] int NOT NULL,
+    [ClarityId] int NOT NULL,
+    [VendorId] int NOT NULL DEFAULT 1,
+    [DomainId] int NOT NULL DEFAULT 1,
+    [Price] decimal(18,4) NOT NULL,
+    [PriceCurrency] nvarchar(3) NOT NULL DEFAULT N'INR',
+    [EffectiveDate] date NOT NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [CreatedAt] datetimeoffset NULL,
+    [CreatedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_StonePriceMaster] PRIMARY KEY ([PriceId]),
+    CONSTRAINT [FK_StonePriceMaster_StoneClarity_ClarityId] FOREIGN KEY ([ClarityId]) REFERENCES [masters].[StoneClarity] ([ClarityId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_StonePriceMaster_StoneColors_ColorId] FOREIGN KEY ([ColorId]) REFERENCES [masters].[StoneColors] ([ColorId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_StonePriceMaster_StoneShapes_ShapeId] FOREIGN KEY ([ShapeId]) REFERENCES [masters].[StoneShapes] ([ShapeId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_StonePriceMaster_StoneSizes_SizeId] FOREIGN KEY ([SizeId]) REFERENCES [masters].[StoneSizes] ([SizeId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_StonePriceMaster_Stones_StoneId] FOREIGN KEY ([StoneId]) REFERENCES [masters].[Stones] ([StoneId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.429 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[DailyMetalRates] (
+    [RateId] int NOT NULL IDENTITY,
+    [MetalId] int NOT NULL,
+    [KaratId] int NOT NULL,
+    [RateDate] date NOT NULL,
+    [KitcoRateUSD] decimal(18,4) NOT NULL,
+    [OunceRate] decimal(18,6) NOT NULL DEFAULT 31.1035,
+    [DollarRate] decimal(18,4) NOT NULL,
+    [RatePerGramINR] decimal(18,4) NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    [CreatedAt] datetimeoffset NULL,
+    [CreatedBy] uniqueidentifier NULL,
+    CONSTRAINT [PK_DailyMetalRates] PRIMARY KEY ([RateId]),
+    CONSTRAINT [FK_DailyMetalRates_MetalKarats_KaratId] FOREIGN KEY ([KaratId]) REFERENCES [masters].[MetalKarats] ([KaratId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_DailyMetalRates_Metals_MetalId] FOREIGN KEY ([MetalId]) REFERENCES [masters].[Metals] ([MetalId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.431 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE TABLE [masters].[MetalChartValues] (
+    [ChartValueId] int NOT NULL IDENTITY,
+    [MetalId] int NOT NULL,
+    [KaratId] int NOT NULL,
+    [ChartValue] decimal(10,6) NOT NULL,
+    [Description] nvarchar(200) NULL,
+    [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+    CONSTRAINT [PK_MetalChartValues] PRIMARY KEY ([ChartValueId]),
+    CONSTRAINT [FK_MetalChartValues_MetalKarats_KaratId] FOREIGN KEY ([KaratId]) REFERENCES [masters].[MetalKarats] ([KaratId]) ON DELETE NO ACTION,
+    CONSTRAINT [FK_MetalChartValues_Metals_MetalId] FOREIGN KEY ([MetalId]) REFERENCES [masters].[Metals] ([MetalId]) ON DELETE NO ACTION
+);
+2026-06-05 07:25:17.432 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_Categories_CategoryName] ON [masters].[Categories] ([CategoryName]);
+2026-06-05 07:25:17.432 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_DailyMetalRates_KaratId] ON [masters].[DailyMetalRates] ([KaratId]);
+2026-06-05 07:25:17.433 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_DailyMetalRates_MetalId_KaratId_RateDate] ON [masters].[DailyMetalRates] ([MetalId], [KaratId], [RateDate]);
+2026-06-05 07:25:17.434 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_Grades_GradeCode] ON [masters].[Grades] ([GradeCode]);
+2026-06-05 07:25:17.435 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_MetalChartValues_KaratId] ON [masters].[MetalChartValues] ([KaratId]);
+2026-06-05 07:25:17.436 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_MetalChartValues_MetalId_KaratId] ON [masters].[MetalChartValues] ([MetalId], [KaratId]);
+2026-06-05 07:25:17.437 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_MetalKarats_MetalId] ON [masters].[MetalKarats] ([MetalId]);
+2026-06-05 07:25:17.438 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_Metals_MetalCode] ON [masters].[Metals] ([MetalCode]) WHERE [MetalCode] IS NOT NULL;
+2026-06-05 07:25:17.439 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_MetalTaxCharges_MetalId] ON [masters].[MetalTaxCharges] ([MetalId]);
+2026-06-05 07:25:17.439 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StonePriceMaster_ClarityId] ON [masters].[StonePriceMaster] ([ClarityId]);
+2026-06-05 07:25:17.440 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StonePriceMaster_ColorId] ON [masters].[StonePriceMaster] ([ColorId]);
+2026-06-05 07:25:17.441 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StonePriceMaster_ShapeId] ON [masters].[StonePriceMaster] ([ShapeId]);
+2026-06-05 07:25:17.442 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE INDEX [IX_StonePriceMaster_SizeId] ON [masters].[StonePriceMaster] ([SizeId]);
+2026-06-05 07:25:17.443 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_StonePriceMaster_StoneId_ShapeId_SizeId_ColorId_ClarityId_VendorId_DomainId] ON [masters].[StonePriceMaster] ([StoneId], [ShapeId], [SizeId], [ColorId], [ClarityId], [VendorId], [DomainId]) WHERE [IsActive]=1;
+2026-06-05 07:25:17.444 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_Stones_StoneCode] ON [masters].[Stones] ([StoneCode]) WHERE [StoneCode] IS NOT NULL;
+2026-06-05 07:25:17.445 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+CREATE UNIQUE INDEX [IX_Subcategories_CategoryId_SubcategoryName] ON [masters].[Subcategories] ([CategoryId], [SubcategoryName]);
+2026-06-05 07:25:17.445 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+VALUES (N'20260605015506_DVNMasterDataPhase2', N'9.0.6');
+2026-06-05 07:25:17.448 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result
+2026-06-05 07:25:26.255 +05:30 [INF] Start installing Hangfire SQL objects...
+2026-06-05 07:25:26.360 +05:30 [INF] Hangfire SQL objects installed.
+2026-06-05 07:25:26.389 +05:30 [INF] User profile is available. Using 'C:\Users\IT1\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-06-05 07:25:26.514 +05:30 [INF] Starting database seed...
+2026-06-05 07:25:27.226 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:25:27.231 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-05 07:25:27.237 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-05 07:25:27.264 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-05 07:25:27.273 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:25:27.275 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-05 07:25:27.278 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-05 07:25:27.282 +05:30 [INF] No migrations were applied. The database is already up to date.
+2026-06-05 07:25:27.284 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result
+2026-06-05 07:25:27.377 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[Currencies] AS [c]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.416 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT TOP(1) [t].[Id], [t].[AddressLine1], [t].[BaseCurrencyCode], [t].[BaseTimezone], [t].[City], [t].[Country], [t].[CreatedAt], [t].[CreatedBy], [t].[DefaultLanguage], [t].[DeletedAt], [t].[DeletedBy], [t].[Email], [t].[GSTNumber], [t].[IsActive], [t].[IsDeleted], [t].[LegalName], [t].[LicenseExpiresAt], [t].[LicensePlan], [t].[LogoBlobUri], [t].[Phone], [t].[TaxId], [t].[TenantCode], [t].[TenantId], [t].[TradeName], [t].[UpdatedAt], [t].[UpdatedBy]
+FROM [platform].[Tenants] AS [t]
+WHERE [t].[TenantCode] = N'DVNJEWELRY'
+2026-06-05 07:25:27.447 +05:30 [INF] DVNJEWELRY tenant already exists: "6cb6a4b2-51d6-47b4-8d24-c2c3a761a8ae"
+2026-06-05 07:25:27.459 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[@__tenantId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[DocumentSequences] AS [d]
+        WHERE [d].[TenantId] = @__tenantId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.462 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Permissions] AS [p]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.466 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[@__tenantId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Roles] AS [r]
+        WHERE [r].[TenantId] = @__tenantId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.470 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[@__ToUpperInvariant_0='?' (Size = 256)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Users] AS [u]
+        WHERE [u].[NormalizedEmail] = @__ToUpperInvariant_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.471 +05:30 [INF] Admin user already exists.
+2026-06-05 07:25:27.472 +05:30 [INF] Starting master data seed...
+2026-06-05 07:25:27.475 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Categories] AS [c]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.536 +05:30 [INF] Executed DbCommand (9ms) [Parameters=[@p0='?' (Size = 100), @p1='?' (DbType = DateTimeOffset), @p2='?' (DbType = Guid), @p3='?' (DbType = Int32), @p4='?' (Size = 100), @p5='?' (DbType = DateTimeOffset), @p6='?' (DbType = Guid), @p7='?' (DbType = Int32), @p8='?' (Size = 100), @p9='?' (DbType = DateTimeOffset), @p10='?' (DbType = Guid), @p11='?' (DbType = Int32), @p12='?' (Size = 100), @p13='?' (DbType = DateTimeOffset), @p14='?' (DbType = Guid), @p15='?' (DbType = Int32), @p16='?' (Size = 100), @p17='?' (DbType = DateTimeOffset), @p18='?' (DbType = Guid), @p19='?' (DbType = Int32), @p20='?' (Size = 100), @p21='?' (DbType = DateTimeOffset), @p22='?' (DbType = Guid), @p23='?' (DbType = Int32), @p24='?' (Size = 100), @p25='?' (DbType = DateTimeOffset), @p26='?' (DbType = Guid), @p27='?' (DbType = Int32), @p28='?' (Size = 100), @p29='?' (DbType = DateTimeOffset), @p30='?' (DbType = Guid), @p31='?' (DbType = Int32), @p32='?' (Size = 100), @p33='?' (DbType = DateTimeOffset), @p34='?' (DbType = Guid), @p35='?' (DbType = Int32), @p36='?' (Size = 100), @p37='?' (DbType = DateTimeOffset), @p38='?' (DbType = Guid), @p39='?' (DbType = Int32), @p40='?' (Size = 100), @p41='?' (DbType = DateTimeOffset), @p42='?' (DbType = Guid), @p43='?' (DbType = Int32), @p44='?' (Size = 100), @p45='?' (DbType = DateTimeOffset), @p46='?' (DbType = Guid), @p47='?' (DbType = Int32), @p48='?' (Size = 100), @p49='?' (DbType = DateTimeOffset), @p50='?' (DbType = Guid), @p51='?' (DbType = Int32), @p52='?' (Size = 100), @p53='?' (DbType = DateTimeOffset), @p54='?' (DbType = Guid), @p55='?' (DbType = Int32), @p56='?' (Size = 100), @p57='?' (DbType = DateTimeOffset), @p58='?' (DbType = Guid), @p59='?' (DbType = Int32), @p60='?' (Size = 100), @p61='?' (DbType = DateTimeOffset), @p62='?' (DbType = Guid), @p63='?' (DbType = Int32), @p64='?' (Size = 100), @p65='?' (DbType = DateTimeOffset), @p66='?' (DbType = Guid), @p67='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[Categories] USING (
+VALUES (@p0, @p1, @p2, @p3, 0),
+(@p4, @p5, @p6, @p7, 1),
+(@p8, @p9, @p10, @p11, 2),
+(@p12, @p13, @p14, @p15, 3),
+(@p16, @p17, @p18, @p19, 4),
+(@p20, @p21, @p22, @p23, 5),
+(@p24, @p25, @p26, @p27, 6),
+(@p28, @p29, @p30, @p31, 7),
+(@p32, @p33, @p34, @p35, 8),
+(@p36, @p37, @p38, @p39, 9),
+(@p40, @p41, @p42, @p43, 10),
+(@p44, @p45, @p46, @p47, 11),
+(@p48, @p49, @p50, @p51, 12),
+(@p52, @p53, @p54, @p55, 13),
+(@p56, @p57, @p58, @p59, 14),
+(@p60, @p61, @p62, @p63, 15),
+(@p64, @p65, @p66, @p67, 16)) AS i ([CategoryName], [CreatedAt], [CreatedBy], [DisplayOrder], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([CategoryName], [CreatedAt], [CreatedBy], [DisplayOrder])
+VALUES (i.[CategoryName], i.[CreatedAt], i.[CreatedBy], i.[DisplayOrder])
+OUTPUT INSERTED.[CategoryId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.546 +05:30 [INF] Seeded 17 categories.
+2026-06-05 07:25:27.549 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Subcategories] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.558 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [c].[CategoryId], [c].[CategoryName], [c].[CreatedAt], [c].[CreatedBy], [c].[DisplayOrder], [c].[IsActive]
+FROM [masters].[Categories] AS [c]
+2026-06-05 07:25:27.575 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[@p0='?' (DbType = Int32), @p1='?' (DbType = Int32), @p2='?' (Size = 150), @p3='?' (DbType = Int32), @p4='?' (DbType = Int32), @p5='?' (Size = 150), @p6='?' (DbType = Int32), @p7='?' (DbType = Int32), @p8='?' (Size = 150), @p9='?' (DbType = Int32), @p10='?' (DbType = Int32), @p11='?' (Size = 150), @p12='?' (DbType = Int32), @p13='?' (DbType = Int32), @p14='?' (Size = 150), @p15='?' (DbType = Int32), @p16='?' (DbType = Int32), @p17='?' (Size = 150), @p18='?' (DbType = Int32), @p19='?' (DbType = Int32), @p20='?' (Size = 150), @p21='?' (DbType = Int32), @p22='?' (DbType = Int32), @p23='?' (Size = 150), @p24='?' (DbType = Int32), @p25='?' (DbType = Int32), @p26='?' (Size = 150), @p27='?' (DbType = Int32), @p28='?' (DbType = Int32), @p29='?' (Size = 150), @p30='?' (DbType = Int32), @p31='?' (DbType = Int32), @p32='?' (Size = 150), @p33='?' (DbType = Int32), @p34='?' (DbType = Int32), @p35='?' (Size = 150), @p36='?' (DbType = Int32), @p37='?' (DbType = Int32), @p38='?' (Size = 150)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[Subcategories] USING (
+VALUES (@p0, @p1, @p2, 0),
+(@p3, @p4, @p5, 1),
+(@p6, @p7, @p8, 2),
+(@p9, @p10, @p11, 3),
+(@p12, @p13, @p14, 4),
+(@p15, @p16, @p17, 5),
+(@p18, @p19, @p20, 6),
+(@p21, @p22, @p23, 7),
+(@p24, @p25, @p26, 8),
+(@p27, @p28, @p29, 9),
+(@p30, @p31, @p32, 10),
+(@p33, @p34, @p35, 11),
+(@p36, @p37, @p38, 12)) AS i ([CategoryId], [DisplayOrder], [SubcategoryName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([CategoryId], [DisplayOrder], [SubcategoryName])
+VALUES (i.[CategoryId], i.[DisplayOrder], i.[SubcategoryName])
+OUTPUT INSERTED.[SubcategoryId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.577 +05:30 [INF] Seeded 13 subcategories.
+2026-06-05 07:25:27.580 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Metals] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.591 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 10), @p1='?' (Size = 50), @p2='?' (Size = 10), @p3='?' (Size = 50), @p4='?' (Size = 10), @p5='?' (Size = 50), @p6='?' (Size = 10), @p7='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[Metals] USING (
+VALUES (@p0, @p1, 0),
+(@p2, @p3, 1),
+(@p4, @p5, 2),
+(@p6, @p7, 3)) AS i ([MetalCode], [MetalName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([MetalCode], [MetalName])
+VALUES (i.[MetalCode], i.[MetalName])
+OUTPUT INSERTED.[MetalId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.593 +05:30 [INF] Seeded 4 metals.
+2026-06-05 07:25:27.596 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalKarats] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.600 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [m].[MetalId], [m].[IsActive], [m].[MetalCode], [m].[MetalName]
+FROM [masters].[Metals] AS [m]
+2026-06-05 07:25:27.614 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[@p0='?' (Size = 20), @p1='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p2='?' (DbType = Int32), @p3='?' (Size = 20), @p4='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p5='?' (DbType = Int32), @p6='?' (Size = 20), @p7='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p8='?' (DbType = Int32), @p9='?' (Size = 20), @p10='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p11='?' (DbType = Int32), @p12='?' (Size = 20), @p13='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p14='?' (DbType = Int32), @p15='?' (Size = 20), @p16='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p17='?' (DbType = Int32), @p18='?' (Size = 20), @p19='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p20='?' (DbType = Int32), @p21='?' (Size = 20), @p22='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p23='?' (DbType = Int32), @p24='?' (Size = 20), @p25='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p26='?' (DbType = Int32), @p27='?' (Size = 20), @p28='?' (Precision = 8) (Scale = 4) (DbType = Decimal), @p29='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[MetalKarats] USING (
+VALUES (@p0, @p1, @p2, 0),
+(@p3, @p4, @p5, 1),
+(@p6, @p7, @p8, 2),
+(@p9, @p10, @p11, 3),
+(@p12, @p13, @p14, 4),
+(@p15, @p16, @p17, 5),
+(@p18, @p19, @p20, 6),
+(@p21, @p22, @p23, 7),
+(@p24, @p25, @p26, 8),
+(@p27, @p28, @p29, 9)) AS i ([KaratName], [KaratValue], [MetalId], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([KaratName], [KaratValue], [MetalId])
+VALUES (i.[KaratName], i.[KaratValue], i.[MetalId])
+OUTPUT INSERTED.[KaratId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.616 +05:30 [INF] Seeded 10 metal karats.
+2026-06-05 07:25:27.620 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalTones] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.627 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 7), @p1='?' (Size = 50), @p2='?' (Size = 7), @p3='?' (Size = 50), @p4='?' (Size = 7), @p5='?' (Size = 50), @p6='?' (Size = 7), @p7='?' (Size = 50), @p8='?' (Size = 7), @p9='?' (Size = 50), @p10='?' (Size = 7), @p11='?' (Size = 50), @p12='?' (Size = 7), @p13='?' (Size = 50), @p14='?' (Size = 7), @p15='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[MetalTones] USING (
+VALUES (@p0, @p1, 0),
+(@p2, @p3, 1),
+(@p4, @p5, 2),
+(@p6, @p7, 3),
+(@p8, @p9, 4),
+(@p10, @p11, 5),
+(@p12, @p13, 6),
+(@p14, @p15, 7)) AS i ([ColorHex], [ToneName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ColorHex], [ToneName])
+VALUES (i.[ColorHex], i.[ToneName])
+OUTPUT INSERTED.[ToneId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.629 +05:30 [INF] Seeded 8 metal tones.
+2026-06-05 07:25:27.632 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalChartValues] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.633 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [m].[MetalId], [m].[IsActive], [m].[MetalCode], [m].[MetalName]
+FROM [masters].[Metals] AS [m]
+2026-06-05 07:25:27.638 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [m].[KaratId], [m].[IsActive], [m].[KaratName], [m].[KaratValue], [m].[MetalId]
+FROM [masters].[MetalKarats] AS [m]
+2026-06-05 07:25:27.653 +05:30 [INF] Executed DbCommand (6ms) [Parameters=[@p0='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p1='?' (Size = 200), @p2='?' (DbType = Int32), @p3='?' (DbType = Int32), @p4='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p5='?' (Size = 200), @p6='?' (DbType = Int32), @p7='?' (DbType = Int32), @p8='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p9='?' (Size = 200), @p10='?' (DbType = Int32), @p11='?' (DbType = Int32), @p12='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p13='?' (Size = 200), @p14='?' (DbType = Int32), @p15='?' (DbType = Int32), @p16='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p17='?' (Size = 200), @p18='?' (DbType = Int32), @p19='?' (DbType = Int32), @p20='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p21='?' (Size = 200), @p22='?' (DbType = Int32), @p23='?' (DbType = Int32), @p24='?' (Precision = 10) (Scale = 6) (DbType = Decimal), @p25='?' (Size = 200), @p26='?' (DbType = Int32), @p27='?' (DbType = Int32)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[MetalChartValues] USING (
+VALUES (@p0, @p1, @p2, @p3, 0),
+(@p4, @p5, @p6, @p7, 1),
+(@p8, @p9, @p10, @p11, 2),
+(@p12, @p13, @p14, @p15, 3),
+(@p16, @p17, @p18, @p19, 4),
+(@p20, @p21, @p22, @p23, 5),
+(@p24, @p25, @p26, @p27, 6)) AS i ([ChartValue], [Description], [KaratId], [MetalId], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ChartValue], [Description], [KaratId], [MetalId])
+VALUES (i.[ChartValue], i.[Description], i.[KaratId], i.[MetalId])
+OUTPUT INSERTED.[ChartValueId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.655 +05:30 [INF] Seeded 7 metal chart values.
+2026-06-05 07:25:27.658 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Stones] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.669 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 20), @p1='?' (Size = 100), @p2='?' (DbType = Boolean), @p3='?' (Size = 20), @p4='?' (Size = 100), @p5='?' (Size = 20), @p6='?' (Size = 100), @p7='?' (Size = 20), @p8='?' (Size = 100), @p9='?' (Size = 20), @p10='?' (Size = 100), @p11='?' (Size = 20), @p12='?' (Size = 100), @p13='?' (Size = 20), @p14='?' (Size = 100), @p15='?' (Size = 20), @p16='?' (Size = 100), @p17='?' (Size = 20), @p18='?' (Size = 100), @p19='?' (Size = 20), @p20='?' (Size = 100)], CommandType='"Text"', CommandTimeout='60']
+SET NOCOUNT ON;
+INSERT INTO [masters].[Stones] ([StoneCode], [StoneName])
+OUTPUT INSERTED.[StoneId], INSERTED.[IsActive], INSERTED.[IsDefault]
+VALUES (@p0, @p1);
+INSERT INTO [masters].[Stones] ([IsDefault], [StoneCode], [StoneName])
+OUTPUT INSERTED.[StoneId], INSERTED.[IsActive]
+VALUES (@p2, @p3, @p4);
+MERGE [masters].[Stones] USING (
+VALUES (@p5, @p6, 0),
+(@p7, @p8, 1),
+(@p9, @p10, 2),
+(@p11, @p12, 3),
+(@p13, @p14, 4),
+(@p15, @p16, 5),
+(@p17, @p18, 6),
+(@p19, @p20, 7)) AS i ([StoneCode], [StoneName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([StoneCode], [StoneName])
+VALUES (i.[StoneCode], i.[StoneName])
+OUTPUT INSERTED.[StoneId], INSERTED.[IsActive], INSERTED.[IsDefault], i._Position;
+2026-06-05 07:25:27.672 +05:30 [INF] Seeded 10 stones.
+2026-06-05 07:25:27.674 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneShapes] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.683 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 50), @p1='?' (Size = 50), @p2='?' (Size = 50), @p3='?' (Size = 50), @p4='?' (Size = 50), @p5='?' (Size = 50), @p6='?' (Size = 50), @p7='?' (Size = 50), @p8='?' (Size = 50), @p9='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[StoneShapes] USING (
+VALUES (@p0, 0),
+(@p1, 1),
+(@p2, 2),
+(@p3, 3),
+(@p4, 4),
+(@p5, 5),
+(@p6, 6),
+(@p7, 7),
+(@p8, 8),
+(@p9, 9)) AS i ([ShapeName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ShapeName])
+VALUES (i.[ShapeName])
+OUTPUT INSERTED.[ShapeId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.685 +05:30 [INF] Seeded 10 stone shapes.
+2026-06-05 07:25:27.688 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneSizes] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.699 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p1='?' (Size = 50), @p2='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p3='?' (Size = 50), @p4='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p5='?' (Size = 50), @p6='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p7='?' (Size = 50), @p8='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p9='?' (Size = 50), @p10='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p11='?' (Size = 50), @p12='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p13='?' (Size = 50), @p14='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p15='?' (Size = 50), @p16='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p17='?' (Size = 50), @p18='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p19='?' (Size = 50), @p20='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p21='?' (Size = 50), @p22='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p23='?' (Size = 50), @p24='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p25='?' (Size = 50), @p26='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p27='?' (Size = 50), @p28='?' (Precision = 8) (Scale = 2) (DbType = Decimal), @p29='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[StoneSizes] USING (
+VALUES (@p0, @p1, 0),
+(@p2, @p3, 1),
+(@p4, @p5, 2),
+(@p6, @p7, 3),
+(@p8, @p9, 4),
+(@p10, @p11, 5),
+(@p12, @p13, 6),
+(@p14, @p15, 7),
+(@p16, @p17, 8),
+(@p18, @p19, 9),
+(@p20, @p21, 10),
+(@p22, @p23, 11),
+(@p24, @p25, 12),
+(@p26, @p27, 13),
+(@p28, @p29, 14)) AS i ([SizeMM], [SizeName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([SizeMM], [SizeName])
+VALUES (i.[SizeMM], i.[SizeName])
+OUTPUT INSERTED.[SizeId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.701 +05:30 [INF] Seeded 15 stone sizes.
+2026-06-05 07:25:27.703 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneColors] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.713 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[@p0='?' (Size = 50), @p1='?' (Size = 50), @p2='?' (Size = 50), @p3='?' (Size = 50), @p4='?' (Size = 50), @p5='?' (Size = 50), @p6='?' (Size = 50), @p7='?' (Size = 50), @p8='?' (Size = 50), @p9='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[StoneColors] USING (
+VALUES (@p0, 0),
+(@p1, 1),
+(@p2, 2),
+(@p3, 3),
+(@p4, 4),
+(@p5, 5),
+(@p6, 6),
+(@p7, 7),
+(@p8, 8),
+(@p9, 9)) AS i ([ColorName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ColorName])
+VALUES (i.[ColorName])
+OUTPUT INSERTED.[ColorId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.715 +05:30 [INF] Seeded 10 stone colors.
+2026-06-05 07:25:27.718 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneClarity] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.727 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 50), @p1='?' (Size = 50), @p2='?' (Size = 50), @p3='?' (DbType = Boolean), @p4='?' (Size = 50), @p5='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET NOCOUNT ON;
+MERGE [masters].[StoneClarity] USING (
+VALUES (@p0, 0),
+(@p1, 1)) AS i ([ClarityName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ClarityName])
+VALUES (i.[ClarityName])
+OUTPUT INSERTED.[ClarityId], INSERTED.[IsActive], INSERTED.[IsDefault], i._Position;
+INSERT INTO [masters].[StoneClarity] ([ClarityName], [IsDefault])
+OUTPUT INSERTED.[ClarityId], INSERTED.[IsActive]
+VALUES (@p2, @p3);
+MERGE [masters].[StoneClarity] USING (
+VALUES (@p4, 0),
+(@p5, 1)) AS i ([ClarityName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([ClarityName])
+VALUES (i.[ClarityName])
+OUTPUT INSERTED.[ClarityId], INSERTED.[IsActive], INSERTED.[IsDefault], i._Position;
+2026-06-05 07:25:27.729 +05:30 [INF] Seeded 5 stone clarity levels.
+2026-06-05 07:25:27.732 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Grades] AS [g]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.741 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 200), @p1='?' (DbType = Int32), @p2='?' (Size = 1), @p3='?' (Size = 50), @p4='?' (Size = 200), @p5='?' (DbType = Int32), @p6='?' (Size = 1), @p7='?' (Size = 50), @p8='?' (Size = 200), @p9='?' (DbType = Int32), @p10='?' (Size = 1), @p11='?' (Size = 50)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[Grades] USING (
+VALUES (@p0, @p1, @p2, @p3, 0),
+(@p4, @p5, @p6, @p7, 1),
+(@p8, @p9, @p10, @p11, 2)) AS i ([Description], [DisplayOrder], [GradeCode], [GradeName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([Description], [DisplayOrder], [GradeCode], [GradeName])
+VALUES (i.[Description], i.[DisplayOrder], i.[GradeCode], i.[GradeName])
+OUTPUT INSERTED.[GradeId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.743 +05:30 [INF] Seeded 3 grades.
+2026-06-05 07:25:27.746 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[WebsiteDomains] AS [w]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.757 +05:30 [INF] Executed DbCommand (3ms) [Parameters=[@p0='?' (Size = 10), @p1='?' (DbType = DateTimeOffset), @p2='?' (Size = 100), @p3='?' (Size = 200), @p4='?' (Size = 10), @p5='?' (DbType = DateTimeOffset), @p6='?' (Size = 100), @p7='?' (Size = 200), @p8='?' (Size = 10), @p9='?' (DbType = DateTimeOffset), @p10='?' (Size = 100), @p11='?' (Size = 200)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[WebsiteDomains] USING (
+VALUES (@p0, @p1, @p2, @p3, 0),
+(@p4, @p5, @p6, @p7, 1),
+(@p8, @p9, @p10, @p11, 2)) AS i ([BuyingUnit], [CreatedAt], [DomainName], [DomainUrl], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([BuyingUnit], [CreatedAt], [DomainName], [DomainUrl])
+VALUES (i.[BuyingUnit], i.[CreatedAt], i.[DomainName], i.[DomainUrl])
+OUTPUT INSERTED.[DomainId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.759 +05:30 [INF] Seeded 3 website domains.
+2026-06-05 07:25:27.761 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneVendors] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:25:27.767 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[@p0='?' (Size = 100), @p1='?' (Size = 100), @p2='?' (Size = 100)], CommandType='"Text"', CommandTimeout='60']
+SET IMPLICIT_TRANSACTIONS OFF;
+SET NOCOUNT ON;
+MERGE [masters].[StoneVendors] USING (
+VALUES (@p0, 0),
+(@p1, 1),
+(@p2, 2)) AS i ([VendorName], _Position) ON 1=0
+WHEN NOT MATCHED THEN
+INSERT ([VendorName])
+VALUES (i.[VendorName])
+OUTPUT INSERTED.[VendorId], INSERTED.[IsActive], i._Position;
+2026-06-05 07:25:27.768 +05:30 [INF] Seeded 3 stone vendors.
+2026-06-05 07:25:27.769 +05:30 [INF] Master data seed completed.
+2026-06-05 07:25:27.769 +05:30 [INF] Database seed completed successfully.
+2026-06-05 07:25:27.799 +05:30 [INF] Now listening on: http://localhost:5090
+2026-06-05 07:25:27.802 +05:30 [INF] Starting Hangfire Server using job storage: 'SQL Server: IT1@DVNDES'
+2026-06-05 07:25:27.803 +05:30 [INF] Using the following options for SQL Server job storage: Queue poll interval: 00:00:00.
+2026-06-05 07:25:27.803 +05:30 [INF] Using the following options for Hangfire Server:
+    Worker count: 4
+    Listening queues: 'critical', 'default', 'low'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2026-06-05 07:25:27.808 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-06-05 07:25:27.808 +05:30 [INF] Hosting environment: Development
+2026-06-05 07:25:27.809 +05:30 [INF] Content root path: D:\251\DES\src\Presentation\DVN.EOS.Web
+2026-06-05 07:25:27.844 +05:30 [INF] Server it1:30484:a24d1a18 successfully announced in 35.4096 ms
+2026-06-05 07:25:27.845 +05:30 [INF] Server it1:30484:a24d1a18 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, SqlServerHeartbeatProcess, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2026-06-05 07:25:27.848 +05:30 [INF] Server it1:30484:a24d1a18 all the dispatchers started
+2026-06-05 07:26:49.940 +05:30 [INF] Start installing Hangfire SQL objects...
+2026-06-05 07:26:50.038 +05:30 [INF] Hangfire SQL objects installed.
+2026-06-05 07:26:50.064 +05:30 [INF] User profile is available. Using 'C:\Users\IT1\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-06-05 07:26:50.187 +05:30 [INF] Starting database seed...
+2026-06-05 07:26:50.879 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:26:50.882 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-05 07:26:50.887 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-05 07:26:50.914 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-05 07:26:50.922 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:26:50.923 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-05 07:26:50.925 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-05 07:26:50.928 +05:30 [INF] No migrations were applied. The database is already up to date.
+2026-06-05 07:26:50.929 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result
+2026-06-05 07:26:51.017 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[Currencies] AS [c]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:26:51.056 +05:30 [INF] Executed DbCommand (2ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT TOP(1) [t].[Id], [t].[AddressLine1], [t].[BaseCurrencyCode], [t].[BaseTimezone], [t].[City], [t].[Country], [t].[CreatedAt], [t].[CreatedBy], [t].[DefaultLanguage], [t].[DeletedAt], [t].[DeletedBy], [t].[Email], [t].[GSTNumber], [t].[IsActive], [t].[IsDeleted], [t].[LegalName], [t].[LicenseExpiresAt], [t].[LicensePlan], [t].[LogoBlobUri], [t].[Phone], [t].[TaxId], [t].[TenantCode], [t].[TenantId], [t].[TradeName], [t].[UpdatedAt], [t].[UpdatedBy]
+FROM [platform].[Tenants] AS [t]
+WHERE [t].[TenantCode] = N'DVNJEWELRY'
+2026-06-05 07:26:51.084 +05:30 [INF] DVNJEWELRY tenant already exists: "6cb6a4b2-51d6-47b4-8d24-c2c3a761a8ae"
+2026-06-05 07:26:51.094 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[@__tenantId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[DocumentSequences] AS [d]
+        WHERE [d].[TenantId] = @__tenantId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:26:51.097 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Permissions] AS [p]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:01.085 +05:30 [INF] Start installing Hangfire SQL objects...
+2026-06-05 07:27:01.187 +05:30 [INF] Hangfire SQL objects installed.
+2026-06-05 07:27:01.213 +05:30 [INF] User profile is available. Using 'C:\Users\IT1\AppData\Local\ASP.NET\DataProtection-Keys' as key repository and Windows DPAPI to encrypt keys at rest.
+2026-06-05 07:27:01.339 +05:30 [INF] Starting database seed...
+2026-06-05 07:27:02.037 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:27:02.041 +05:30 [INF] Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+2026-06-05 07:27:02.047 +05:30 [INF] Executed DbCommand (4ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_getapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session', @LockMode = 'Exclusive';
+SELECT @result
+2026-06-05 07:27:02.073 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
+BEGIN
+    IF SCHEMA_ID(N'platform') IS NULL EXEC(N'CREATE SCHEMA [platform];');
+    CREATE TABLE [platform].[__EFMigrationsHistory] (
+        [MigrationId] nvarchar(150) NOT NULL,
+        [ProductVersion] nvarchar(32) NOT NULL,
+        CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY ([MigrationId])
+    );
+END;
+2026-06-05 07:27:02.080 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT 1
+2026-06-05 07:27:02.081 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT OBJECT_ID(N'[platform].[__EFMigrationsHistory]');
+2026-06-05 07:27:02.083 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT [MigrationId], [ProductVersion]
+FROM [platform].[__EFMigrationsHistory]
+ORDER BY [MigrationId];
+2026-06-05 07:27:02.087 +05:30 [INF] No migrations were applied. The database is already up to date.
+2026-06-05 07:27:02.089 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+DECLARE @result int;
+EXEC @result = sp_releaseapplock @Resource = '__EFMigrationsLock', @LockOwner = 'Session';
+SELECT @result
+2026-06-05 07:27:02.178 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[Currencies] AS [c]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.216 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT TOP(1) [t].[Id], [t].[AddressLine1], [t].[BaseCurrencyCode], [t].[BaseTimezone], [t].[City], [t].[Country], [t].[CreatedAt], [t].[CreatedBy], [t].[DefaultLanguage], [t].[DeletedAt], [t].[DeletedBy], [t].[Email], [t].[GSTNumber], [t].[IsActive], [t].[IsDeleted], [t].[LegalName], [t].[LicenseExpiresAt], [t].[LicensePlan], [t].[LogoBlobUri], [t].[Phone], [t].[TaxId], [t].[TenantCode], [t].[TenantId], [t].[TradeName], [t].[UpdatedAt], [t].[UpdatedBy]
+FROM [platform].[Tenants] AS [t]
+WHERE [t].[TenantCode] = N'DVNJEWELRY'
+2026-06-05 07:27:02.243 +05:30 [INF] DVNJEWELRY tenant already exists: "6cb6a4b2-51d6-47b4-8d24-c2c3a761a8ae"
+2026-06-05 07:27:02.254 +05:30 [INF] Executed DbCommand (5ms) [Parameters=[@__tenantId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [platform].[DocumentSequences] AS [d]
+        WHERE [d].[TenantId] = @__tenantId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.257 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Permissions] AS [p]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.260 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[@__tenantId_0='?' (DbType = Guid)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Roles] AS [r]
+        WHERE [r].[TenantId] = @__tenantId_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.264 +05:30 [INF] Executed DbCommand (0ms) [Parameters=[@__ToUpperInvariant_0='?' (Size = 256)], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [iam].[Users] AS [u]
+        WHERE [u].[NormalizedEmail] = @__ToUpperInvariant_0) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.264 +05:30 [INF] Admin user already exists.
+2026-06-05 07:27:02.264 +05:30 [INF] Starting master data seed...
+2026-06-05 07:27:02.267 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Categories] AS [c]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.270 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Subcategories] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.273 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Metals] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.276 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalKarats] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.279 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalTones] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.282 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[MetalChartValues] AS [m]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.285 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Stones] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.288 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneShapes] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.291 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneSizes] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.293 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneColors] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.296 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneClarity] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.299 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[Grades] AS [g]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.301 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[WebsiteDomains] AS [w]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.304 +05:30 [INF] Executed DbCommand (1ms) [Parameters=[], CommandType='"Text"', CommandTimeout='60']
+SELECT CASE
+    WHEN EXISTS (
+        SELECT 1
+        FROM [masters].[StoneVendors] AS [s]) THEN CAST(1 AS bit)
+    ELSE CAST(0 AS bit)
+END
+2026-06-05 07:27:02.304 +05:30 [INF] Master data seed completed.
+2026-06-05 07:27:02.304 +05:30 [INF] Database seed completed successfully.
+2026-06-05 07:27:02.330 +05:30 [INF] Now listening on: http://localhost:5090
+2026-06-05 07:27:02.333 +05:30 [INF] Starting Hangfire Server using job storage: 'SQL Server: IT1@DVNDES'
+2026-06-05 07:27:02.333 +05:30 [INF] Using the following options for SQL Server job storage: Queue poll interval: 00:00:00.
+2026-06-05 07:27:02.333 +05:30 [INF] Using the following options for Hangfire Server:
+    Worker count: 4
+    Listening queues: 'critical', 'default', 'low'
+    Shutdown timeout: 00:00:15
+    Schedule polling interval: 00:00:15
+2026-06-05 07:27:02.336 +05:30 [INF] Application started. Press Ctrl+C to shut down.
+2026-06-05 07:27:02.336 +05:30 [INF] Hosting environment: Development
+2026-06-05 07:27:02.336 +05:30 [INF] Content root path: D:\251\DES\src\Presentation\DVN.EOS.Web
+2026-06-05 07:27:02.369 +05:30 [INF] Server it1:27924:e8be2cd0 successfully announced in 31.9328 ms
+2026-06-05 07:27:02.370 +05:30 [INF] Server it1:27924:e8be2cd0 is starting the registered dispatchers: ServerWatchdog, ServerJobCancellationWatcher, SqlServerHeartbeatProcess, ExpirationManager, CountersAggregator, Worker, DelayedJobScheduler, RecurringJobScheduler...
+2026-06-05 07:27:02.372 +05:30 [INF] Server it1:27924:e8be2cd0 all the dispatchers started

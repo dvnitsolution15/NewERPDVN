@@ -1,0 +1,65 @@
+﻿@page "/Commercial/Complaints"
+@model DVN.EOS.Web.Pages.Commercial.Complaints.IndexModel
+@{
+    ViewData["Title"] = "Complaints";
+    ViewData["ActiveMenu"] = "Customers";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">CRM / After-Sales</div>
+        <h1 class="dvn-page-title">Customer Complaints</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount complaint(s) — @Model.OpenCount open</div>
+    </div>
+    <div>
+        <a href="/Commercial/Complaints/Create" class="btn btn-dvn-primary"><i class="bi bi-plus-lg me-1"></i>Register Complaint</a>
+    </div>
+</div>
+
+@if (Model.OpenCount > 0)
+{
+    <div class="dvn-alert dvn-alert-warning mb-4">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div><strong>@Model.OpenCount open complaint(s)</strong> require attention. @Model.OverdueCount overdue.</div>
+    </div>
+}
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <select name="status" class="dvn-input">
+                <option value="">All Statuses</option>
+                <option value="New">New</option>
+                <option value="UnderInvestigation">Under Investigation</option>
+                <option value="ResolutionProposed">Resolution Proposed</option>
+                <option value="ClosedResolved">Closed Resolved</option>
+                <option value="Escalated">Escalated</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100">Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Complaint #</th><th>Customer</th><th>Type</th><th>Source</th><th>Status</th><th>Assigned To</th><th>Submitted</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var c in Model.Complaints)
+                {
+                    <tr data-href="/Commercial/Complaints/@c.Id" class="cursor-pointer">
+                        <td><strong class="text-gold">@c.ComplaintNumber</strong></td>
+                        <td>@c.CustomerId.ToString()[..8]…</td>
+                        <td>@c.ComplaintType</td>
+                        <td><span class="badge bg-light text-dark">@c.Source</span></td>
+                        <td><span class="dvn-badge-status @c.Status.ToString().ToLower().Replace("underinvestigation","in_progress").Replace("closedresolved","active")">@c.Status.ToString().Replace("UnderInvestigation","Investigating").Replace("ClosedResolved","Resolved")</span></td>
+                        <td>@("Assigned")</td>
+                        <td>@c.CreatedAt.ToString("dd MMM")</td>
+                        <td><a href="/Commercial/Complaints/@c.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Complaints.Any()){<tr><td colspan="8" class="text-center py-4 text-muted">No complaints found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

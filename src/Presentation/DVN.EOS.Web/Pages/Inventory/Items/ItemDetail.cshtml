@@ -1,0 +1,76 @@
+﻿@page "/Inventory/Items/{id:guid}"
+@model DVN.EOS.Web.Pages.Inventory.Items.ItemDetailModel
+@{ ViewData["Title"] = Model.Item?.ItemName ?? "Item"; ViewData["ActiveMenu"] = "Inventory"; var item = Model.Item; }
+@if (item is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Item not found.</div></div> return; }
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Inventory/Items">Inventory</a> / @item.ItemCode</div>
+        <h1 class="dvn-page-title">@item.ItemName</h1>
+        <div class="dvn-page-subtitle"><code>@item.ItemCode</code> &nbsp;|&nbsp; @item.Category &nbsp;|&nbsp; <span class="dvn-badge-status @(item.IsActive ? "active" : "red")">@(item.IsActive ? "Active" : "Inactive")</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-dvn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editItemModal"><i class="bi bi-pencil me-1"></i>Edit</button>
+        <form method="post" asp-page-handler="Deactivate"><input type="hidden" name="id" value="@item.Id" /><button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Deactivate this item?">Deactivate</button></form>
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-box me-2"></i>Item Details</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Code</td><td><code>@item.ItemCode</code></td></tr>
+                <tr><td class="text-muted py-1">Category</td><td>@item.Category</td></tr>
+                <tr><td class="text-muted py-1">Sub-Category</td><td>@(item.SubCategory ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">UOM</td><td>@item.UOM</td></tr>
+                <tr><td class="text-muted py-1">Tracking</td><td>@item.TrackingType</td></tr>
+                <tr><td class="text-muted py-1">Metal Type</td><td>@(item.MetalType ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Karat</td><td>@(item.Karat?.ToString() ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">HS Code</td><td>@(item.HSCode ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Reorder Point</td><td>@item.ReorderPoint.ToString("N4") @item.UOM</td></tr>
+                <tr><td class="text-muted py-1">Reorder Qty</td><td>@item.ReorderQuantity.ToString("N4") @item.UOM</td></tr>
+                <tr><td class="text-muted py-1">Barcode</td><td>@(item.BarcodeValue ?? "—")</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-table me-2"></i>Stock by Location</h6></div>
+            @if (Model.Balances.Any())
+            {
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead><tr><th>Location</th><th>Qty</th><th>Weight (g)</th><th>Avg Cost</th><th>Last Updated</th></tr></thead>
+                        <tbody>
+                            @foreach (var b in Model.Balances)
+                            {
+                                <tr>
+                                    <td>@b.LocationId.ToString()[..8]…</td>
+                                    <td class="fw-bold">@b.CurrentQty.ToString("N4")</td>
+                                    <td>@b.CurrentWeightGrams.ToString("N4")</td>
+                                    <td>@b.AverageCost.ToString("N4")</td>
+                                    <td>@b.LastUpdatedAt.ToString("dd MMM HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else { <p class="text-muted small">No stock balances recorded. Stock movements will appear here once GRNs are processed.</p> }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editItemModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" asp-page-handler="Edit"><input type="hidden" name="id" value="@item.Id" />
+            <div class="modal-header"><h5 class="modal-title">Edit Item</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="dvn-form-label">Item Name</label><input name="itemName" value="@item.ItemName" class="dvn-input" required /></div>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="dvn-form-label">Reorder Point</label><input type="number" name="reorderPoint" value="@item.ReorderPoint" class="dvn-input" step="0.001" /></div>
+                    <div class="col-md-6"><label class="dvn-form-label">Reorder Qty</label><input type="number" name="reorderQty" value="@item.ReorderQuantity" class="dvn-input" step="0.001" /></div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-dvn-primary">Save</button></div>
+        </form>
+    </div></div>
+</div>

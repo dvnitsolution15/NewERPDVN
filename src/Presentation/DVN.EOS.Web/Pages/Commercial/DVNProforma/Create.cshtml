@@ -1,0 +1,161 @@
+@page "/Commercial/DVNProforma/Create"
+@model DVN.EOS.Web.Pages.Commercial.DVNProforma.CreatePIModel
+@{ ViewData["Title"] = "New Proforma Invoice"; ViewData["ActiveMenu"] = "DVNProforma"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNProforma">Proforma Invoices</a></div><h1 class="dvn-page-title">New Proforma Invoice</h1></div>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+<form method="post" id="piForm">
+    <!-- ── Quotation selection ──────────────────────────────────────── -->
+    <div class="dvn-card mb-3">
+        <div class="dvn-card-header d-flex justify-content-between align-items-center">
+            <h6 class="dvn-card-title mb-0">Select Quotations to Include</h6>
+            <span class="badge bg-primary" id="selCount">0 selected</span>
+        </div>
+        <div class="card-body p-0">
+            @if (!Model.AvailableQuotations.Any()) {
+                <div class="text-center py-4 text-muted">No available (unlocked Draft/Accepted) quotations found.</div>
+            } else {
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th style="width:36px"></th><th>QT No</th><th>Customer</th><th>Grade</th><th>Lines</th><th class="text-end">Total USD</th><th>Valid Until</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var q in Model.AvailableQuotations) {
+                        bool preChecked = Model.PrimaryQuotation?.QuotationId == q.QuotationId;
+                        <tr class="qt-row @(preChecked ? "table-info" : "")">
+                            <td class="text-center">
+                                <input class="form-check-input qt-check" type="checkbox"
+                                       name="QuotationIds" value="@q.QuotationId"
+                                       data-total="@q.TotalValueUSD.ToString("0.00")"
+                                       data-customer="@q.CustomerName"
+                                       data-payment="@q.PaymentTerms"
+                                       onchange="onQtCheck(this)"
+                                       @(preChecked ? "checked" : "") />
+                            </td>
+                            <td><span class="fw-bold">@q.QuotationNo</span></td>
+                            <td>@q.CustomerName</td>
+                            <td><span class="badge @(q.GradeId==1?"bg-warning text-dark":q.GradeId==2?"bg-info text-dark":"bg-secondary")">Grade @(q.GradeId==1?"A":q.GradeId==2?"B":"C")</span></td>
+                            <td>@q.Lines.Count</td>
+                            <td class="text-end fw-bold">$@q.TotalValueUSD.ToString("N2")</td>
+                            <td>@q.ValidUntilDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="dvn-badge-status @(q.Status=="Accepted"?"active":q.Status=="Rejected"?"red":"inactive")">@q.Status</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            }
+        </div>
+        <div class="card-footer bg-light d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Check one or more quotations to combine into this PI.</span>
+            <span>Combined Sub Total: <strong class="text-success fs-6">$<span id="combinedTotal">0.00</span></strong></span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Bill To -->
+        <div class="col-md-6">
+            <div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Bill To</h6></div>
+            <div class="card-body">
+                <div class="mb-2"><label class="form-label fw-semibold">Customer Name *</label>
+                    <input type="text" name="CustomerName" id="customerName"
+                           value="@Model.PrimaryQuotation?.CustomerName" class="form-control" required /></div>
+                <div class="mb-2"><label class="form-label">Address</label>
+                    <textarea name="CustomerAddress" class="form-control" rows="2"></textarea></div>
+                <div class="row g-2">
+                    <div class="col"><label class="form-label">City</label><input type="text" name="CustomerCity" class="form-control" /></div>
+                    <div class="col"><label class="form-label">Country</label><input type="text" name="CustomerCountry" class="form-control" /></div>
+                </div>
+            </div></div>
+        </div>
+        <!-- Invoice Details -->
+        <div class="col-md-6">
+            <div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Invoice Details</h6></div>
+            <div class="card-body">
+                <div class="row g-2 mb-2">
+                    <div class="col"><label class="form-label">PI Date</label><input type="date" name="PIDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                    <div class="col"><label class="form-label">Expiry Date</label><input type="date" name="ExpiryDate" value="@DateTime.Today.AddDays(30).ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col"><label class="form-label">Expected Delivery</label><input type="date" name="ExpectedDeliveryDate" class="form-control" /></div>
+                    <div class="col"><label class="form-label">Exchange Rate ₹/$</label><input type="number" name="ExchangeRateINR" value="84.50" step="0.01" class="form-control" /></div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col"><label class="form-label">Shipping $</label><input type="number" name="ShippingUSD" value="0" step="0.01" class="form-control" id="shipUSD" onchange="calcTotal()" /></div>
+                    <div class="col"><label class="form-label">Other Charges $</label><input type="number" name="OtherUSD" value="0" step="0.01" class="form-control" id="otherUSD" onchange="calcTotal()" /></div>
+                </div>
+                <div class="mb-2"><label class="form-label">Advance Required %</label><input type="number" name="AdvancePct" value="30" step="1" class="form-control" /></div>
+                <div class="alert alert-success py-2 small mb-0">Total Payable: <strong>$<span id="totalDisplay">0.00</span></strong></div>
+                <input type="hidden" name="SubTotalUSD" id="subTotalHidden" value="0" />
+                <input type="hidden" name="TotalPayableUSD" id="totalPayable" value="0" />
+            </div></div>
+        </div>
+        <!-- Payment & Shipping -->
+        <div class="col-md-6">
+            <div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Payment & Shipping</h6></div>
+            <div class="card-body">
+                <div class="mb-2"><label class="form-label">Payment Terms</label><input type="text" name="PaymentTerms" id="paymentTerms"
+                    value="@(Model.PrimaryQuotation?.PaymentTerms ?? "30% Advance, 70% before shipment")" class="form-control" /></div>
+                <div class="mb-2"><label class="form-label">Shipping Terms</label><input type="text" name="ShippingTerms" value="FOB Mumbai" class="form-control" /></div>
+                <div class="row g-2">
+                    <div class="col"><label class="form-label">Port of Loading</label><input type="text" name="PortOfLoading" value="Mumbai, India" class="form-control" /></div>
+                    <div class="col"><label class="form-label">Port of Discharge</label><input type="text" name="PortOfDischarge" class="form-control" /></div>
+                </div>
+            </div></div>
+        </div>
+        <!-- Banking -->
+        <div class="col-md-6">
+            <div class="dvn-card h-100"><div class="dvn-card-header"><h6 class="dvn-card-title">Banking Details</h6></div>
+            <div class="card-body">
+                <textarea name="BankingDetails" class="form-control" rows="5"
+                    placeholder="Bank Name: ...&#10;Account No: ...&#10;SWIFT/IFSC: ...&#10;Branch: ..."></textarea>
+            </div></div>
+        </div>
+        <div class="col-12 text-end">
+            <a href="/Commercial/DVNProforma" class="btn btn-outline-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-dvn-navy"><i class="bi bi-save me-1"></i>Create Proforma Invoice</button>
+        </div>
+    </div>
+</form>
+<script>
+function onQtCheck(cb) {
+    const row = cb.closest('tr');
+    row.classList.toggle('table-info', cb.checked);
+    recalcSubTotal();
+    // Pre-fill customer name from first checked
+    const first = document.querySelector('.qt-check:checked');
+    if (first) {
+        const cn = document.getElementById('customerName');
+        if (!cn.dataset.userEdited) cn.value = first.dataset.customer || cn.value;
+        const pt = document.getElementById('paymentTerms');
+        if (!pt.dataset.userEdited && first.dataset.payment) pt.value = first.dataset.payment;
+    }
+    const count = document.querySelectorAll('.qt-check:checked').length;
+    document.getElementById('selCount').textContent = count + ' selected';
+}
+function recalcSubTotal() {
+    let sum = 0;
+    document.querySelectorAll('.qt-check:checked').forEach(cb => {
+        sum += parseFloat(cb.dataset.total) || 0;
+    });
+    document.getElementById('combinedTotal').textContent = sum.toFixed(2);
+    document.getElementById('subTotalHidden').value = sum.toFixed(2);
+    calcTotal();
+}
+function calcTotal() {
+    const sub = parseFloat(document.getElementById('subTotalHidden').value) || 0;
+    const ship = parseFloat(document.getElementById('shipUSD').value) || 0;
+    const other = parseFloat(document.getElementById('otherUSD').value) || 0;
+    const total = sub + ship + other;
+    document.getElementById('totalDisplay').textContent = total.toFixed(2);
+    document.getElementById('totalPayable').value = total.toFixed(2);
+}
+document.getElementById('customerName').addEventListener('input', function() { this.dataset.userEdited = '1'; });
+document.getElementById('paymentTerms').addEventListener('input', function() { this.dataset.userEdited = '1'; });
+// Init on page load
+document.querySelectorAll('.qt-check:checked').forEach(cb => {
+    cb.closest('tr').classList.add('table-info');
+});
+recalcSubTotal();
+document.getElementById('selCount').textContent = document.querySelectorAll('.qt-check:checked').length + ' selected';
+</script>

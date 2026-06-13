@@ -1,0 +1,183 @@
+@page "/Metal/AuditReport"
+@model DVN.EOS.Web.Pages.Metal.AuditReportModel
+@{
+    ViewData["Title"] = "Metal Audit Report";
+    ViewData["ActiveMenu"] = "MetalAudit";
+}
+
+@functions {
+    static string KaratLabel(decimal karat, string metalType) => (metalType, karat) switch
+    {
+        (_, 999.9m) or (_, 999m) => "24K (999‰)",
+        (_, 916m) => "22K (916‰)",
+        (_, 750m) => "18K (750‰)",
+        (_, 585m) => "14K (585‰)",
+        ("Silver", 925m) => "925 Silver",
+        ("Platinum", 950m) => "950 Platinum",
+        _ => $"{karat}‰"
+    };
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Metal Control</div>
+        <h1 class="dvn-page-title">Metal Audit Report</h1>
+        <div class="dvn-page-subtitle">Reconciliation of precious metal movements for any period</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Metal/Balances" class="btn btn-dvn-navy btn-sm"><i class="bi bi-speedometer me-1"></i>Balances</a>
+        <a href="/Metal/Ledger" class="btn btn-outline-secondary btn-sm"><i class="bi bi-journal me-1"></i>Ledger</a>
+    </div>
+</div>
+
+<!-- Parameters -->
+<div class="dvn-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-2">
+            <label class="dvn-form-label">Metal Type *</label>
+            <select name="metalType" class="dvn-input" required>
+                <option value="Gold" selected="@(Model.MetalType == "Gold")">Gold</option>
+                <option value="Silver" selected="@(Model.MetalType == "Silver")">Silver</option>
+                <option value="Platinum" selected="@(Model.MetalType == "Platinum")">Platinum</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Karat *</label>
+            <select name="karat" class="dvn-input" required>
+                <option value="750" selected="@(Model.Karat == 750)">750 (18K Gold)</option>
+                <option value="916" selected="@(Model.Karat == 916)">916 (22K Gold)</option>
+                <option value="999" selected="@(Model.Karat == 999)">999 (24K Gold)</option>
+                <option value="925" selected="@(Model.Karat == 925)">925 (Sterling Silver)</option>
+                <option value="950" selected="@(Model.Karat == 950)">950 (Platinum)</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">From Date *</label>
+            <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="dvn-input" required />
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">To Date *</label>
+            <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="dvn-input" required />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-primary w-100"><i class="bi bi-clipboard-data me-1"></i>Generate</button>
+        </div>
+    </form>
+</div>
+
+@if (Model.Report is not null)
+{
+    var r = Model.Report;
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="dvn-card mb-4">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title">
+                        <i class="bi bi-clipboard-data me-2 text-gold"></i>
+                        @r.MetalType @KaratLabel(r.Karat, r.MetalType) — @r.FromDate.ToString("dd MMM yyyy") to @r.ToDate.ToString("dd MMM yyyy")
+                    </h6>
+                    @if (r.IsBalanced)
+                    {
+                        <span class="badge bg-success"><i class="bi bi-check2 me-1"></i>Balanced</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger"><i class="bi bi-x me-1"></i>Unbalanced</span>
+                    }
+                </div>
+
+                <table class="w-100">
+                    <tr class="border-bottom">
+                        <td class="py-2 text-muted">Opening Balance</td>
+                        <td class="text-end font-monospace fw-bold">@r.OpeningPureWeightGrams.ToString("F4") g</td>
+                    </tr>
+                    <tr class="text-success">
+                        <td class="py-2">+ Receipts</td>
+                        <td class="text-end font-monospace">@r.TotalReceiptsGrams.ToString("F4") g</td>
+                    </tr>
+                    <tr class="text-danger">
+                        <td class="py-2">− Issues</td>
+                        <td class="text-end font-monospace">(@r.TotalIssuesGrams.ToString("F4") g)</td>
+                    </tr>
+                    <tr class="text-success">
+                        <td class="py-2">+ Returns</td>
+                        <td class="text-end font-monospace">@r.TotalReturnsGrams.ToString("F4") g</td>
+                    </tr>
+                    <tr class="text-success">
+                        <td class="py-2">+ Recovery</td>
+                        <td class="text-end font-monospace">@r.TotalRecoveryGrams.ToString("F4") g</td>
+                    </tr>
+                    <tr class="text-danger">
+                        <td class="py-2">− Loss</td>
+                        <td class="text-end font-monospace">(@r.TotalLossGrams.ToString("F4") g)</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2">± Adjustments</td>
+                        <td class="text-end font-monospace @(r.TotalAdjustmentsGrams >= 0 ? "text-success" : "text-danger")">
+                            @(r.TotalAdjustmentsGrams >= 0 ? "+" : "")@r.TotalAdjustmentsGrams.ToString("F4") g
+                        </td>
+                    </tr>
+                    <tr class="border-top">
+                        <td class="py-3 fw-bold fs-6">Closing Balance</td>
+                        <td class="text-end font-monospace fw-bold fs-5 @(r.ClosingPureWeightGrams < 0 ? "text-danger" : "text-success")">
+                            @r.ClosingPureWeightGrams.ToString("F4") g
+                        </td>
+                    </tr>
+                </table>
+
+                @if (!r.IsBalanced)
+                {
+                    <div class="dvn-alert dvn-alert-critical mt-3">
+                        <i class="bi bi-exclamation-octagon-fill"></i>
+                        <div><strong>Discrepancy detected.</strong> The closing balance does not reconcile with the sum of all movements. Finance authorization required.</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <!-- Visual breakdown -->
+            <div class="dvn-card mb-4">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title"><i class="bi bi-bar-chart me-2"></i>Movement Breakdown</h6>
+                </div>
+                @{
+                    var total = r.TotalReceiptsGrams + r.TotalReturnsGrams + r.TotalRecoveryGrams;
+                    if (total == 0) total = 1;
+                }
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Receipts</small><small class="text-success fw-bold">@r.TotalReceiptsGrams.ToString("F4") g</small>
+                    </div>
+                    <div class="progress" style="height:8px">
+                        <div class="progress-bar bg-success" style="width:@((r.TotalReceiptsGrams/total*100).ToString("F0"))%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Issues</small><small class="text-danger fw-bold">@r.TotalIssuesGrams.ToString("F4") g</small>
+                    </div>
+                    <div class="progress" style="height:8px">
+                        <div class="progress-bar bg-danger" style="width:@((r.TotalIssuesGrams/total*100).ToString("F0"))%"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Recovery</small><small class="text-info fw-bold">@r.TotalRecoveryGrams.ToString("F4") g</small>
+                    </div>
+                    <div class="progress" style="height:8px">
+                        <div class="progress-bar bg-info" style="width:@((r.TotalRecoveryGrams/total*100).ToString("F0"))%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <small>Loss</small><small class="text-warning fw-bold">@r.TotalLossGrams.ToString("F4") g</small>
+                    </div>
+                    <div class="progress" style="height:8px">
+                        <div class="progress-bar bg-warning" style="width:@((r.TotalLossGrams/total*100).ToString("F0"))%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

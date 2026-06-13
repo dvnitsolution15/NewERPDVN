@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Finance\bin\Release\net9.0\DVN.EOS.Finance.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Finance\bin\Release\net9.0\DVN.EOS.Finance.dll
+D:\251\DES\src\Supporting\DVN.EOS.Finance\bin\Release\net9.0\DVN.EOS.Finance.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Finance\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Finance\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS..F6366947.Up2Date
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.dll
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\refint\DVN.EOS.Finance.dll
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\DVN.EOS.Finance.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Finance\obj\Release\net9.0\ref\DVN.EOS.Finance.dll

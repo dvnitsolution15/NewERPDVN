@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\bin\Release\net9.0\DVN.EOS.Shipping.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\bin\Release\net9.0\DVN.EOS.Shipping.dll
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\bin\Release\net9.0\DVN.EOS.Shipping.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS..F60870AB.Up2Date
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.dll
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\refint\DVN.EOS.Shipping.dll
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\DVN.EOS.Shipping.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Shipping\obj\Release\net9.0\ref\DVN.EOS.Shipping.dll

@@ -1,0 +1,95 @@
+@page "/Finance/Invoices"
+@model DVN.EOS.Web.Pages.Finance.InvoicesModel
+@{
+    ViewData["Title"] = "Customer Invoices";
+    ViewData["ActiveMenu"] = "Invoices";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Finance / Accounts Receivable</div>
+        <h1 class="dvn-page-title">Customer Invoices</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount invoices — @Model.OverdueCount overdue</div>
+    </div>
+</div>
+
+@if (Model.OverdueCount > 0)
+{
+    <div class="dvn-alert dvn-alert-warning mb-4">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div><strong>@Model.OverdueCount invoice(s) overdue</strong> totalling @Model.OverdueAmount.ToString("C2").
+        <a href="/Finance/Invoices?status=Overdue" class="alert-link ms-2">View overdue →</a></div>
+    </div>
+}
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3"><input name="search" value="@Model.Search" class="dvn-input" placeholder="Invoice number..." /></div>
+        <div class="col-md-2">
+            <select name="status" class="dvn-input">
+                <option value="">All</option>
+                <option value="Draft" selected="@(Model.Status == "Draft")">Draft</option>
+                <option value="Posted" selected="@(Model.Status == "Posted")">Posted</option>
+                <option value="PartiallyPaid" selected="@(Model.Status == "PartiallyPaid")">Partially Paid</option>
+                <option value="Overdue" selected="@(Model.Status == "Overdue")">Overdue</option>
+                <option value="Paid" selected="@(Model.Status == "Paid")">Paid</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <!-- AR Summary -->
+    <div class="row g-3 mb-4 pb-4 border-bottom">
+        <div class="col-md-3 text-center">
+            <div class="dvn-kpi-value fs-4">@Model.TotalOutstanding.ToString("C0")</div>
+            <div class="dvn-kpi-label">Total Outstanding</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="dvn-kpi-value fs-4 text-danger">@Model.OverdueAmount.ToString("C0")</div>
+            <div class="dvn-kpi-label">Overdue</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="dvn-kpi-value fs-4 text-success">@Model.PaidThisMonth.ToString("C0")</div>
+            <div class="dvn-kpi-label">Received This Month</div>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="dvn-kpi-value fs-4">@Model.TotalCount</div>
+            <div class="dvn-kpi-label">Total Invoices</div>
+        </div>
+    </div>
+
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Invoice #</th><th>Customer</th><th>Invoice Date</th><th>Due Date</th><th>Total</th><th>Outstanding</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var inv in Model.Invoices)
+                {
+                    var isOverdue = inv.Status == DVN.EOS.Finance.Domain.InvoiceStatus.Overdue;
+                    var daysOverdue = isOverdue ? (DateOnly.FromDateTime(DateTime.UtcNow).DayNumber - inv.DueDate.DayNumber) : 0;
+                    <tr>
+                        <td><strong class="text-gold">@inv.InvoiceNumber</strong></td>
+                        <td>@inv.CustomerId.ToString()[..8]…</td>
+                        <td>@inv.InvoiceDate.ToString("dd MMM yyyy")</td>
+                        <td class="@(isOverdue ? "text-danger fw-bold" : "")">
+                            @inv.DueDate.ToString("dd MMM yyyy")
+                            @if (isOverdue && daysOverdue > 0){<text><span class="badge bg-danger ms-1">+@daysOverdue d</span></text>}
+                        </td>
+                        <td>@inv.TotalAmount.ToString("N2") @inv.CurrencyCode</td>
+                        <td class="@(inv.OutstandingAmount > 0 ? "fw-bold" : "text-muted")">
+                            @inv.OutstandingAmount.ToString("N2")
+                        </td>
+                        <td>
+                            <span class="dvn-badge-status @inv.Status.ToString().ToLower().Replace("partiallypaid","amber")">
+                                @inv.Status.ToString().Replace("PartiallyPaid", "Partial")
+                            </span>
+                        </td>
+                        <td><a href="/Finance/Invoices/@inv.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Invoices.Any()){<tr><td colspan="8" class="text-center py-4 text-muted">No invoices found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,825 @@
+@page "/Commercial/DVNQuotations/{id:int}"
+@model DVN.EOS.Web.Pages.Commercial.DVNQuotations.QuotationDetailModel
+@using global::System.Text.Json
+@using global::System.Globalization
+@{
+    ViewData["Title"] = $"Quotation {Model.Quotation?.QuotationNo}";
+    ViewData["ActiveMenu"] = "DVNQuotations";
+    ViewData["InquiryImages"] = Model.InquiryImages;
+    ViewData["InquirySpecs"]  = Model.InquirySpecs;
+
+    var hasCalc = Model.CalcConfig is not null && Model.CalcMaterials.Any();
+    var cfgJson = hasCalc ? JsonSerializer.Serialize(new {
+        goldRate  = Model.CalcConfig!.GoldRate24KPerGram,
+        usdRate   = Model.Quotation?.ExchangeRateINR ?? Model.CalcConfig!.UsdRateINR,
+        metalLoss = Model.CalcConfig!.MetalLossPct,
+        laborLoss = Model.CalcConfig!.LaborLossPct
+    }) : "{}";
+    var matsJson = hasCalc ? JsonSerializer.Serialize(Model.CalcMaterials.Select(m => new {
+        materialType = m.MaterialType, karatLabel = m.KaratLabel,
+        karatFactor = m.KaratFactor, useGoldRate = m.UseGoldRate,
+        fixedRate = m.FixedRatePerGram, prodLossPct = m.ProductionLossPct
+    })) : "[]";
+    var laborJson = hasCalc ? JsonSerializer.Serialize(
+        Model.CalcLaborRates.ToDictionary(r => r.MaterialType + "_" + r.KaratLabel,
+            r => new { qty3=r.LaborQty3, qty6=r.LaborQty6, qty15=r.LaborQty15,
+                        qty30=r.LaborQty30, qty60=r.LaborQty60, qty120=r.LaborQty120, qty240=r.LaborQty240 })) : "{}";
+
+    var stoneRatesJson = JsonSerializer.Serialize(Model.StoneRates.Select(s => new {
+        id = s.Id, stoneName = s.StoneName, shape = s.StoneShape ?? "",
+        sizeMM = s.StoneSizeMM ?? "", color = s.StoneColor ?? "", clarity = s.Clarity ?? "",
+        weightCt = s.WeightPerPieceCt, pricePerCarat = s.PricePerCaratUSD,
+        pricePerPiece = s.PricePerPieceUSD, basis = s.PricingBasis
+    }));
+    var chainRatesJson = JsonSerializer.Serialize(Model.ChainRates.Select(c => new {
+        id = c.Id, chainType = c.ChainType, materialType = c.MaterialType,
+        karatLabel = c.KaratLabel, widthMM = c.WidthMM,
+        weightPerCm = c.WeightPerCmGrams, pricePerCm = c.PricePerCmUSD
+    }));
+    var findingsRatesJson = JsonSerializer.Serialize(Model.FindingsRates.Select(f => new {
+        id = f.Id, findingsType = f.FindingsType, materialType = f.MaterialType ?? "",
+        karatLabel = f.KaratLabel ?? "", pricePerPiece = f.PricePerPieceUSD
+    }));
+}
+@if (Model.Quotation is null) { <div class="alert alert-danger">Not found.</div> return; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNQuotations">Quotations</a></div>
+        <h1 class="dvn-page-title"><span class="badge bg-primary me-2">@Model.Quotation.QuotationNo</span>@Model.Quotation.CustomerName</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+        <span class="dvn-badge-status @(Model.Quotation.Status=="Accepted"?"active":Model.Quotation.Status=="Rejected"?"red":"inactive")">@Model.Quotation.Status</span>
+        @if (Model.IsLocked)
+        {
+            <span class="badge bg-secondary"><i class="bi bi-lock-fill me-1"></i>Locked — PI Created</span>
+        }
+        else
+        {
+            <a href="/Commercial/DVNQuotations/Create?editId=@Model.Quotation.QuotationId" class="btn btn-outline-dvn-navy btn-sm">
+                <i class="bi bi-pencil-square me-1"></i>Edit
+            </a>
+        }
+        <form method="post" asp-page-handler="Copy" style="display:inline">
+            <button class="btn btn-outline-primary btn-sm" title="Duplicate this quotation to a new draft">
+                <i class="bi bi-copy me-1"></i>Copy Quotation
+            </button>
+        </form>
+        <a href="?handler=DownloadExcel" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i>Excel
+        </a>
+        <a href="?handler=DownloadPdf" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+        </a>
+        <a href="/Commercial/DVNProforma/Create?quotationId=@Model.Quotation.QuotationId" class="btn btn-dvn-navy btn-sm">
+            <i class="bi bi-file-earmark-text me-1"></i>Create PI
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string detErr) { <div class="alert alert-danger">@detErr</div> }
+@if (Model.IsLocked)
+{
+    <div class="alert alert-secondary"><i class="bi bi-lock-fill me-2"></i>This quotation is locked — a Proforma Invoice has already been created from it.</div>
+}
+
+<!-- KPI summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Total Value</div>
+            <div class="fw-bold fs-4 text-success">$@Model.Quotation.TotalValueUSD.ToString("N2")</div>
+            <div class="text-muted small">₹@Model.Quotation.TotalValueINR.ToString("N0")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Grade</div>
+            <div class="fw-bold fs-5">
+                <span class="badge @(Model.Quotation.GradeId==1?"bg-warning text-dark":Model.Quotation.GradeId==2?"bg-info text-dark":"bg-secondary") fs-6">
+                    Grade @(Model.Quotation.GradeId==1?"A":Model.Quotation.GradeId==2?"B":"C")
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Valid Until</div>
+            <div class="fw-bold">@Model.Quotation.ValidUntilDate.ToString("dd MMM yyyy")</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="dvn-card text-center py-3">
+            <div class="text-muted small">Exchange Rate</div>
+            <div class="fw-bold">₹@Model.Quotation.ExchangeRateINR / $</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quotation Lines -->
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header d-flex align-items-center justify-content-between">
+        <h6 class="dvn-card-title mb-0">Quotation Lines (@Model.Quotation.Lines.Count)</h6>
+        @if (hasCalc)
+        {
+            <small class="text-muted"><i class="bi bi-lightbulb text-warning me-1"></i>Click <i class="bi bi-lightbulb text-warning"></i> on a row to expand all qty price tiers — click <strong>Apply</strong> to set the line price</small>
+        }
+    </div>
+    <div style="overflow-x:auto">
+        <table class="table table-sm table-hover mb-0" id="detailLinesTable">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:50px">Img</th>
+                    <th>#</th>
+                    <th>SKU</th>
+                    <th style="min-width:180px">Description</th>
+                    <th style="min-width:120px">Metal / Stone</th>
+                    <th>Size</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Pcs</th>
+                    <th>Wt/pc</th>
+                    <th style="min-width:110px" title="CAD + CAM + Silicon Mould + Silver Master + Rubber Mould + Final Die">1-Time</th>
+                    <th title="Stone cost/pc">Stones</th>
+                    <th title="Chain cost/pc">Chain</th>
+                    <th title="Findings cost/pc">Findings</th>
+                    <th class="text-end">$/pc</th>
+                    <th class="text-end">Total $</th>
+                    @if (hasCalc) { <th style="width:40px"></th> }
+                    @if (!Model.IsLocked) { <th style="width:90px">Actions</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var l in Model.Quotation.Lines.OrderBy(x => x.Sequence))
+                {
+                    var devTotal = l.MasterDevTotalUSD;
+                    var devBreakdown = $"CAD: ${l.CadChargesUSD:N2} | CAM: ${l.CamChargesUSD:N2} | Silicon: ${l.SiliconMouldChargesUSD:N2} | Silver Master: ${l.SilverMasterChargesUSD:N2} | Rubber: ${l.RubberMouldChargesUSD:N2} | Final Die: ${l.FinalDieChargesUSD:N2}";
+                    <tr id="line-@l.LineId" class="align-middle"
+                        data-lineid="@l.LineId"
+                        data-desc="@l.Description"
+                        data-metal="@l.MetalSpec"
+                        data-stone="@(l.StoneSpec ?? "")"
+                        data-size="@(l.Size ?? "")"
+                        data-qty="@l.Quantity"
+                        data-wt="@l.NetWeightGrams.ToString("0.0000", CultureInfo.InvariantCulture)"
+                        data-usd="@l.UnitPriceUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-cad="@l.CadChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-cam="@l.CamChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-silicon="@l.SiliconMouldChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-silver="@l.SilverMasterChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-rubber="@l.RubberMouldChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-die="@l.FinalDieChargesUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-stonecost="@l.StoneCostUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-chaincost="@l.ChainCostUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-findingscost="@l.FindingsCostUSD.ToString("0.00", CultureInfo.InvariantCulture)"
+                        data-stonedetails="@(l.StoneDetails ?? "")">
+
+                        <td>
+                            @if (!string.IsNullOrEmpty(l.ImageUrl))
+                            {
+                                <img src="@l.ImageUrl" style="width:44px;height:44px;object-fit:cover;border-radius:4px;cursor:zoom-in"
+                                     class="zoom-thumb" title="@l.DesignSKU" />
+                            }
+                            else
+                            {
+                                <div class="bg-light text-muted d-flex align-items-center justify-content-center" style="width:44px;height:44px;border-radius:4px;font-size:9px">No img</div>
+                            }
+                        </td>
+                        <td class="fw-bold text-muted">@l.Sequence</td>
+                        <td>@if (!string.IsNullOrEmpty(l.DesignSKU)) { <span class="badge bg-dark">@l.DesignSKU</span> }</td>
+                        <td>
+                            <div class="fw-semibold">@l.Description</div>
+                            @if (!string.IsNullOrEmpty(l.StoneSpec)) { <small class="text-muted">@l.StoneSpec</small> }
+                        </td>
+                        <td><small>@l.MetalSpec</small></td>
+                        <td>@(l.Size ?? "—")</td>
+                        <td>@l.Quantity</td>
+                        <td><small>@l.Unit</small></td>
+                        <td class="fw-bold">@l.TotalPcs</td>
+                        <td><span class="badge bg-light text-dark border">@l.NetWeightGrams.ToString("0.000")g</span></td>
+                        <td>
+                            @if (devTotal > 0)
+                            {
+                                <span class="badge bg-warning text-dark" title="@devBreakdown"
+                                      data-bs-toggle="tooltip" data-bs-placement="top">
+                                    $@devTotal.ToString("N2")
+                                </span>
+                            }
+                            else { <span class="text-muted small">—</span> }
+                        </td>
+                        <td>
+                            @if (l.StoneCostUSD > 0)
+                            {
+                                <span class="badge bg-info text-dark" title="@(l.StoneDetails ?? "Stone cost/pc")"
+                                      data-bs-toggle="tooltip">$@l.StoneCostUSD.ToString("N2")</span>
+                            }
+                            else { <span class="text-muted small">—</span> }
+                        </td>
+                        <td>
+                            @if (l.ChainCostUSD > 0) { <span class="badge bg-secondary">$@l.ChainCostUSD.ToString("N2")</span> }
+                            else { <span class="text-muted small">—</span> }
+                        </td>
+                        <td>
+                            @if (l.FindingsCostUSD > 0) { <span class="badge bg-light text-dark border">$@l.FindingsCostUSD.ToString("N2")</span> }
+                            else { <span class="text-muted small">—</span> }
+                        </td>
+                        <td class="text-end" id="uprice-@l.LineId">$@l.UnitPriceUSD.ToString("N2")</td>
+                        <td class="text-end fw-bold">$@l.TotalPriceUSD.ToString("N2")</td>
+                        @if (hasCalc)
+                        {
+                            <td class="text-center">
+                                <button type="button" class="btn btn-xs btn-outline-warning py-0 px-1"
+                                        title="Show/hide qty price tiers"
+                                        onclick="toggleSuggestRow(@l.LineId)"
+                                        style="font-size:0.75rem"><i class="bi bi-lightbulb"></i></button>
+                            </td>
+                        }
+                        @if (!Model.IsLocked)
+                        {
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-xs btn-outline-primary py-0 px-1"
+                                            title="Edit this line"
+                                            onclick="openEditModal(this.closest('tr'))"
+                                            style="font-size:0.75rem"><i class="bi bi-pencil"></i></button>
+                                    <form method="post" asp-page-handler="CopyLine" style="display:inline">
+                                        <input type="hidden" name="lineId" value="@l.LineId" />
+                                        <button class="btn btn-xs btn-outline-secondary py-0 px-1" title="Duplicate line" style="font-size:0.75rem"><i class="bi bi-files"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        }
+                    </tr>
+                    @if (hasCalc)
+                    {
+                        <tr id="suggest-@l.LineId" class="suggest-row d-none table-warning">
+                            <td colspan="@(Model.IsLocked ? 17 : 18)" class="p-2">
+                                <div id="suggest-content-@l.LineId" class="small"></div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-light fw-bold">
+                    <td colspan="@(Model.IsLocked ? 15 : 16)" class="text-end">TOTAL</td>
+                    <td class="text-end text-success">$@Model.Quotation.TotalValueUSD.ToString("N2")</td>
+                    @if (hasCalc) { <td></td> }
+                    @if (!Model.IsLocked) { <td></td> }
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Hidden apply-price form (for Suggest row apply button) -->
+<form method="post" asp-page-handler="UpdateLinePrice" id="applyPriceForm">
+    <input type="hidden" name="id" value="@Model.Quotation.QuotationId" />
+    <input type="hidden" name="lineId" id="applyLineId" />
+    <input type="hidden" name="unitPriceUSD" id="applyUSD" />
+    <input type="hidden" name="unitPriceINR" id="applyINR" />
+</form>
+
+@if (!string.IsNullOrEmpty(Model.Quotation.PaymentTerms) || !string.IsNullOrEmpty(Model.Quotation.DeliveryTerms))
+{
+    <div class="dvn-card mb-4">
+        <div class="dvn-card-header"><h6 class="dvn-card-title">Terms</h6></div>
+        <div class="card-body row g-3">
+            <div class="col-md-6"><strong>Payment:</strong> @Model.Quotation.PaymentTerms</div>
+            <div class="col-md-6"><strong>Delivery:</strong> @Model.Quotation.DeliveryTerms</div>
+            @if (!string.IsNullOrEmpty(Model.Quotation.Remarks)) {
+                <div class="col-12"><strong>Remarks:</strong> @Model.Quotation.Remarks</div>
+            }
+        </div>
+    </div>
+}
+
+<partial name="_InquiryImagesGallery" />
+
+<div class="d-flex gap-2 mt-4 flex-wrap">
+    @if (!Model.IsLocked)
+    {
+        <form method="post" asp-page-handler="Accept">
+            <button class="btn btn-success"><i class="bi bi-check-lg me-1"></i>Mark Accepted</button>
+        </form>
+        <form method="post" asp-page-handler="Reject">
+            <button class="btn btn-outline-danger"><i class="bi bi-x-lg me-1"></i>Mark Rejected</button>
+        </form>
+    }
+    <a href="?handler=DownloadExcel" class="btn btn-outline-success ms-auto">
+        <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+    </a>
+    <a href="?handler=DownloadPdf" class="btn btn-outline-danger">
+        <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF
+    </a>
+    <a href="/Commercial/DVNProforma/Create?quotationId=@Model.Quotation.QuotationId" class="btn btn-dvn-navy">
+        <i class="bi bi-file-earmark-text me-1"></i>Create PI
+    </a>
+</div>
+
+<!-- Line Edit Modal -->
+@if (!Model.IsLocked)
+{
+<div class="modal fade" id="lineEditModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title mb-0"><i class="bi bi-pencil-square me-2"></i>Edit Quotation Line</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" asp-page-handler="SaveLine">
+        <input type="hidden" name="id" value="@Model.Quotation.QuotationId" />
+        <input type="hidden" name="lineId" id="editLineId" />
+        <div class="modal-body">
+          <!-- Basic fields -->
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="dvn-form-label">Description *</label>
+              <input type="text" name="description" id="editDesc" class="dvn-input" required />
+            </div>
+            <div class="col-md-6">
+              <label class="dvn-form-label">Metal Spec</label>
+              <input type="text" name="metalSpec" id="editMetal" class="dvn-input" />
+            </div>
+            <div class="col-md-6">
+              <label class="dvn-form-label">Stone Spec</label>
+              <input type="text" name="stoneSpec" id="editStone" class="dvn-input" />
+            </div>
+            <div class="col-md-3">
+              <label class="dvn-form-label">Size</label>
+              <input type="text" name="size" id="editSize" class="dvn-input" />
+            </div>
+            <div class="col-md-3">
+              <label class="dvn-form-label">Quantity</label>
+              <input type="number" name="quantity" id="editQty" min="1" class="dvn-input" oninput="recalcEditTotal()" />
+            </div>
+            <div class="col-md-3">
+              <label class="dvn-form-label">Wt/pc (g)</label>
+              <input type="number" name="netWeightGrams" id="editWt" step="0.001" min="0" class="dvn-input" />
+            </div>
+            <div class="col-md-3">
+              <label class="dvn-form-label">$/pc (metal price)</label>
+              <input type="number" name="unitPriceUSD" id="editUSD" step="0.01" min="0" class="dvn-input" oninput="recalcEditTotal()" />
+            </div>
+          </div>
+
+          <!-- Master Development Charges -->
+          <hr class="my-3" />
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="fw-semibold small">Master Development Charges (1-Time)</span>
+            <span class="badge bg-warning text-dark small" id="editDevTotal">$0.00</span>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-2">
+              <label class="dvn-form-label">CAD ($)</label>
+              <input type="number" name="cadChargesUSD" id="editCad" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+            <div class="col-md-2">
+              <label class="dvn-form-label">CAM ($)</label>
+              <input type="number" name="camChargesUSD" id="editCam" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+            <div class="col-md-2">
+              <label class="dvn-form-label">Silicon Mould ($)</label>
+              <input type="number" name="siliconMouldChargesUSD" id="editSilicon" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+            <div class="col-md-2">
+              <label class="dvn-form-label">Silver Master ($)</label>
+              <input type="number" name="silverMasterChargesUSD" id="editSilver" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+            <div class="col-md-2">
+              <label class="dvn-form-label">Rubber Mould ($)</label>
+              <input type="number" name="rubberMouldChargesUSD" id="editRubber" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+            <div class="col-md-2">
+              <label class="dvn-form-label">Final Die ($)</label>
+              <input type="number" name="finalDieChargesUSD" id="editDie" step="0.01" min="0" value="0" class="dvn-input" oninput="recalcDevTotal()" />
+            </div>
+          </div>
+
+          <!-- Stone / Chain / Findings costs -->
+          <hr class="my-3" />
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="fw-semibold small">Stone / Chain / Findings ($/pc)</span>
+            @if (Model.StoneRates.Any() || Model.ChainRates.Any() || Model.FindingsRates.Any())
+            {
+                <small class="text-muted">Enter manually or use Quick-Calc below</small>
+            }
+          </div>
+          <div class="row g-2">
+            <div class="col-md-4">
+              <label class="dvn-form-label">Stone Cost/pc ($)</label>
+              <input type="number" name="stoneCostUSD" id="editStoneCost" step="0.0001" min="0" value="0" class="dvn-input" oninput="recalcEditTotal()" />
+            </div>
+            <div class="col-md-4">
+              <label class="dvn-form-label">Chain Cost/pc ($)</label>
+              <input type="number" name="chainCostUSD" id="editChainCost" step="0.0001" min="0" value="0" class="dvn-input" oninput="recalcEditTotal()" />
+            </div>
+            <div class="col-md-4">
+              <label class="dvn-form-label">Findings Cost/pc ($)</label>
+              <input type="number" name="findingsCostUSD" id="editFindingsCost" step="0.0001" min="0" value="0" class="dvn-input" oninput="recalcEditTotal()" />
+            </div>
+            <div class="col-12">
+              <label class="dvn-form-label">Stone Details (free text)</label>
+              <input type="text" name="stoneDetails" id="editStoneDetails" class="dvn-input" placeholder="e.g. CZ Round 1.5mm White × 8pcs + CZ Oval 3mm × 2pcs" />
+            </div>
+          </div>
+
+          @if (Model.StoneRates.Any())
+          {
+          <div class="mt-2">
+            <div class="fw-semibold small mb-1 text-primary"><i class="bi bi-gem me-1"></i>Quick-Calc: Stones</div>
+            <div id="stoneCalcArea" class="p-2 bg-light rounded" style="font-size:0.82rem">
+              <div class="row g-2 mb-1">
+                <div class="col-md-3">
+                  <select id="qcStoneSelect" class="dvn-input" onchange="qcStoneUpdate()">
+                    <option value="">— select stone —</option>
+                    @foreach (var s in Model.StoneRates) {
+                      <option value="@s.Id">@s.StoneName @(s.StoneShape ?? "") @(s.StoneSizeMM is not null ? s.StoneSizeMM+"mm" : "") @(s.StoneColor ?? "") @(s.Clarity ?? "") (@s.PricingBasis: $@(s.PricingBasis=="PerCarat" ? s.PricePerCaratUSD.ToString("N2")+"/ct" : s.PricePerPieceUSD.ToString("N2")+"/pc"))</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <input type="number" id="qcStonePcs" class="dvn-input" placeholder="# stones" min="1" value="1" oninput="qcStoneUpdate()" />
+                </div>
+                <div class="col-md-2">
+                  <span class="dvn-input bg-white" id="qcStoneResult" style="font-weight:600">$0.00 / pc</span>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-sm btn-outline-info w-100" onclick="qcStoneApply()">Apply to Stone Cost</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if (Model.ChainRates.Any())
+          {
+          <div class="mt-2">
+            <div class="fw-semibold small mb-1 text-secondary"><i class="bi bi-link-45deg me-1"></i>Quick-Calc: Chain</div>
+            <div class="p-2 bg-light rounded" style="font-size:0.82rem">
+              <div class="row g-2 mb-1">
+                <div class="col-md-3">
+                  <select id="qcChainSelect" class="dvn-input" onchange="qcChainUpdate()">
+                    <option value="">— select chain —</option>
+                    @foreach (var c in Model.ChainRates) {
+                      <option value="@c.Id">@c.ChainType — @c.MaterialType @c.KaratLabel @c.WidthMM.ToString("0.0")mm ($@c.PricePerCmUSD.ToString("N4")/cm)</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <input type="number" id="qcChainCm" class="dvn-input" placeholder="length (cm)" min="0.1" step="0.1" value="16" oninput="qcChainUpdate()" />
+                </div>
+                <div class="col-md-2">
+                  <span class="dvn-input bg-white" id="qcChainResult" style="font-weight:600">$0.00 / pc</span>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-sm btn-outline-secondary w-100" onclick="qcChainApply()">Apply to Chain Cost</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          @if (Model.FindingsRates.Any())
+          {
+          <div class="mt-2">
+            <div class="fw-semibold small mb-1" style="color:#7B4F1E"><i class="bi bi-tools me-1"></i>Quick-Calc: Findings</div>
+            <div class="p-2 bg-light rounded" style="font-size:0.82rem">
+              <div class="row g-2 mb-1">
+                <div class="col-md-3">
+                  <select id="qcFindingsSelect" class="dvn-input" onchange="qcFindingsUpdate()">
+                    <option value="">— select findings —</option>
+                    @foreach (var f in Model.FindingsRates) {
+                      <option value="@f.Id">@f.FindingsType @(f.MaterialType ?? "") @(f.KaratLabel ?? "") ($@f.PricePerPieceUSD.ToString("N4")/pc)</option>
+                    }
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <input type="number" id="qcFindingsPcs" class="dvn-input" placeholder="qty" min="1" value="1" oninput="qcFindingsUpdate()" />
+                </div>
+                <div class="col-md-2">
+                  <span class="dvn-input bg-white" id="qcFindingsResult" style="font-weight:600">$0.00 / pc</span>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-sm w-100" style="background:#7B4F1E;color:#fff" onclick="qcFindingsApply()">Apply to Findings Cost</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          }
+
+          <div class="mt-2 small text-muted">
+            Estimated Total (metal + stone + chain + findings): <span id="editLineTotal" class="fw-bold text-success"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-dvn-navy"><i class="bi bi-save me-1"></i>Save Line</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+}
+
+<img id="imgZoomPreview" alt="" />
+
+<style>
+#detailLinesTable tbody img.zoom-thumb { cursor: zoom-in; }
+#imgZoomPreview {
+    position: fixed; z-index: 2000; pointer-events: none; display: none;
+    border: 2px solid #fff; border-radius: 6px; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+    background: #fff; width: 320px; height: 320px; object-fit: contain;
+}
+.suggest-row td { border-top: none !important; }
+.btn-xs { font-size: 0.72rem; padding: 2px 6px; }
+</style>
+
+<script>
+// ── Price Calc data ───────────────────────────────────────────────────
+@if (hasCalc)
+{
+    <text>
+const _cfg   = @Html.Raw(cfgJson);
+const _mats  = @Html.Raw(matsJson);
+const _labor = @Html.Raw(laborJson);
+const _qtys  = [3,6,15,30,60,120,240];
+const _qkeys = ['qty3','qty6','qty15','qty30','qty60','qty120','qty240'];
+
+// Determine material TYPE first (GOLD_FILLED before GOLD), then karat within that type
+function guessMatFromSpec(spec) {
+    if (!spec) return null;
+    const upper = spec.toUpperCase();
+    // Step 1: material type from keywords — order matters (GOLD_FILLED must come before GOLD)
+    let materialType = null;
+    if (upper.includes('GOLD FILL') || upper.includes('GOLD_FILL') || upper.includes(' GF') || upper.startsWith('GF')) {
+        materialType = 'GOLD_FILLED';
+    } else if (upper.includes('VERMEIL')) {
+        materialType = 'SILVER_VERMEIL';
+    } else if (upper.includes('SILVER') || upper.includes('925') || upper.includes('STERLING')) {
+        materialType = 'SILVER';
+    } else if (upper.includes('GOLD')) {
+        materialType = 'GOLD';
+    }
+    if (materialType) {
+        const tm = _mats.filter(m => m.materialType === materialType);
+        return tm.find(m => upper.includes(m.karatLabel.toUpperCase())) || tm[0] || null;
+    }
+    // Fallback: karat label only
+    return _mats.find(m => upper.includes(m.karatLabel.toUpperCase())) || null;
+}
+
+function populateSuggestContent(lineId, metalSpec, weight, applyLineId) {
+    const content = document.getElementById(`suggest-content-${lineId}`);
+    if (!content) return;
+    if (!_mats || !_mats.length) {
+        content.innerHTML = '<span class="text-muted small">No materials configured in Price Calculator.</span>';
+        return;
+    }
+
+    // Read stone/chain/findings from the parent line row
+    const tr           = document.getElementById(`line-${lineId}`);
+    const stoneCost    = parseFloat(tr?.dataset.stonecost    || 0);
+    const chainCost    = parseFloat(tr?.dataset.chaincost    || 0);
+    const findingsCost = parseFloat(tr?.dataset.findingscost || 0);
+    const stoneDetails = tr?.dataset.stonedetails || '';
+
+    const matchedMat = guessMatFromSpec(metalSpec);
+    const usdRate    = _cfg.usdRate;
+    const canApply   = @(Model.IsLocked ? "false" : "true");
+    const wt         = parseFloat(weight);
+
+    // ── Component specs summary strip ───────────────────────────────
+    let specs = '<div class="d-flex flex-wrap gap-2 mb-2">';
+    specs += `<span class="badge bg-secondary" style="font-size:0.75rem"><i class="bi bi-rulers me-1"></i>${metalSpec} · ${wt}g/pc</span>`;
+    if (stoneCost > 0 || stoneDetails) {
+        const stoneLabel = stoneDetails ? stoneDetails.substring(0, 60) + (stoneDetails.length > 60 ? '…' : '') : 'Stone';
+        specs += `<span class="badge bg-info text-dark" style="font-size:0.75rem"><i class="bi bi-gem me-1"></i>Stone: $${stoneCost.toFixed(2)}/pc`;
+        if (stoneDetails) specs += ` — ${stoneLabel}`;
+        specs += '</span>';
+    }
+    if (chainCost > 0)    specs += `<span class="badge bg-purple text-white" style="font-size:0.75rem;background:#5B3A8B"><i class="bi bi-link-45deg me-1"></i>Chain: $${chainCost.toFixed(2)}/pc</span>`;
+    if (findingsCost > 0) specs += `<span class="badge bg-warning text-dark" style="font-size:0.75rem"><i class="bi bi-tools me-1"></i>Clasp/Findings: $${findingsCost.toFixed(2)}/pc</span>`;
+    const addons = stoneCost + chainCost + findingsCost;
+    if (addons > 0) specs += `<span class="badge bg-success" style="font-size:0.75rem"><i class="bi bi-plus-circle me-1"></i>Add-ons total: $${addons.toFixed(2)}/pc</span>`;
+    specs += '</div>';
+
+    // ── Note about what the prices show ─────────────────────────────
+    const note = addons > 0
+        ? `<div class="text-muted small mb-1" style="font-size:0.72rem">⚠ Prices below = <strong>Metal + Labour only</strong>. Add <strong>$${addons.toFixed(2)}</strong> for stone/chain/findings to get full per-piece cost.</div>`
+        : '';
+
+    // ── Material × quantity price matrix ────────────────────────────
+    let html = specs + note + '<div style="overflow-x:auto">';
+    html += '<table class="table table-sm table-bordered mb-0" style="font-size:0.78rem;white-space:nowrap">';
+    html += '<thead><tr class="table-dark"><th style="min-width:160px">Material / Karat</th>';
+    _qtys.forEach(q => html += `<th class="text-center" style="min-width:82px">${q} Pcs</th>`);
+    html += '</tr></thead><tbody>';
+
+    _mats.forEach(mat => {
+        const key       = `${mat.materialType}_${mat.karatLabel}`;
+        const labor     = _labor[key];
+        const metalRate = mat.useGoldRate ? (_cfg.goldRate * mat.karatFactor) : mat.fixedRate;
+        const isMatch   = matchedMat && mat.materialType === matchedMat.materialType && mat.karatLabel === matchedMat.karatLabel;
+        const rowBg     = isMatch ? 'background:#e8f5e9' : '';
+        const labelClr  = isMatch ? 'color:#1b5e20;font-weight:700' : 'color:#1E3A5F;font-weight:600';
+
+        html += `<tr style="${rowBg}">`;
+        html += `<td style="${labelClr}">${mat.materialType.replace(/_/g,' ')} ${mat.karatLabel}`;
+        if (isMatch) html += ' <span class="badge bg-success" style="font-size:0.65rem">Specified</span>';
+        html += `<br><small class="text-muted fw-normal">₹${metalRate.toFixed(0)}/g · ${wt}g/pc</small></td>`;
+
+        if (!labor) {
+            html += `<td colspan="${_qtys.length}" class="text-center text-muted small align-middle">Labor rates not configured</td>`;
+        } else {
+            _qtys.forEach((qty, i) => {
+                const inr = (metalRate + labor[_qkeys[i]] * (1 + _cfg.laborLoss / 100) + metalRate * (_cfg.metalLoss / 100)) * wt;
+                const usd = inr / usdRate;
+                const priceClr = isMatch ? '#1b5e20' : '#2e7d32';
+                const applyBtn = canApply
+                    ? `<br><button class="btn btn-xs btn-outline-success mt-1 py-0 px-1 apply-price-btn" data-usd="${usd.toFixed(4)}" data-inr="${inr.toFixed(4)}" style="font-size:0.70rem">Apply</button>`
+                    : '';
+                html += `<td class="text-center"><span style="color:${priceClr};font-weight:700">$${usd.toFixed(2)}</span><br><span class="text-warning" style="font-size:0.72rem">₹${inr.toFixed(0)}</span>${applyBtn}</td>`;
+            });
+        }
+        html += '</tr>';
+    });
+
+    html += '</tbody></table></div>';
+    content.innerHTML = html;
+    content.querySelectorAll('.apply-price-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPriceFromBtn(btn, applyLineId));
+    });
+}
+
+function toggleSuggestRow(lineId) {
+    const row = document.getElementById(`suggest-${lineId}`);
+    if (!row) return;
+    if (row.classList.contains('d-none')) {
+        row.classList.remove('d-none');
+        const content = document.getElementById(`suggest-content-${lineId}`);
+        if (content && !content.innerHTML.trim()) {
+            const tr = document.getElementById(`line-${lineId}`);
+            populateSuggestContent(lineId, tr?.dataset.metal || '', parseFloat(tr?.dataset.wt) || 0, lineId);
+        }
+    } else {
+        row.classList.add('d-none');
+    }
+}
+
+function applyPriceFromBtn(btn, lineId) {
+    const usd = parseFloat(btn.getAttribute('data-usd'));
+    const inr = parseFloat(btn.getAttribute('data-inr'));
+    if (confirm(`Apply $${usd.toFixed(2)}/pc to this line?`)) {
+        document.getElementById('applyLineId').value = lineId;
+        document.getElementById('applyUSD').value = usd;
+        document.getElementById('applyINR').value = inr;
+        document.getElementById('applyPriceForm').submit();
+    }
+}
+    </text>
+}
+
+// ── Stone / Chain / Findings rates for Quick-Calc ────────────────────
+const _stoneRates    = @Html.Raw(stoneRatesJson);
+const _chainRates    = @Html.Raw(chainRatesJson);
+const _findingsRates = @Html.Raw(findingsRatesJson);
+
+// Stone quick-calc
+function qcStoneUpdate() {
+    const id  = parseInt(document.getElementById('qcStoneSelect')?.value);
+    const pcs = parseInt(document.getElementById('qcStonePcs')?.value) || 1;
+    const s   = _stoneRates.find(r => r.id === id);
+    const el  = document.getElementById('qcStoneResult');
+    if (!s || !el) return;
+    const cost = s.basis === 'PerCarat' ? s.weightCt * s.pricePerCarat * pcs : s.pricePerPiece * pcs;
+    el.textContent = '$' + cost.toFixed(4) + ' / pc';
+}
+function qcStoneApply() {
+    const id  = parseInt(document.getElementById('qcStoneSelect')?.value);
+    const pcs = parseInt(document.getElementById('qcStonePcs')?.value) || 1;
+    const s   = _stoneRates.find(r => r.id === id);
+    if (!s) return;
+    const cost = s.basis === 'PerCarat' ? s.weightCt * s.pricePerCarat * pcs : s.pricePerPiece * pcs;
+    const inp = document.getElementById('editStoneCost');
+    if (inp) { inp.value = (parseFloat(inp.value)||0) + cost; recalcEditTotal(); }
+    // Append to stone details
+    const detEl = document.getElementById('editStoneDetails');
+    if (detEl) {
+        const label = `${s.stoneName} ${s.shape} ${s.sizeMM}mm ${s.color} ×${pcs}`;
+        detEl.value = detEl.value ? detEl.value + ' + ' + label : label;
+    }
+}
+
+// Chain quick-calc
+function qcChainUpdate() {
+    const id = parseInt(document.getElementById('qcChainSelect')?.value);
+    const cm = parseFloat(document.getElementById('qcChainCm')?.value) || 0;
+    const c  = _chainRates.find(r => r.id === id);
+    const el = document.getElementById('qcChainResult');
+    if (!c || !el) return;
+    el.textContent = '$' + (c.pricePerCm * cm).toFixed(4) + ' / pc';
+}
+function qcChainApply() {
+    const id = parseInt(document.getElementById('qcChainSelect')?.value);
+    const cm = parseFloat(document.getElementById('qcChainCm')?.value) || 0;
+    const c  = _chainRates.find(r => r.id === id);
+    if (!c) return;
+    const cost = c.pricePerCm * cm;
+    const inp = document.getElementById('editChainCost');
+    if (inp) { inp.value = (parseFloat(inp.value)||0) + cost; recalcEditTotal(); }
+}
+
+// Findings quick-calc
+function qcFindingsUpdate() {
+    const id  = parseInt(document.getElementById('qcFindingsSelect')?.value);
+    const pcs = parseInt(document.getElementById('qcFindingsPcs')?.value) || 1;
+    const f   = _findingsRates.find(r => r.id === id);
+    const el  = document.getElementById('qcFindingsResult');
+    if (!f || !el) return;
+    el.textContent = '$' + (f.pricePerPiece * pcs).toFixed(4) + ' / pc';
+}
+function qcFindingsApply() {
+    const id  = parseInt(document.getElementById('qcFindingsSelect')?.value);
+    const pcs = parseInt(document.getElementById('qcFindingsPcs')?.value) || 1;
+    const f   = _findingsRates.find(r => r.id === id);
+    if (!f) return;
+    const cost = f.pricePerPiece * pcs;
+    const inp = document.getElementById('editFindingsCost');
+    if (inp) { inp.value = (parseFloat(inp.value)||0) + cost; recalcEditTotal(); }
+}
+
+// ── Edit modal ────────────────────────────────────────────────────────
+function openEditModal(tr) {
+    document.getElementById('editLineId').value       = tr.dataset.lineid;
+    document.getElementById('editDesc').value         = tr.dataset.desc;
+    document.getElementById('editMetal').value        = tr.dataset.metal;
+    document.getElementById('editStone').value        = tr.dataset.stone;
+    document.getElementById('editSize').value         = tr.dataset.size;
+    document.getElementById('editQty').value          = tr.dataset.qty;
+    document.getElementById('editWt').value           = tr.dataset.wt;
+    document.getElementById('editUSD').value          = tr.dataset.usd;
+    document.getElementById('editCad').value          = tr.dataset.cad;
+    document.getElementById('editCam').value          = tr.dataset.cam;
+    document.getElementById('editSilicon').value      = tr.dataset.silicon;
+    document.getElementById('editSilver').value       = tr.dataset.silver;
+    document.getElementById('editRubber').value       = tr.dataset.rubber;
+    document.getElementById('editDie').value          = tr.dataset.die;
+    document.getElementById('editStoneCost').value    = tr.dataset.stonecost;
+    document.getElementById('editChainCost').value    = tr.dataset.chaincost;
+    document.getElementById('editFindingsCost').value = tr.dataset.findingscost;
+    document.getElementById('editStoneDetails').value = tr.dataset.stonedetails;
+    recalcDevTotal();
+    recalcEditTotal();
+    new bootstrap.Modal(document.getElementById('lineEditModal')).show();
+}
+
+function recalcDevTotal() {
+    const ids = ['editCad','editCam','editSilicon','editSilver','editRubber','editDie'];
+    const total = ids.reduce((s, id) => s + (parseFloat(document.getElementById(id)?.value) || 0), 0);
+    const el = document.getElementById('editDevTotal');
+    if (el) el.textContent = '$' + total.toFixed(2);
+}
+
+function recalcEditTotal() {
+    const qty      = parseInt(document.getElementById('editQty')?.value || 0);
+    const usd      = parseFloat(document.getElementById('editUSD')?.value || 0);
+    const stone    = parseFloat(document.getElementById('editStoneCost')?.value || 0);
+    const chain    = parseFloat(document.getElementById('editChainCost')?.value || 0);
+    const findings = parseFloat(document.getElementById('editFindingsCost')?.value || 0);
+    const el       = document.getElementById('editLineTotal');
+    if (el) el.textContent = `$${((usd + stone + chain + findings) * qty).toFixed(2)}`;
+}
+
+// Activate Bootstrap tooltips
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+});
+
+// ── Image zoom preview ──────────────────────────────────────────────
+(function () {
+    const preview = document.getElementById('imgZoomPreview');
+    if (!preview) return;
+    document.querySelectorAll('#detailLinesTable tbody img.zoom-thumb').forEach(img => {
+        img.addEventListener('mouseenter', () => {
+            preview.src = img.src;
+            preview.style.display = 'block';
+            positionPreview(img);
+        });
+        img.addEventListener('mousemove', () => positionPreview(img));
+        img.addEventListener('mouseleave', () => { preview.style.display = 'none'; });
+    });
+    function positionPreview(img) {
+        const rect = img.getBoundingClientRect();
+        const margin = 12;
+        let left = rect.right + margin;
+        let top  = rect.top;
+        if (left + 320 > window.innerWidth)  left = rect.left - 320 - margin;
+        if (top + 320 > window.innerHeight)  top  = window.innerHeight - 320 - margin;
+        if (top < 0) top = margin;
+        preview.style.left = left + 'px';
+        preview.style.top  = top + 'px';
+    }
+})();
+</script>

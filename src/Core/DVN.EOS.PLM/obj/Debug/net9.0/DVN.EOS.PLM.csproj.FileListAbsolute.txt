@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.PLM\bin\Debug\net9.0\DVN.EOS.PLM.deps.json
+D:\251\DES\src\Core\DVN.EOS.PLM\bin\Debug\net9.0\DVN.EOS.PLM.dll
+D:\251\DES\src\Core\DVN.EOS.PLM\bin\Debug\net9.0\DVN.EOS.PLM.pdb
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.dll
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\refint\DVN.EOS.PLM.dll
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.pdb
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\ref\DVN.EOS.PLM.dll
+D:\251\DES\src\Core\DVN.EOS.PLM\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.PLM\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS.PLM.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.PLM\obj\Debug\net9.0\DVN.EOS..814AFA73.Up2Date

@@ -1,0 +1,86 @@
+@page "/MES/Routings"
+@model DVN.EOS.Web.Pages.MES.Routings.IndexModel
+@{
+    ViewData["Title"] = "Routing Templates";
+    ViewData["ActiveMenu"] = "Routings";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Manufacturing Execution System</div>
+        <h1 class="dvn-page-title">Production Routing Templates</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount routing(s) — defines the sequence of production stages for each product category</div>
+    </div>
+    <div>
+        <a href="/MES/Routings/Create" class="btn btn-dvn-primary">
+            <i class="bi bi-plus-lg me-1"></i>New Routing
+        </a>
+    </div>
+</div>
+
+@if (!Model.Routings.Any())
+{
+    <div class="dvn-card text-center py-5">
+        <i class="bi bi-diagram-3 fs-1 text-muted d-block mb-3"></i>
+        <h5>No Routing Templates</h5>
+        <p class="text-muted">Routings define the sequence of production stages (Casting → Filing → Setting → Polish → Plating → QC etc.)</p>
+        <a href="/MES/Routings/Create" class="btn btn-dvn-primary">Create First Routing</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var r in Model.Routings)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="dvn-card h-100">
+                    <div class="dvn-card-header">
+                        <div>
+                            <div class="fw-bold">@r.RoutingName</div>
+                            <code class="small text-muted">@r.RoutingCode</code>
+                        </div>
+                        <div class="d-flex gap-1 align-items-center">
+                            @if (r.IsCurrent){<span class="badge bg-success">Current</span>}
+                            <span class="badge bg-secondary">v@r.Version</span>
+                        </div>
+                    </div>
+
+                    <div class="small mb-3">
+                        <i class="bi bi-tag me-1 text-gold"></i><strong>@r.ProductCategory</strong> category
+                    </div>
+
+                    <!-- Stage List -->
+                    <div class="mb-3">
+                        @foreach (var stage in r.Stages.OrderBy(s => s.Sequence))
+                        {
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <div class="text-muted small" style="width:20px">@stage.Sequence.</div>
+                                <div class="small">
+                                    @stage.StageName
+                                    @if (stage.IsQCCheckpoint){<span class="badge bg-warning text-dark ms-1" style="font-size:0.6rem">QC</span>}
+                                    @if (!stage.IsMandatory){<span class="badge bg-light text-dark ms-1" style="font-size:0.6rem">Optional</span>}
+                                </div>
+                                <div class="ms-auto text-muted small">@stage.StandardTimeMinutes min</div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto">
+                        <a href="/MES/Routings/@r.RoutingId" class="btn btn-dvn-navy btn-sm flex-grow-1">
+                            <i class="bi bi-pencil me-1"></i>Edit Stages
+                        </a>
+                        @if (!r.IsCurrent)
+                        {
+                            <form method="post" asp-page-handler="SetCurrent" class="d-inline">
+                                <input type="hidden" name="id" value="@r.RoutingId" />
+                                <button type="submit" class="btn btn-outline-success btn-sm" title="Set as current">
+                                    <i class="bi bi-check2-circle"></i>
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

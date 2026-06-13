@@ -1,0 +1,42 @@
+﻿@page "/Masters/PriceCache"
+@model DVN.EOS.Web.Pages.Masters.PriceCache.PriceCacheModel
+@{ ViewData["Title"] = "Price Cache (WebPriceMaster)"; ViewData["ActiveMenu"] = "MasterPriceCache"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Master Data</div>
+    <h1 class="dvn-page-title"><i class="bi bi-calculator me-2"></i>Price Cache</h1>
+    <div class="dvn-page-subtitle">Calculated prices stored per Design × Domain × Grade</div></div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+<div class="dvn-card">
+    <div class="dvn-card-header d-flex justify-content-between align-items-center">
+        <h6 class="dvn-card-title mb-0">Cached Prices (@Model.Prices.Count)</h6>
+        <a href="/PLM/Designs" class="btn btn-sm btn-dvn-navy"><i class="bi bi-gem me-1"></i>Go to Designs to Calculate</a>
+    </div>
+    @if (!Model.Prices.Any()) {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-calculator fs-1 d-block mb-3 opacity-25"></i>
+            <p>No prices cached yet. Open a Design and click <strong>Calculate Price</strong> to generate prices.</p>
+        </div>
+    } else {
+        <div style="overflow-x:auto"><table class="table table-sm table-hover mb-0">
+            <thead><tr><th>SKU</th><th>Domain</th><th>Grade</th><th>Metal</th><th>Karat</th>
+                <th class="text-end">Cost INR</th><th class="text-end">Final INR</th><th class="text-end">Final USD</th>
+                <th>Rate Date</th><th>Calculated</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.Prices) {
+                <tr>
+                    <td><a href="/PLM/Designs/@p.DesignId/Price" class="fw-bold text-decoration-none">@(Model.SkuMap.GetValueOrDefault(p.DesignId,"?"))</a></td>
+                    <td>@p.DomainId</td>
+                    <td><span class="badge @(p.GradeId==1?"bg-warning text-dark":p.GradeId==2?"bg-info text-dark":"bg-secondary")">@(p.GradeId==1?"A":p.GradeId==2?"B":"C")</span></td>
+                    <td>@p.MetalId</td><td>@p.KaratId</td>
+                    <td class="text-end">₹@p.TotalCostINR.ToString("N2")</td>
+                    <td class="text-end fw-bold">₹@p.FinalPriceINR.ToString("N2")</td>
+                    <td class="text-end text-success fw-bold">$@p.FinalPriceUSD.ToString("N2")</td>
+                    <td>@p.RateDate.ToString("dd MMM")</td>
+                    <td class="text-muted small">@p.CalculatedAt.ToString("dd MMM HH:mm")</td>
+                </tr>
+                }
+            </tbody>
+        </table></div>
+    }
+</div>

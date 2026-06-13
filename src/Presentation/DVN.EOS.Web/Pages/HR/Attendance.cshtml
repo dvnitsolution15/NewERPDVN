@@ -1,0 +1,59 @@
+@page "/HR/Attendance"
+@model DVN.EOS.Web.Pages.HR.AttendanceModel
+@{
+    ViewData["Title"] = "Attendance";
+    ViewData["ActiveMenu"] = "Attendance";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Human Resources</div>
+        <h1 class="dvn-page-title">Attendance Register</h1>
+        <div class="dvn-page-subtitle">Today: @DateTime.UtcNow.ToString("dd MMMM yyyy") — @Model.PresentToday present / @Model.AbsentToday absent</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/HR/Attendance/BulkMark" class="btn btn-dvn-primary"><i class="bi bi-calendar-check me-1"></i>Mark Attendance</a>
+    </div>
+</div>
+
+<!-- Today's Stats -->
+<div class="dvn-kpi-grid mb-4">
+    <div class="dvn-kpi green"><div class="dvn-kpi-label">Present Today</div><div class="dvn-kpi-value">@Model.PresentToday</div></div>
+    <div class="dvn-kpi red"><div class="dvn-kpi-label">Absent Today</div><div class="dvn-kpi-value">@Model.AbsentToday</div></div>
+    <div class="dvn-kpi amber"><div class="dvn-kpi-label">On Leave</div><div class="dvn-kpi-value">@Model.OnLeaveToday</div></div>
+    <div class="dvn-kpi blue"><div class="dvn-kpi-label">MTD Avg Attendance</div><div class="dvn-kpi-value">@Model.MTDAttendancePct.ToString("F1")%</div></div>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-card-header">
+        <h6 class="dvn-card-title"><i class="bi bi-calendar3 me-2"></i>Today's Attendance Summary</h6>
+        <small class="text-muted">@DateTime.UtcNow.ToString("dd MMM yyyy") UTC</small>
+    </div>
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Employee</th><th>Code</th><th>Department</th><th>Status</th><th>Check In</th><th>Check Out</th><th>Duration</th></tr></thead>
+            <tbody>
+                @foreach (var rec in Model.TodayRecords)
+                {
+                    <tr>
+                        <td><strong>@rec.EmployeeName</strong></td>
+                        <td><code class="small">@rec.EmployeeCode</code></td>
+                        <td>@(rec.Department ?? "—")</td>
+                        <td>
+                            <span class="dvn-badge-status @(rec.Status == "Present" ? "active" : rec.Status == "Absent" ? "red" : rec.Status == "Leave" ? "amber" : "new")">
+                                @rec.Status
+                            </span>
+                        </td>
+                        <td>@(rec.CheckIn?.ToString("HH:mm") ?? "—")</td>
+                        <td>@(rec.CheckOut?.ToString("HH:mm") ?? "—")</td>
+                        <td>@(rec.DurationMins > 0 ? $"{rec.DurationMins / 60}h {rec.DurationMins % 60}m" : "—")</td>
+                    </tr>
+                }
+                @if (!Model.TodayRecords.Any())
+                {
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No attendance records for today yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

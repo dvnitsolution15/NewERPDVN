@@ -1,0 +1,130 @@
+﻿@page "/MES/Routings/Create"
+@model DVN.EOS.Web.Pages.MES.Routings.CreateModel
+@{
+    ViewData["Title"] = "New Routing Template";
+    ViewData["ActiveMenu"] = "Routings";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/MES/Routings">Routing Templates</a> / New</div>
+        <h1 class="dvn-page-title">Create Routing Template</h1>
+        <div class="dvn-page-subtitle">Define the manufacturing stage sequence for a product category</div>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-9">
+        <div class="dvn-card">
+            <form method="post">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Routing Code *</label>
+                        <input asp-for="RoutingCode" class="dvn-input" placeholder="e.g. GOLD-RING-STD" required
+                               oninput="this.value=this.value.toUpperCase().replace(/\s/g,'-')" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Routing Name *</label>
+                        <input asp-for="RoutingName" class="dvn-input" placeholder="Standard Gold Ring Routing" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Product Category *</label>
+                        <select asp-for="ProductCategory" class="dvn-input" required>
+                            <option value="">Select category...</option>
+                            <option value="Ring">Ring</option>
+                            <option value="Necklace">Necklace</option>
+                            <option value="Bracelet">Bracelet</option>
+                            <option value="Earring">Earring</option>
+                            <option value="Pendant">Pendant</option>
+                            <option value="Bangle">Bangle</option>
+                            <option value="General">General (all categories)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold mb-3"><i class="bi bi-list-ol me-2"></i>Production Stages</h6>
+                <p class="text-muted small mb-3">Add stages in sequence. Mark QC checkpoints where production cannot proceed without quality sign-off.</p>
+
+                <div id="stages-container">
+                    @for (int i = 0; i < 8; i++)
+                    {
+                        var std = i < Model.DefaultStages.Count ? Model.DefaultStages[i] : null;
+                        <div class="stage-row row g-2 mb-2 align-items-center" data-seq="@(i+1)">
+                            <div class="col-auto">
+                                <span class="badge bg-secondary" style="width:28px">@(i+1)</span>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" name="StageNames" class="dvn-input"
+                                       placeholder="Stage name" value="@(std?.Name ?? "")" />
+                            </div>
+                            <div class="col-md-2">
+                                <input type="text" name="StageCodes" class="dvn-input"
+                                       placeholder="Code" value="@(std?.Code ?? "")" style="text-transform:uppercase" />
+                            </div>
+                            <div class="col-md-2">
+                                <select name="WorkCenterTypes" class="dvn-input">
+                                    <option value="">Work Center</option>
+                                    <option value="Casting">Casting</option>
+                                    <option value="Filing">Filing</option>
+                                    <option value="Setting">Setting</option>
+                                    <option value="Polish">Polish</option>
+                                    <option value="Plating">Plating</option>
+                                    <option value="QC">QC</option>
+                                    <option value="Packing">Packing</option>
+                                    <option value="General">General</option>
+                                </select>
+                            </div>
+                            <div class="col-md-1">
+                                <input type="number" name="StandardTimes" class="dvn-input" placeholder="Min"
+                                       value="@(std?.StandardMins ?? 30)" min="1" />
+                            </div>
+                            <div class="col-auto">
+                                <div class="form-check form-check-inline">
+                                    <input type="checkbox" name="IsQCCheckpoints" value="@(i+1)" class="form-check-input"
+                                           id="qc_@i" @(std?.IsQC == true ? "checked" : "") />
+                                    <label class="form-check-label small" for="qc_@i">QC</label>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <div class="form-check form-check-inline">
+                                    <input type="checkbox" name="IsMandatories" value="@(i+1)" class="form-check-input"
+                                           id="mand_@i" @(std?.IsMandatory != false ? "checked" : "") />
+                                    <label class="form-check-label small" for="mand_@i">Mandatory</label>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-diagram-3 me-1"></i>Create Routing
+                    </button>
+                    <a href="/MES/Routings" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-lightbulb me-2"></i>Standard Jewelry Stages</h6></div>
+            <div class="small">
+                <div class="mb-1 d-flex justify-content-between"><span>CAD / CAM</span><span class="text-muted">Design</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Mold / Casting</span><span class="text-muted">Production</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Filing</span><span class="text-muted">Production</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Assembly</span><span class="text-muted">Production</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Stone Setting</span><span class="text-muted">Setting</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Polish</span><span class="text-muted">Finish</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Plating</span><span class="text-muted">Finish</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Final QC ✓</span><span class="text-muted">Quality</span></div>
+                <div class="mb-1 d-flex justify-content-between"><span>Packing</span><span class="text-muted">Dispatch</span></div>
+            </div>
+        </div>
+    </div>
+</div>

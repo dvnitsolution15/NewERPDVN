@@ -1,0 +1,147 @@
+@page
+@model DVN.EOS.Web.Pages.Inventory.StockModel
+@{
+    ViewData["Title"] = "Stock Overview";
+    ViewData["ActiveMenu"] = "StockOverview";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Stock Overview</h2>
+        <small class="text-muted">All items — quantities, weights, and costs</small>
+    </div>
+    <div class="d-flex gap-2">
+        <select id="filterType" class="form-select form-select-sm" style="width:160px" onchange="applyFilter()">
+            <option value="">All Types</option>
+            <option value="RawMetal">Raw Metal</option>
+            <option value="RawStone">Raw Stone</option>
+            <option value="ReadyPiece">Ready Piece</option>
+            <option value="Finding">Finding</option>
+            <option value="Consumable">Consumable</option>
+        </select>
+    </div>
+</div>
+
+@* KPI Row *@
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Total SKUs</div>
+            <div class="fs-4 fw-bold">@Model.TotalSkus</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Zero-Stock SKUs</div>
+            <div class="fs-4 fw-bold text-danger">@Model.ZeroStockSkus</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Total Pure Grams</div>
+            <div class="fs-4 fw-bold">@Model.TotalPureGrams.ToString("N2") g</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center py-3">
+            <div class="text-muted small mb-1">Total Carats on Hand</div>
+            <div class="fs-4 fw-bold">@Model.TotalCarats.ToString("N2") ct</div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0" id="stockTable">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th>
+                        <th>Description</th>
+                        <th>Type</th>
+                        <th class="text-end">Qty / Weight</th>
+                        <th class="text-end">Reserved</th>
+                        <th class="text-end">Available</th>
+                        <th class="text-end">Pure Grams</th>
+                        <th class="text-end">Avg Cost</th>
+                        <th class="text-end">Total Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr class="item-row" data-type="@row.ItemType">
+                            <td><code class="small">@row.ItemCode</code></td>
+                            <td>@row.Description</td>
+                            <td>
+                                <span class="badge bg-secondary bg-opacity-25 text-dark small">@row.ItemType</span>
+                            </td>
+                            <td class="text-end">
+                                @if (row.BaseUnit == "Gram")
+                                {
+                                    <text>@row.CurrentWeightGrams.ToString("N3") g</text>
+                                }
+                                else if (row.BaseUnit == "Carat")
+                                {
+                                    <text>@row.CurrentWeightCarats.ToString("N3") ct</text>
+                                }
+                                else
+                                {
+                                    <text>@row.CurrentQty.ToString("N0") pcs</text>
+                                }
+                            </td>
+                            <td class="text-end text-warning-emphasis">
+                                @if (row.BaseUnit == "Gram")
+                                {
+                                    <text>@row.ReservedWeightGrams.ToString("N3") g</text>
+                                }
+                                else if (row.BaseUnit == "Carat")
+                                {
+                                    <text>@row.ReservedWeightCarats.ToString("N3") ct</text>
+                                }
+                                else
+                                {
+                                    <text>@row.ReservedQty.ToString("N0") pcs</text>
+                                }
+                            </td>
+                            <td class="text-end @(row.AvailableQty <= 0 && row.BaseUnit == "Piece" ? "text-danger fw-bold" : "")">
+                                @if (row.BaseUnit == "Gram")
+                                {
+                                    <text>@row.AvailableWeightGrams.ToString("N3") g</text>
+                                }
+                                else if (row.BaseUnit == "Carat")
+                                {
+                                    <text>@row.AvailableWeightCarats.ToString("N3") ct</text>
+                                }
+                                else
+                                {
+                                    <text>@row.AvailableQty.ToString("N0") pcs</text>
+                                }
+                            </td>
+                            <td class="text-end text-muted small">@row.AvailablePureGrams.ToString("N3")</td>
+                            <td class="text-end">@row.AverageCost.ToString("N2")</td>
+                            <td class="text-end fw-semibold">@row.TotalValue.ToString("N2")</td>
+                        </tr>
+                    }
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">No stock records found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function applyFilter() {
+    const type = document.getElementById('filterType').value.toLowerCase();
+    document.querySelectorAll('.item-row').forEach(row => {
+        const rowType = row.dataset.type.toLowerCase();
+        row.style.display = (!type || rowType === type) ? '' : 'none';
+    });
+}
+</script>
+}

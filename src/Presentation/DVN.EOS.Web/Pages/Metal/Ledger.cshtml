@@ -1,0 +1,144 @@
+@page "/Metal/Ledger"
+@model DVN.EOS.Web.Pages.Metal.LedgerModel
+@{
+    ViewData["Title"] = "Metal Ledger";
+    ViewData["ActiveMenu"] = "MetalLedger";
+}
+
+@functions {
+    static string KaratLabel(decimal karat, string metalType) => (metalType, karat) switch
+    {
+        (_, 999.9m) or (_, 999m) => "24K (999‰)",
+        (_, 958m) => "23K (958‰)",
+        (_, 916m) => "22K (916‰)",
+        (_, 750m) => "18K (750‰)",
+        (_, 585m) => "14K (585‰)",
+        (_, 375m) => "9K (375‰)",
+        ("Silver", 925m) => "925 Silver",
+        ("Platinum", 950m) => "950 Platinum",
+        _ => $"{karat}‰"
+    };
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Metal Control</div>
+        <h1 class="dvn-page-title">Metal Ledger</h1>
+        <div class="dvn-page-subtitle">Immutable append-only record of all precious metal movements</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Metal/Balances" class="btn btn-dvn-navy btn-sm"><i class="bi bi-speedometer me-1"></i>Balances</a>
+        <a href="/Metal/AuditReport" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clipboard-data me-1"></i>Audit Report</a>
+        <a href="/api/v1/metal/ledger/export" class="btn btn-outline-secondary btn-sm"><i class="bi bi-download me-1"></i>Export</a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="dvn-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-2">
+            <label class="dvn-form-label">Metal Type</label>
+            <select name="metalType" class="dvn-input">
+                <option value="">All Metals</option>
+                <option value="Gold" selected="@(Model.MetalType == "Gold")">Gold</option>
+                <option value="Silver" selected="@(Model.MetalType == "Silver")">Silver</option>
+                <option value="Platinum" selected="@(Model.MetalType == "Platinum")">Platinum</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Karat</label>
+            <select name="karat" class="dvn-input">
+                <option value="">All</option>
+                <option value="999" selected="@(Model.Karat == 999)">999 (24K)</option>
+                <option value="916" selected="@(Model.Karat == 916)">916 (22K)</option>
+                <option value="750" selected="@(Model.Karat == 750)">750 (18K)</option>
+                <option value="585" selected="@(Model.Karat == 585)">585 (14K)</option>
+                <option value="925" selected="@(Model.Karat == 925)">925 Silver</option>
+                <option value="950" selected="@(Model.Karat == 950)">950 Platinum</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Movement Type</label>
+            <select name="movementType" class="dvn-input">
+                <option value="">All</option>
+                <option value="Receipt" selected="@(Model.MovementType == "Receipt")">Receipt</option>
+                <option value="Issue" selected="@(Model.MovementType == "Issue")">Issue</option>
+                <option value="Return" selected="@(Model.MovementType == "Return")">Return</option>
+                <option value="Recovery" selected="@(Model.MovementType == "Recovery")">Recovery</option>
+                <option value="Loss" selected="@(Model.MovementType == "Loss")">Loss</option>
+                <option value="AdjustmentCredit" selected="@(Model.MovementType == "AdjustmentCredit")">Adjustment+</option>
+                <option value="AdjustmentDebit" selected="@(Model.MovementType == "AdjustmentDebit")">Adjustment−</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">From Date</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="dvn-input" />
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">To Date</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="dvn-input" />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead>
+                <tr>
+                    <th>Entry Date</th>
+                    <th>Metal</th>
+                    <th>Movement Type</th>
+                    <th class="text-end">Gross (g)</th>
+                    <th class="text-end">Pure (g)</th>
+                    <th class="text-end">Signed Pure (g)</th>
+                    <th>Reference</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    var isDebit = entry.SignedPureWeight < 0;
+                    <tr>
+                        <td>@entry.EntryAt.ToString("dd MMM yyyy HH:mm")</td>
+                        <td><strong>@entry.MetalType @KaratLabel(entry.Karat, entry.MetalType)</strong></td>
+                        <td>
+                            <span class="dvn-badge-status @(entry.MovementType.Contains("Receipt") || entry.MovementType.Contains("Return") || entry.MovementType.Contains("Recovery") || entry.MovementType.Contains("Credit") ? "active" : "red")">
+                                @entry.MovementType.Replace("Adjustment", "Adj").Replace("Credit", "+").Replace("Debit", "−")
+                            </span>
+                        </td>
+                        <td class="text-end font-monospace">@entry.GrossWeightGrams.ToString("F4")</td>
+                        <td class="text-end font-monospace">@entry.PureWeightGrams.ToString("F4")</td>
+                        <td class="text-end font-monospace @(isDebit ? "text-danger" : "text-success") fw-bold">
+                            @(isDebit ? "" : "+")@entry.SignedPureWeight.ToString("F4")
+                        </td>
+                        <td>
+                            <small class="text-muted">@entry.ReferenceType</small>
+                            <br /><small>@entry.ReferenceId.ToString()[..8]…</small>
+                        </td>
+                        <td><small class="text-muted">@(entry.Notes ?? "—")</small></td>
+                    </tr>
+                }
+                @if (!Model.Entries.Any())
+                {
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No ledger entries found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <small class="text-muted">@Model.TotalCount entries</small>
+            <nav><ul class="pagination pagination-sm mb-0">
+                @if (Model.Page > 1){<li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)&metalType=@Model.MetalType&karat=@Model.Karat">‹</a></li>}
+                <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+                @if (Model.Page < Model.TotalPages){<li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)&metalType=@Model.MetalType&karat=@Model.Karat">›</a></li>}
+            </ul></nav>
+        </div>
+    }
+</div>

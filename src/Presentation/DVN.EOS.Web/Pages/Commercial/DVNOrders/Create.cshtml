@@ -1,0 +1,56 @@
+﻿@page "/Commercial/DVNOrders/Create"
+@model DVN.EOS.Web.Pages.Commercial.DVNOrders.CreateOrderModel
+@{ ViewData["Title"] = "Confirm Order"; ViewData["ActiveMenu"] = "DVNOrders"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNOrders">Orders</a></div><h1 class="dvn-page-title">Confirm Sales Order</h1></div>
+</div>
+@if (Model.PI is not null) {
+    <div class="alert alert-success mb-3"><i class="bi bi-file-earmark-text me-2"></i>Confirming from PI <strong>@Model.PI.PINo</strong> — @Model.PI.CustomerName | Total: <strong>$@Model.PI.TotalPayableUSD.ToString("N2")</strong></div>
+}
+<form method="post">
+    <input type="hidden" name="PIId" value="@(Model.PI?.PIId ?? 0)" />
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Order Details</h6></div>
+            <div class="card-body">
+                <div class="mb-3"><label class="form-label fw-semibold">Customer Name *</label>
+                    <input type="text" name="CustomerName" value="@Model.PI?.CustomerName" class="form-control" required /></div>
+                <div class="row g-2 mb-3">
+                    <div class="col"><label class="form-label">Order Date</label>
+                        <input type="date" name="OrderDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                    <div class="col"><label class="form-label">Required Delivery</label>
+                        <input type="date" name="RequiredDeliveryDate" value="@(Model.PI?.ExpectedDeliveryDate?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col"><label class="form-label">Confirmed Delivery</label>
+                        <input type="date" name="ConfirmedDeliveryDate" class="form-control" /></div>
+                    <div class="col"><label class="form-label">Exchange Rate ₹/$</label>
+                        <input type="number" name="ExchangeRateINR" value="@(Model.PI?.ExchangeRateINR ?? 84.50m)" step="0.01" class="form-control" /></div>
+                </div>
+                <div class="mb-3"><label class="form-label">Advance Paid $</label>
+                    <input type="number" name="AdvancePaidUSD" value="@(Model.PI?.AdvanceAmountUSD ?? 0)" step="0.01" class="form-control" /></div>
+                <div class="mb-3"><label class="form-label">Special Instructions</label>
+                    <textarea name="SpecialInstructions" class="form-control" rows="3"></textarea></div>
+            </div></div>
+        </div>
+        <div class="col-md-6">
+            <div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Order Lines (from PI)</h6></div>
+            <div style="overflow-x:auto"><table class="table table-sm mb-0">
+                <thead><tr><th>SKU</th><th>Description</th><th>Qty</th><th>Pcs</th><th class="text-end">Total $</th></tr></thead>
+                <tbody>
+                    @if(Model.PI is not null){@foreach(var l in Model.PI.Lines.OrderBy(x=>x.Sequence)){
+                    <tr><td>@l.DesignSKU</td><td>@l.Description<br/><small class="text-muted">@l.MetalSpec</small></td>
+                        <td>@l.Quantity @l.Unit</td><td>@l.TotalPcs</td><td class="text-end">$@l.TotalPriceUSD.ToString("N2")</td></tr>
+                    }}
+                </tbody>
+                <tfoot><tr class="fw-bold table-light"><td colspan="4" class="text-end">TOTAL</td><td class="text-end text-success">$@(Model.PI?.TotalPayableUSD.ToString("N2"))</td></tr></tfoot>
+            </table></div>
+            <input type="hidden" name="TotalValueUSD" value="@(Model.PI?.TotalPayableUSD ?? 0)" />
+            </div>
+        </div>
+        <div class="col-12 text-end">
+            <a href="/Commercial/DVNOrders" class="btn btn-outline-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-success"><i class="bi bi-bag-check me-1"></i>Confirm Order</button>
+        </div>
+    </div>
+</form>

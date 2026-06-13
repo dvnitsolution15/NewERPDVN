@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\bin\Debug\net9.0\DVN.EOS.HumanResources.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\bin\Debug\net9.0\DVN.EOS.HumanResources.dll
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\bin\Debug\net9.0\DVN.EOS.HumanResources.pdb
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.dll
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\refint\DVN.EOS.HumanResources.dll
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.pdb
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\ref\DVN.EOS.HumanResources.dll
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS.HumanResources.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.HumanResources\obj\Debug\net9.0\DVN.EOS..2831F3F6.Up2Date

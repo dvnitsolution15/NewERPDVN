@@ -1,0 +1,930 @@
+﻿@page "/Commercial/DVNQuotations/Create"
+@model DVN.EOS.Web.Pages.Commercial.DVNQuotations.CreateQuotationModel
+@using global::System.Text.Json
+@{
+    ViewData["Title"] = Model.EditQuotation != null ? "Edit Quotation" : "New Quotation";
+    ViewData["ActiveMenu"] = "DVNQuotations";
+
+    var pcCfgJson = JsonSerializer.Serialize(new {
+        goldRate  = Model.PriceCalcCfg.GoldRate24KPerGram,
+        laborLoss = Model.PriceCalcCfg.LaborLossPct
+    });
+    var pcMatsJson = JsonSerializer.Serialize(Model.PriceCalcMats.Select(m => new {
+        materialType = m.MaterialType,
+        karatLabel   = m.KaratLabel,
+        karatFactor  = m.KaratFactor,
+        useGoldRate  = m.UseGoldRate,
+        fixedRate    = m.FixedRatePerGram,
+        prodLossPct  = m.ProductionLossPct
+    }));
+    var pcLaborJson = JsonSerializer.Serialize(
+        Model.PriceCalcLabor.ToDictionary(
+            r => r.MaterialType + "_" + r.KaratLabel,
+            r => new { qty3 = r.LaborQty3, qty6 = r.LaborQty6, qty15 = r.LaborQty15,
+                       qty30 = r.LaborQty30, qty60 = r.LaborQty60, qty120 = r.LaborQty120, qty240 = r.LaborQty240 }));
+    var stoneRatesJson = JsonSerializer.Serialize(Model.StoneRates.Select(r => new {
+        name = r.StoneName, shape = r.StoneShape, size = r.StoneSizeMM, color = r.StoneColor, clarity = r.Clarity,
+        weightCt = r.WeightPerPieceCt, pricePerCarat = r.PricePerCaratUSD, pricePerPiece = r.PricePerPieceUSD, basis = r.PricingBasis
+    }));
+    var stoneMasterPricesJson = JsonSerializer.Serialize(Model.StoneMasterPrices.Select(p => new {
+        name = p.Stone?.StoneName, shape = p.Shape?.ShapeName, size = p.Size?.SizeName, color = p.Color?.ColorName, clarity = p.Clarity?.ClarityName,
+        price = p.Price, currency = p.PriceCurrency
+    }));
+    var chainRatesJson = JsonSerializer.Serialize(Model.ChainRates.Select(r => new {
+        chainType = r.ChainType, materialType = r.MaterialType, karatLabel = r.KaratLabel,
+        widthMM = r.WidthMM, pricePerCm = r.PricePerCmUSD
+    }));
+    var findingsRatesJson = JsonSerializer.Serialize(Model.FindingsRates.Select(r => new {
+        findingsType = r.FindingsType, materialType = r.MaterialType, karatLabel = r.KaratLabel, pricePerPiece = r.PricePerPieceUSD
+    }));
+}
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNQuotations">Quotations</a></div>
+        <h1 class="dvn-page-title">@(Model.EditQuotation != null ? $"Edit Quotation — {Model.EditQuotation.QuotationNo}" : "New Quotation")</h1></div>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+@if (Model.EditQuotation is not null) {
+    <div class="alert alert-info mb-3">
+        <i class="bi bi-pencil-square me-2"></i>Editing quotation <strong>@Model.EditQuotation.QuotationNo</strong> — saving will replace its existing lines and totals.
+    </div>
+}
+@if (Model.Inquiry is not null) {
+    <div class="alert alert-info mb-3">
+        <i class="bi bi-link-45deg me-2"></i>Creating quotation from inquiry <strong>@Model.Inquiry.InquiryNo</strong> — @Model.Inquiry.CustomerName
+    </div>
+}
+<style>
+#linesTable tbody td:first-child { position: relative; overflow: visible; }
+#linesTable tbody img { transition: transform 0.22s ease; cursor: zoom-in; position: relative; }
+#linesTable tbody img:hover { transform: scale(3.2); z-index: 50; box-shadow: 0 4px 16px rgba(0,0,0,0.35); border-radius: 4px; }
+</style>
+<form method="post">
+    <input type="hidden" name="QuotationId" value="@(Model.EditQuotation?.QuotationId ?? 0)" />
+    <input type="hidden" name="InquiryId" value="@Model.InquiryId" />
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">Customer & Settings</h6></div>
+                <div class="card-body">
+                    <div class="mb-3"><label class="form-label fw-semibold">Customer Name *</label>
+                        <input type="text" name="CustomerName" value="@(Model.EditQuotation?.CustomerName ?? Model.Inquiry?.CustomerName)" class="form-control" required /></div>
+                    <div class="mb-3"><label class="form-label">Customer Email</label>
+                        <input type="email" name="CustomerEmail" value="@(Model.EditQuotation?.CustomerEmail ?? Model.Inquiry?.CustomerEmail)" class="form-control" /></div>
+                    <div class="row g-2">
+                        <div class="col"><label class="form-label">Grade</label>
+                            <select name="GradeId" class="form-select" onchange="refreshPrices()">
+                                @foreach(var g in Model.Grades){<option value="@g.GradeId" selected="@(Model.EditQuotation != null ? g.GradeId == Model.EditQuotation.GradeId : g.GradeId == 2)">Grade @g.GradeCode — @g.GradeName</option>}
+                            </select></div>
+                        <div class="col"><label class="form-label">Domain</label>
+                            <select name="DomainId" class="form-select">
+                                @foreach(var d in Model.Domains){<option value="@d.DomainId" selected="@(Model.EditQuotation != null && d.DomainId == Model.EditQuotation.DomainId)">@d.DomainName</option>}
+                            </select></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">Dates & Financials</h6></div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col"><label class="form-label">Quotation Date</label>
+                            <input type="date" name="QuotationDate" value="@(Model.EditQuotation?.QuotationDate.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" class="form-control" required /></div>
+                        <div class="col"><label class="form-label">Valid Until</label>
+                            <input type="date" name="ValidUntilDate" value="@(Model.EditQuotation?.ValidUntilDate.ToString("yyyy-MM-dd") ?? DateTime.Today.AddDays(30).ToString("yyyy-MM-dd"))" class="form-control" required /></div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col"><label class="form-label">Exchange Rate (₹/$)</label>
+                            <input type="number" name="ExchangeRateINR" value="@(Model.EditQuotation?.ExchangeRateINR.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture) ?? "84.50")" step="0.01" class="form-control" /></div>
+                        <div class="col"><label class="form-label">Discount %</label>
+                            <input type="number" name="DiscountPct" value="@(Model.EditQuotation?.DiscountPct.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture) ?? "0")" step="0.01" class="form-control" /></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label">Payment Terms</label>
+                        <input type="text" name="PaymentTerms" value="@(Model.EditQuotation?.PaymentTerms ?? "30% Advance, 70% before shipment")" class="form-control" /></div>
+                    <div class="mb-3"><label class="form-label">Delivery Terms</label>
+                        <input type="text" name="DeliveryTerms" value="@(Model.EditQuotation?.DeliveryTerms ?? "FOB Mumbai")" class="form-control" /></div>
+                </div>
+            </div>
+        </div>
+        <!-- Lines from inquiry -->
+        <div class="col-12">
+            <div class="dvn-card">
+                <div class="dvn-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h6 class="dvn-card-title mb-0">Quotation Lines</h6>
+                    <div class="d-flex align-items-center gap-2 position-relative">
+                        <input type="text" id="designSearchBox" class="form-control form-control-sm" style="width:240px"
+                               placeholder="Search design SKU / title…" autocomplete="off"
+                               oninput="searchDesigns(this.value)" />
+                        <div id="designSearchResults" class="dvn-card shadow-sm" style="display:none; position:absolute; top:100%; left:0; z-index:1050; width:380px; max-height:340px; overflow-y:auto;"></div>
+                        <button type="button" class="btn btn-sm btn-outline-dvn-navy" onclick="openCustomDesignModal()"><i class="bi bi-image me-1"></i>Add Custom Design</button>
+                        <button type="button" class="btn btn-sm btn-dvn-navy" onclick="addLine()"><i class="bi bi-plus-lg me-1"></i>Add Line</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                <table class="table table-sm mb-0" id="linesTable">
+                    <thead class="table-light"><tr><th>Img</th><th>SKU</th><th>Description</th><th>Material/Karat</th><th>Metal Spec</th><th>Stone Spec</th><th>Size</th><th>Qty</th><th>Unit</th><th>Pcs</th><th>Wt/pc(g)</th><th>₹/pc</th><th>$/pc (metal)</th><th title="Stone cost per piece">Stone $</th><th title="Chain cost per piece">Chain $</th><th title="Findings cost per piece">Findings $</th><th>Total $</th><th></th></tr></thead>
+                    <tbody id="lineRows">
+                        @if (Model.EditQuotation != null) {
+                            @foreach (var (l, li) in Model.EditQuotation.Lines.OrderBy(x => x.Sequence).Select((x, i) => (x, i))) {
+                                <tr class="line-row" data-seq="@li" data-metalspec="@l.MetalSpec">
+                                    <td>
+                                        <input type="hidden" name="Lines[@li].DesignId" value="@l.DesignId" />
+                                        <input type="hidden" id="imgUrl@(li)" name="Lines[@li].ImageUrl" value="@l.ImageUrl" />
+                                        <div style="position:relative;width:40px;height:40px;display:inline-block">
+                                            @if (!string.IsNullOrEmpty(l.ImageUrl)) {
+                                                <img id="imgPrev@(li)" src="@l.ImageUrl" class="zoom-thumb" style="width:40px;height:40px;object-fit:cover;border-radius:4px" />
+                                            } else {
+                                                <div id="imgPrev@(li)" class="bg-light text-muted d-flex align-items-center justify-content-center" style="width:40px;height:40px;border-radius:4px;font-size:9px">No img</div>
+                                            }
+                                            <label for="imgFile@(li)" style="position:absolute;bottom:0;right:0;width:16px;height:16px;background:#495057;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer" title="Change image">
+                                                <i class="bi bi-camera-fill" style="font-size:8px;color:white"></i>
+                                            </label>
+                                            <input type="file" id="imgFile@(li)" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="changeLineImage(this, @li)" />
+                                        </div>
+                                    </td>
+                                    <td><input type="text" name="Lines[@li].DesignSKU" value="@l.DesignSKU" maxlength="50" class="form-control form-control-sm" style="width:90px" @(l.DesignId.HasValue && !string.IsNullOrEmpty(l.DesignSKU) ? "readonly" : "") /></td>
+                                    <td><input type="text" name="Lines[@li].Description" value="@l.Description" class="form-control form-control-sm" style="width:160px" required /></td>
+                                    <td><select id="matkarat@(li)" class="form-select form-select-sm" style="width:140px" onchange="computePriceForRow(@li)">
+                                            <option value="">— Select —</option>
+                                        </select></td>
+                                    <td><input type="text" name="Lines[@li].MetalSpec" value="@l.MetalSpec" class="form-control form-control-sm" style="width:110px" /></td>
+                                    <td><input type="text" name="Lines[@li].StoneSpec" value="@l.StoneSpec" class="form-control form-control-sm" style="width:120px" placeholder="Stone details…" /></td>
+                                    <td><input type="text" name="Lines[@li].Size" value="@l.Size" class="form-control form-control-sm" style="width:50px" /></td>
+                                    <td><input type="number" name="Lines[@li].Quantity" value="@l.Quantity" min="1" class="form-control form-control-sm" style="width:50px" onchange="computePriceForRow(@li)" /></td>
+                                    <td><select name="Lines[@li].Unit" class="form-select form-select-sm" style="width:70px" onchange="computePriceForRow(@li)">
+                                        <option value="Pcs" selected="@(l.Unit=="Pcs")">Pcs</option><option value="Dozen" selected="@(l.Unit=="Dozen")">Dozen</option>
+                                    </select></td>
+                                    <td><input type="number" name="Lines[@li].TotalPcs" value="@l.TotalPcs" class="form-control form-control-sm" style="width:50px" readonly /></td>
+                                    <td><input type="number" name="Lines[@li].NetWeightGrams" value="@l.NetWeightGrams.ToString(global::System.Globalization.CultureInfo.InvariantCulture)" step="0.001" class="form-control form-control-sm" style="width:65px" onchange="computePriceForRow(@li)" /></td>
+                                    <td><input type="number" name="Lines[@li].UnitPriceINR" value="@l.UnitPriceINR.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(@li)" /></td>
+                                    <td><input type="number" id="usdpc@(li)" name="Lines[@li].UnitPriceUSD" value="@l.UnitPriceUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(@li)" /></td>
+                                    <td><input type="number" id="stone@(li)" name="Lines[@li].StoneCostUSD" value="@l.StoneCostUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@li)" placeholder="0.00" /></td>
+                                    <td><input type="number" id="chain@(li)" name="Lines[@li].ChainCostUSD" value="@l.ChainCostUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@li)" placeholder="0.00" /></td>
+                                    <td><input type="number" id="finds@(li)" name="Lines[@li].FindingsCostUSD" value="@l.FindingsCostUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@li)" placeholder="0.00" /></td>
+                                    <input type="hidden" id="stonedet@(li)" name="Lines[@li].StoneDetails" value="@l.StoneDetails" />
+                                    <input type="hidden" id="chaindet@(li)" name="Lines[@li].ChainDetails" value="@l.ChainDetails" />
+                                    <input type="hidden" id="findsdet@(li)" name="Lines[@li].FindingsDetails" value="@l.FindingsDetails" />
+                                    <input type="hidden" id="totalinr@(li)" name="Lines[@li].TotalPriceINR" value="@l.TotalPriceINR.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" class="line-total-inr" />
+                                    <td><input type="number" id="total@(li)" name="Lines[@li].TotalPriceUSD" value="@l.TotalPriceUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" class="form-control form-control-sm line-total-usd" style="width:85px" readonly /></td>
+                                    <td class="d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-info" title="Stone details" onclick="openItemModal(@li,'stone')"><i class="bi bi-gem"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Chain details" onclick="openItemModal(@li,'chain')"><i class="bi bi-link-45deg"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Findings details" onclick="openItemModal(@li,'findings')"><i class="bi bi-gear"></i></button><button type="button" class="btn btn-sm btn-outline-warning" title="Show all qty price tiers" onclick="showPriceMatrix(@li)"><i class="bi bi-lightbulb"></i></button><button type="button" class="btn btn-sm btn-outline-secondary" title="Duplicate with different material" onclick="duplicateLine(this)"><i class="bi bi-files"></i></button><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove(); calcTotals()"><i class="bi bi-trash3"></i></button></td>
+                                </tr>
+                            }
+                        }
+                        @if (Model.Inquiry != null) {
+                            @foreach (var (s, si) in Model.Inquiry.Specs.OrderBy(x => x.Sequence).Select((x, i) => (x, i))) {
+                                var price = Model.GetCachedPrice(s.DesignId, s.MetalId, s.KaratId);
+                                var unitUSD = price > 0 ? (double)price : 0.0;
+                                var specImg = Model.Inquiry.Images.Where(im => im.SpecId == s.SpecId).OrderBy(im => im.ImageId).FirstOrDefault();
+                                var imgUrl = specImg != null ? "/" + specImg.StoredPath : "";
+                                <tr class="line-row" data-seq="@si" data-metal="@s.MetalName" data-karat="@s.KaratName">
+                                    <td><input type="hidden" name="Lines[@si].DesignId" value="@s.DesignId" />
+                                        <input type="hidden" name="Lines[@si].ImageUrl" value="@imgUrl" />
+                                        @if (!string.IsNullOrEmpty(imgUrl)) {
+                                            <img src="@imgUrl" style="width:40px;height:40px;object-fit:cover;border-radius:4px" />
+                                        } else {
+                                            <div class="bg-light text-muted d-flex align-items-center justify-content-center" style="width:40px;height:40px;border-radius:4px;font-size:9px">No img</div>
+                                        }
+                                    </td>
+                                    <td><input type="text" name="Lines[@si].DesignSKU" value="@s.DesignSKU" maxlength="50" class="form-control form-control-sm" style="width:90px" readonly /></td>
+                                    <td><input type="text" name="Lines[@si].Description" value="@(s.DesignTitle ?? s.CategoryName)" class="form-control form-control-sm" style="width:160px" required /></td>
+                                    <td><select id="matkarat@(si)" class="form-select form-select-sm" style="width:140px" onchange="computePriceForRow(@si)">
+                                            <option value="">— Select —</option>
+                                        </select></td>
+                                    <td><input type="text" name="Lines[@si].MetalSpec" value="@($"{s.KaratName} {s.MetalName} {s.ToneName}")" class="form-control form-control-sm" style="width:110px" /></td>
+                                    <td><input type="text" name="Lines[@si].StoneSpec" value="@s.SpecNotes" class="form-control form-control-sm" style="width:120px" placeholder="Stone details…" /></td>
+                                    <td><input type="text" name="Lines[@si].Size" value="@s.Size" class="form-control form-control-sm" style="width:50px" /></td>
+                                    <td><input type="number" name="Lines[@si].Quantity" value="@s.Quantity" min="1" class="form-control form-control-sm" style="width:50px" onchange="computePriceForRow(@si)" /></td>
+                                    <td><select name="Lines[@si].Unit" class="form-select form-select-sm" style="width:70px" onchange="computePriceForRow(@si)">
+                                        <option value="Pcs" selected="@(s.Unit=="Pcs")">Pcs</option><option value="Dozen" selected="@(s.Unit=="Dozen")">Dozen</option>
+                                    </select></td>
+                                    <td><input type="number" name="Lines[@si].TotalPcs" value="@s.TotalPcs" class="form-control form-control-sm" style="width:50px" readonly /></td>
+                                    <td><input type="number" name="Lines[@si].NetWeightGrams" value="0" step="0.001" class="form-control form-control-sm" style="width:65px" onchange="computePriceForRow(@si)" /></td>
+                                    <td><input type="number" name="Lines[@si].UnitPriceINR" value="0" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(@si)" /></td>
+                                    <td><input type="number" id="usdpc@(si)" name="Lines[@si].UnitPriceUSD" value="@unitUSD.ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture)" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(@si)" /></td>
+                                    <td><input type="number" id="stone@(si)" name="Lines[@si].StoneCostUSD" value="0" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@si)" placeholder="0.00" /></td>
+                                    <td><input type="number" id="chain@(si)" name="Lines[@si].ChainCostUSD" value="0" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@si)" placeholder="0.00" /></td>
+                                    <td><input type="number" id="finds@(si)" name="Lines[@si].FindingsCostUSD" value="0" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(@si)" placeholder="0.00" /></td>
+                                    <input type="hidden" id="stonedet@(si)" name="Lines[@si].StoneDetails" value="" />
+                                    <input type="hidden" id="chaindet@(si)" name="Lines[@si].ChainDetails" value="" />
+                                    <input type="hidden" id="findsdet@(si)" name="Lines[@si].FindingsDetails" value="" />
+                                    <input type="hidden" id="totalinr@(si)" name="Lines[@si].TotalPriceINR" value="0" class="line-total-inr" />
+                                    <td><input type="number" id="total@(si)" name="Lines[@si].TotalPriceUSD" value="@((unitUSD * s.TotalPcs).ToString("0.00", global::System.Globalization.CultureInfo.InvariantCulture))" step="0.01" class="form-control form-control-sm line-total-usd" style="width:85px" readonly /></td>
+                                    <td class="d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-info" title="Stone details" onclick="openItemModal(@si,'stone')"><i class="bi bi-gem"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Chain details" onclick="openItemModal(@si,'chain')"><i class="bi bi-link-45deg"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Findings details" onclick="openItemModal(@si,'findings')"><i class="bi bi-gear"></i></button><button type="button" class="btn btn-sm btn-outline-warning" title="Show all qty price tiers" onclick="showPriceMatrix(@si)"><i class="bi bi-lightbulb"></i></button><button type="button" class="btn btn-sm btn-outline-secondary" title="Duplicate with different material" onclick="duplicateLine(this)"><i class="bi bi-files"></i></button><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove(); calcTotals()"><i class="bi bi-trash3"></i></button></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+                </div>
+                <div class="card-footer text-end">
+                    <strong>Total: $<span id="grandTotal">0.00</span></strong>
+                    <input type="hidden" name="SubTotalUSD" id="subTotalUSD" />
+                    <input type="hidden" name="TotalValueUSD" id="totalValueUSD" />
+                    <input type="hidden" name="SubTotalINR" id="subTotalINR" value="0" />
+                    <input type="hidden" name="TotalValueINR" id="totalValueINR" value="0" />
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="dvn-card"><div class="card-body"><label class="form-label">Remarks / Notes</label>
+                <textarea name="Remarks" class="form-control" rows="2">@Model.EditQuotation?.Remarks</textarea></div></div>
+        </div>
+        <div class="col-12 text-end">
+            <a href="/Commercial/DVNQuotations" class="btn btn-outline-secondary me-2">Cancel</a>
+            <button type="submit" class="btn btn-dvn-navy"><i class="bi bi-save me-1"></i>@(Model.EditQuotation != null ? "Update Quotation" : "Save Quotation")</button>
+        </div>
+    </div>
+</form>
+<!-- Price Matrix Modal -->
+<div class="modal fade" id="priceMatrixModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title mb-0"><i class="bi bi-lightbulb me-2 text-warning"></i>All Qty Price Tiers</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-2">
+        <div id="priceMatrixBody"></div>
+      </div>
+      <div class="modal-footer py-2">
+        <small class="text-muted me-auto">Click <strong>Apply</strong> to set the $/pc on that row at the chosen qty tier</small>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="customDesignModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title mb-0">Add Custom Design</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Design Title / Description *</label>
+            <input type="text" id="cdDescription" class="form-control form-control-sm" /></div>
+        <div class="row g-2 mb-2">
+            <div class="col"><label class="form-label">Material</label>
+                <select id="cdMaterial" class="form-select form-select-sm" onchange="populateCdKaratOptions(this.value)"></select></div>
+            <div class="col"><label class="form-label">Karat / Grade</label>
+                <select id="cdKarat" class="form-select form-select-sm"></select></div>
+        </div>
+        <div class="row g-2 mb-2">
+            <div class="col"><label class="form-label">Weight per piece (g) *</label>
+                <input type="number" id="cdWeight" step="0.001" min="0" class="form-control form-control-sm" /></div>
+            <div class="col"><label class="form-label">Quantity</label>
+                <input type="number" id="cdQty" value="1" min="1" class="form-control form-control-sm" /></div>
+        </div>
+        <div class="mb-2"><label class="form-label">Image (optional, JPEG/PNG/WEBP, max 5 MB)</label>
+            <input type="file" id="cdImageFile" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm" onchange="previewCdImage(this)" />
+            <img id="cdImagePreview" style="display:none;max-width:100px;max-height:100px;margin-top:6px;border-radius:4px;object-fit:cover" /></div>
+        <div id="cdError" class="text-danger small" style="display:none"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-dvn-navy" id="cdAddBtn" onclick="addCustomDesignLine()">Add to Quotation</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Stone / Chain / Findings Details Modal -->
+<div class="modal fade" id="itemDetailsModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title mb-0" id="itemModalTitle"><i class="bi bi-gem me-2"></i>Stone Details</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-2">
+        <div style="overflow-x:auto"><table class="table table-sm table-bordered mb-2" id="itemModalTable">
+          <thead class="table-light"><tr id="itemModalHeadRow"></tr></thead>
+          <tbody id="itemModalBody"></tbody>
+        </table></div>
+        <button type="button" class="btn btn-sm btn-outline-dvn-navy" onclick="addItemRow()"><i class="bi bi-plus-lg me-1"></i>Add Row</button>
+      </div>
+      <div class="modal-footer py-2">
+        <strong class="me-auto">Total per piece: $<span id="itemModalTotal">0.00</span></strong>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-dvn-navy btn-sm" onclick="applyItemModal()">Apply</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const pcCfg = @Html.Raw(pcCfgJson);
+const pcMats = @Html.Raw(pcMatsJson);
+const pcLabor = @Html.Raw(pcLaborJson);
+const stoneRates = @Html.Raw(stoneRatesJson);
+const stoneMasterPrices = @Html.Raw(stoneMasterPricesJson);
+const chainRates = @Html.Raw(chainRatesJson);
+const findingsRates = @Html.Raw(findingsRatesJson);
+let lineSeq = @(Model.EditQuotation != null ? Model.EditQuotation.Lines.Count : (Model.Inquiry?.Specs.Count ?? 0));
+function esc(s) { return (s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function buildMatKaratOptions(selectedKey) {
+    return pcMats.map(m => {
+        const key = `${m.materialType}|${m.karatLabel}`;
+        return `<option value="${key}"${key === selectedKey ? ' selected' : ''}>${m.materialType} — ${m.karatLabel}</option>`;
+    }).join('');
+}
+function buildLineRowHtml(i, o) {
+    o = o || {};
+    const designId = o.designId || '';
+    const sku = o.sku || '';
+    const desc = o.description || '';
+    const img = o.imageUrl || '';
+    const metalSpec = o.metalSpec || '';
+    const stoneSpec = o.stoneSpec || '';
+    const size = o.size || '';
+    const qty = o.qty != null ? o.qty : 1;
+    const unit = o.unit || 'Pcs';
+    const weight = o.weight != null ? o.weight : 0;
+    const matKey = o.matKaratKey || '';
+    const unitInr = o.unitPriceINR != null ? o.unitPriceINR : 0;
+    const unitUsd = o.unitPriceUSD != null ? o.unitPriceUSD : 0;
+    const stoneCost = o.stoneCostUSD || 0;
+    const chainCost = o.chainCostUSD || 0;
+    const findsCost = o.findingsCostUSD || 0;
+    const pcs = unit === 'Dozen' ? qty * 12 : qty;
+    const total = o.totalUSD != null ? o.totalUSD : ((unitUsd + stoneCost + chainCost + findsCost) * pcs);
+    const stoneDetails = o.stoneDetails || '';
+    const imgCell = img
+        ? `<img id="imgPrev${i}" src="${img}" class="zoom-thumb" style="width:40px;height:40px;object-fit:cover;border-radius:4px" />`
+        : `<div id="imgPrev${i}" class="bg-light text-muted d-flex align-items-center justify-content-center" style="width:40px;height:40px;border-radius:4px;font-size:9px">No img</div>`;
+    return `<td><input type="hidden" name="Lines[${i}].DesignId" value="${designId}" />
+            <input type="hidden" id="imgUrl${i}" name="Lines[${i}].ImageUrl" value="${esc(img)}" />
+            <input type="hidden" id="stonedet${i}" name="Lines[${i}].StoneDetails" value="${esc(stoneDetails)}" />
+            <input type="hidden" id="chaindet${i}" name="Lines[${i}].ChainDetails" value="" />
+            <input type="hidden" id="findsdet${i}" name="Lines[${i}].FindingsDetails" value="" />
+            <input type="hidden" id="totalinr${i}" name="Lines[${i}].TotalPriceINR" value="${(unitInr * pcs).toFixed(2)}" class="line-total-inr" />
+            <div style="position:relative;width:40px;height:40px;display:inline-block">
+                ${imgCell}
+                <label for="imgFile${i}" style="position:absolute;bottom:0;right:0;width:16px;height:16px;background:#495057;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer" title="Change image">
+                    <i class="bi bi-camera-fill" style="font-size:8px;color:white"></i>
+                </label>
+                <input type="file" id="imgFile${i}" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="changeLineImage(this, ${i})" />
+            </div></td>
+        <td><input type="text" name="Lines[${i}].DesignSKU" value="${esc(sku)}" maxlength="50" class="form-control form-control-sm" style="width:90px"${sku ? ' readonly' : ''} /></td>
+        <td><input type="text" name="Lines[${i}].Description" value="${esc(desc)}" class="form-control form-control-sm" style="width:150px" required /></td>
+        <td><select id="matkarat${i}" class="form-select form-select-sm" style="width:130px" onchange="computePriceForRow(${i})">
+            <option value="">— Select —</option>${buildMatKaratOptions(matKey)}
+        </select></td>
+        <td><input type="text" name="Lines[${i}].MetalSpec" value="${esc(metalSpec)}" class="form-control form-control-sm" style="width:110px" /></td>
+        <td><input type="text" name="Lines[${i}].StoneSpec" value="${esc(stoneSpec)}" class="form-control form-control-sm" style="width:120px" placeholder="Stone details…" /></td>
+        <td><input type="text" name="Lines[${i}].Size" value="${esc(size)}" class="form-control form-control-sm" style="width:50px" /></td>
+        <td><input type="number" name="Lines[${i}].Quantity" value="${qty}" min="1" class="form-control form-control-sm" style="width:50px" onchange="computePriceForRow(${i})" /></td>
+        <td><select name="Lines[${i}].Unit" class="form-select form-select-sm" style="width:70px" onchange="computePriceForRow(${i})">
+            <option value="Pcs"${unit === 'Pcs' ? ' selected' : ''}>Pcs</option><option value="Dozen"${unit === 'Dozen' ? ' selected' : ''}>Dozen</option>
+        </select></td>
+        <td><input type="number" name="Lines[${i}].TotalPcs" value="${pcs}" class="form-control form-control-sm" style="width:50px" readonly /></td>
+        <td><input type="number" name="Lines[${i}].NetWeightGrams" value="${weight}" step="0.001" class="form-control form-control-sm" style="width:65px" onchange="computePriceForRow(${i})" /></td>
+        <td><input type="number" name="Lines[${i}].UnitPriceINR" value="${unitInr.toFixed ? unitInr.toFixed(2) : unitInr}" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(${i})" /></td>
+        <td><input type="number" id="usdpc${i}" name="Lines[${i}].UnitPriceUSD" value="${unitUsd.toFixed ? unitUsd.toFixed(2) : unitUsd}" step="0.01" class="form-control form-control-sm" style="width:75px" onchange="calcRow(${i})" /></td>
+        <td><input type="number" id="stone${i}" name="Lines[${i}].StoneCostUSD" value="${stoneCost.toFixed ? stoneCost.toFixed(2) : stoneCost}" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(${i})" placeholder="0.00" /></td>
+        <td><input type="number" id="chain${i}" name="Lines[${i}].ChainCostUSD" value="${chainCost.toFixed ? chainCost.toFixed(2) : chainCost}" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(${i})" placeholder="0.00" /></td>
+        <td><input type="number" id="finds${i}" name="Lines[${i}].FindingsCostUSD" value="${findsCost.toFixed ? findsCost.toFixed(2) : findsCost}" step="0.01" min="0" class="form-control form-control-sm" style="width:70px" onchange="calcRow(${i})" placeholder="0.00" /></td>
+        <td><input type="number" id="total${i}" name="Lines[${i}].TotalPriceUSD" value="${total.toFixed ? total.toFixed(2) : total}" step="0.01" class="form-control form-control-sm line-total-usd" style="width:85px" readonly /></td>
+        <td class="d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-info" title="Stone details" onclick="openItemModal(${i},'stone')"><i class="bi bi-gem"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Chain details" onclick="openItemModal(${i},'chain')"><i class="bi bi-link-45deg"></i></button><button type="button" class="btn btn-sm btn-outline-info" title="Findings details" onclick="openItemModal(${i},'findings')"><i class="bi bi-gear"></i></button><button type="button" class="btn btn-sm btn-outline-warning" title="Show all qty price tiers" onclick="showPriceMatrix(${i})"><i class="bi bi-lightbulb"></i></button><button type="button" class="btn btn-sm btn-outline-secondary" title="Duplicate with different material" onclick="duplicateLine(this)"><i class="bi bi-files"></i></button><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove();calcTotals()"><i class="bi bi-trash3"></i></button></td>`;
+}
+function addLine() {
+    const i = lineSeq++;
+    const tr = document.createElement('tr');
+    tr.className = 'line-row';
+    tr.innerHTML = buildLineRowHtml(i, {});
+    document.getElementById('lineRows').appendChild(tr);
+}
+function addLineFromDesign(design) {
+    const i = lineSeq++;
+    const tr = document.createElement('tr');
+    tr.className = 'line-row';
+    const matKey = guessMatKarat(design.metals);
+    const metalSpecText = (design.metals || []).map(m => `${m.karat || ''} ${m.metal || ''}${m.tone ? ' ' + m.tone : ''}`.trim()).join(' / ');
+    tr.innerHTML = buildLineRowHtml(i, {
+        designId: design.id, sku: design.sku, description: design.title || design.category,
+        imageUrl: design.imageUrl || '', metalSpec: metalSpecText,
+        stoneSpec: design.stoneSpec || '',
+        stoneDetails: design.stoneSpec || '',
+        qty: 1, unit: 'Pcs', weight: design.weight || 0, matKaratKey: matKey
+    });
+    document.getElementById('lineRows').appendChild(tr);
+    if (matKey) computePriceForRow(i); else calcRow(i);
+}
+function guessMatKarat(metals) {
+    if (!metals || !metals.length) return '';
+    const def = metals.find(m => m.isDefault) || metals[0];
+    const metalUpper = (def.metal || '').toUpperCase();
+    const matType = metalUpper.includes('GOLD') ? 'GOLD' : metalUpper.includes('SILVER') ? 'SILVER' : metalUpper;
+    let match = pcMats.find(m => m.materialType === matType && m.karatLabel === def.karat);
+    if (!match) match = pcMats.find(m => m.materialType === matType);
+    return match ? `${match.materialType}|${match.karatLabel}` : '';
+}
+function guessMatKaratFromSpec(spec) {
+    if (!spec) return '';
+    const upper = spec.toUpperCase();
+    let match = pcMats.find(m => upper.includes(m.karatLabel.toUpperCase()) && upper.includes(m.materialType.toUpperCase()));
+    if (!match) match = pcMats.find(m => upper.includes(m.materialType.toUpperCase()));
+    return match ? `${match.materialType}|${match.karatLabel}` : '';
+}
+function duplicateLine(btn) {
+    const srcTr = btn.closest('tr.line-row');
+    const i = parseInt(srcTr.getAttribute('data-seq'));
+    const ni = lineSeq++;
+    const get = name => srcTr.querySelector(`[name="Lines[${i}].${name}"]`)?.value || '';
+    const getUnit = () => srcTr.querySelector(`[name="Lines[${i}].Unit"]`)?.value || 'Pcs';
+    const newTr = document.createElement('tr');
+    newTr.className = 'line-row';
+    newTr.setAttribute('data-seq', ni);
+    newTr.innerHTML = buildLineRowHtml(ni, {
+        designId: get('DesignId'), sku: get('DesignSKU'), description: get('Description'),
+        imageUrl: get('ImageUrl'), size: get('Size'),
+        qty: parseInt(get('Quantity')) || 1, unit: getUnit(),
+        weight: parseFloat(get('NetWeightGrams')) || 0,
+        metalSpec: '', matKaratKey: '',
+        stoneSpec: srcTr.querySelector(`[name="Lines[${i}].StoneSpec"]`)?.value || '',
+        stoneDetails: document.getElementById(`stonedet${i}`)?.value || '',
+        stoneCostUSD: parseFloat(document.getElementById(`stone${i}`)?.value || 0),
+        chainCostUSD: parseFloat(document.getElementById(`chain${i}`)?.value || 0),
+        findingsCostUSD: parseFloat(document.getElementById(`finds${i}`)?.value || 0)
+    });
+    srcTr.insertAdjacentElement('afterend', newTr);
+    document.getElementById(`chaindet${ni}`).value = document.getElementById(`chaindet${i}`)?.value || '';
+    document.getElementById(`findsdet${ni}`).value = document.getElementById(`findsdet${i}`)?.value || '';
+    calcRow(ni);
+    newTr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function laborTierKeyForQty(pcs) {
+    if (pcs <= 3) return 'qty3';
+    if (pcs <= 6) return 'qty6';
+    if (pcs <= 15) return 'qty15';
+    if (pcs <= 30) return 'qty30';
+    if (pcs <= 60) return 'qty60';
+    if (pcs <= 120) return 'qty120';
+    return 'qty240';
+}
+function computePriceForRow(i) {
+    const matSel = document.getElementById(`matkarat${i}`);
+    const wtEl = document.querySelector(`[name="Lines[${i}].NetWeightGrams"]`);
+    const qtyEl = document.querySelector(`[name="Lines[${i}].Quantity"]`);
+    const unitEl = document.querySelector(`[name="Lines[${i}].Unit"]`);
+    const pcsEl = document.querySelector(`[name="Lines[${i}].TotalPcs"]`);
+    const qty = parseInt(qtyEl?.value || 1);
+    const unit = unitEl?.value || 'Pcs';
+    const pcs = unit === 'Dozen' ? qty * 12 : qty;
+    if (pcsEl) pcsEl.value = pcs;
+
+    if (matSel && matSel.value) {
+        const [matType, karatLabel] = matSel.value.split('|');
+        const mat = pcMats.find(m => m.materialType === matType && m.karatLabel === karatLabel);
+        const weight = parseFloat(wtEl?.value || 0);
+        if (mat && weight > 0) {
+            const metalRate = mat.useGoldRate ? pcCfg.goldRate * mat.karatFactor : mat.fixedRate;
+            const pureMetalRate = (matType === 'GOLD' || matType === 'GOLD_FILLED') ? pcCfg.goldRate : mat.fixedRate;
+            const labor = pcLabor[`${matType}_${karatLabel}`];
+            const laborRate = labor ? (labor[laborTierKeyForQty(pcs)] || 0) : 0;
+            const unitInr = (metalRate + laborRate * (1 + pcCfg.laborLoss / 100) + pureMetalRate * (mat.prodLossPct / 100)) * weight;
+            const exRate = parseFloat(document.querySelector('[name="ExchangeRateINR"]')?.value || 84.5);
+            const inrEl = document.querySelector(`[name="Lines[${i}].UnitPriceINR"]`);
+            const usdEl = document.getElementById(`usdpc${i}`);
+            if (inrEl) inrEl.value = unitInr.toFixed(2);
+            if (usdEl) usdEl.value = (unitInr / exRate).toFixed(2);
+        }
+    }
+    calcRow(i);
+}
+function calcRow(i) {
+    const qty = parseInt(document.querySelector(`[name="Lines[${i}].Quantity"]`)?.value || 1);
+    const unit = document.querySelector(`[name="Lines[${i}].Unit"]`)?.value || 'Pcs';
+    const pcs = unit === 'Dozen' ? qty * 12 : qty;
+    const pcsEl = document.querySelector(`[name="Lines[${i}].TotalPcs"]`);
+    if (pcsEl) pcsEl.value = pcs;
+    const exRate = parseFloat(document.querySelector('[name="ExchangeRateINR"]')?.value || 84.5);
+    const metalUsd  = parseFloat(document.getElementById(`usdpc${i}`)?.value || 0);
+    const stoneUsd  = parseFloat(document.getElementById(`stone${i}`)?.value || 0);
+    const chainUsd  = parseFloat(document.getElementById(`chain${i}`)?.value || 0);
+    const findsUsd  = parseFloat(document.getElementById(`finds${i}`)?.value || 0);
+    const totalPcUsd = metalUsd + stoneUsd + chainUsd + findsUsd;
+    const tot = document.getElementById(`total${i}`);
+    if (tot) tot.value = (totalPcUsd * pcs).toFixed(2);
+
+    const unitInr = parseFloat(document.querySelector(`[name="Lines[${i}].UnitPriceINR"]`)?.value || 0);
+    const totalPcInr = unitInr + (stoneUsd + chainUsd + findsUsd) * exRate;
+    const totInr = document.getElementById(`totalinr${i}`);
+    if (totInr) totInr.value = (totalPcInr * pcs).toFixed(2);
+
+    calcTotals();
+}
+function calcTotals() {
+    let t = 0, tInr = 0;
+    document.querySelectorAll('.line-total-usd').forEach(el => t += parseFloat(el.value || 0));
+    document.querySelectorAll('.line-total-inr').forEach(el => tInr += parseFloat(el.value || 0));
+    document.getElementById('grandTotal').textContent = t.toFixed(2);
+    document.getElementById('subTotalUSD').value = t.toFixed(2);
+    document.getElementById('totalValueUSD').value = t.toFixed(2);
+    document.getElementById('subTotalINR').value = tInr.toFixed(2);
+    document.getElementById('totalValueINR').value = tInr.toFixed(2);
+}
+// ── Design search picker ─
+let designSearchTimer = null;
+let lastDesignResults = [];
+function searchDesigns(q) {
+    clearTimeout(designSearchTimer);
+    const box = document.getElementById('designSearchResults');
+    if (!q || q.trim().length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    designSearchTimer = setTimeout(async () => {
+        try {
+            const res = await fetch(`?handler=SearchDesigns&q=${encodeURIComponent(q)}`);
+            lastDesignResults = await res.json();
+            if (!lastDesignResults.length) {
+                box.innerHTML = `<div class="p-2 text-muted small">No matching active designs.</div>`;
+            } else {
+                box.innerHTML = lastDesignResults.map((d, idx) => `
+                    <div class="d-flex align-items-center gap-2 p-2 border-bottom" style="cursor:pointer" onclick="selectDesignFromSearch(${idx})">
+                        ${d.imageUrl ? `<img src="${d.imageUrl}" style="width:36px;height:36px;object-fit:cover;border-radius:4px" />`
+                                     : `<div class="bg-light" style="width:36px;height:36px;border-radius:4px"></div>`}
+                        <div class="small"><strong>${esc(d.sku)}</strong> — ${esc(d.title || d.category || '')}<br/><span class="text-muted">${(d.weight || 0)} g · ${esc(d.category || '')}</span></div>
+                    </div>`).join('');
+            }
+            box.style.display = 'block';
+        } catch (e) { box.style.display = 'none'; }
+    }, 300);
+}
+function selectDesignFromSearch(idx) {
+    const design = lastDesignResults[idx];
+    if (!design) return;
+    addLineFromDesign(design);
+    document.getElementById('designSearchResults').style.display = 'none';
+    document.getElementById('designSearchBox').value = '';
+}
+document.addEventListener('click', (e) => {
+    const box = document.getElementById('designSearchResults');
+    const input = document.getElementById('designSearchBox');
+    if (box && box.style.display !== 'none' && !box.contains(e.target) && e.target !== input) box.style.display = 'none';
+});
+
+// ── Add Custom Design modal ─
+function openCustomDesignModal() {
+    document.getElementById('cdDescription').value = '';
+    document.getElementById('cdWeight').value = '';
+    document.getElementById('cdQty').value = 1;
+    document.getElementById('cdImageFile').value = '';
+    document.getElementById('cdImagePreview').style.display = 'none';
+    document.getElementById('cdError').style.display = 'none';
+    populateCdMaterialOptions();
+    new bootstrap.Modal(document.getElementById('customDesignModal')).show();
+}
+function populateCdMaterialOptions() {
+    const types = [...new Set(pcMats.map(m => m.materialType))];
+    const sel = document.getElementById('cdMaterial');
+    sel.innerHTML = types.map(t => `<option value="${t}">${t}</option>`).join('');
+    populateCdKaratOptions(sel.value);
+}
+function populateCdKaratOptions(type) {
+    const sel = document.getElementById('cdKarat');
+    const karats = pcMats.filter(m => m.materialType === type).map(m => m.karatLabel);
+    sel.innerHTML = karats.map(k => `<option value="${k}">${k}</option>`).join('');
+}
+function previewCdImage(input) {
+    const file = input.files && input.files[0];
+    const img = document.getElementById('cdImagePreview');
+    if (!file) { img.style.display = 'none'; return; }
+    img.src = URL.createObjectURL(file);
+    img.style.display = 'inline-block';
+}
+async function uploadCustomDesignImage() {
+    const input = document.getElementById('cdImageFile');
+    const file = input.files && input.files[0];
+    if (!file) return '';
+    const fd = new FormData();
+    fd.append('file', file);
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    const res = await fetch('?handler=UploadLineImage', { method: 'POST', body: fd, headers: token ? { 'RequestVerificationToken': token } : {} });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.message || 'Upload failed.');
+    return data.url;
+}
+async function addCustomDesignLine() {
+    const desc = document.getElementById('cdDescription').value.trim();
+    const weight = parseFloat(document.getElementById('cdWeight').value || 0);
+    const qty = parseInt(document.getElementById('cdQty').value || 1);
+    const matType = document.getElementById('cdMaterial').value;
+    const karat = document.getElementById('cdKarat').value;
+    const errEl = document.getElementById('cdError');
+    errEl.style.display = 'none';
+    if (!desc || weight <= 0) {
+        errEl.textContent = 'Please enter a description and a weight greater than zero.';
+        errEl.style.display = 'block';
+        return;
+    }
+    const btn = document.getElementById('cdAddBtn');
+    btn.disabled = true; btn.textContent = 'Adding…';
+    try {
+        let imgUrl = '';
+        try { imgUrl = await uploadCustomDesignImage(); } catch (e) { /* image is optional — continue without it */ }
+        const i = lineSeq++;
+        const tr = document.createElement('tr');
+        tr.className = 'line-row';
+        const matKey = (matType && karat) ? `${matType}|${karat}` : '';
+        tr.innerHTML = buildLineRowHtml(i, {
+            description: desc, imageUrl: imgUrl, metalSpec: karat ? `${karat} ${matType}` : '',
+            qty: qty, unit: 'Pcs', weight: weight, matKaratKey: matKey
+        });
+        document.getElementById('lineRows').appendChild(tr);
+        if (matKey) computePriceForRow(i); else calcRow(i);
+        bootstrap.Modal.getInstance(document.getElementById('customDesignModal'))?.hide();
+    } catch (e) {
+        errEl.textContent = 'Could not add design: ' + e.message;
+        errEl.style.display = 'block';
+    } finally {
+        btn.disabled = false; btn.textContent = 'Add to Quotation';
+    }
+}
+
+async function changeLineImage(input, i) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    try {
+        const res = await fetch('?handler=UploadLineImage', { method: 'POST', body: fd, headers: token ? { 'RequestVerificationToken': token } : {} });
+        const data = await res.json();
+        if (!data.ok) { alert('Upload failed: ' + (data.message || 'Unknown error')); return; }
+        const urlInput = document.getElementById(`imgUrl${i}`);
+        if (urlInput) urlInput.value = data.url;
+        const prev = document.getElementById(`imgPrev${i}`);
+        if (prev) {
+            const img = document.createElement('img');
+            img.id = `imgPrev${i}`;
+            img.src = data.url;
+            img.className = 'zoom-thumb';
+            img.style.cssText = 'width:40px;height:40px;object-fit:cover;border-radius:4px';
+            prev.replaceWith(img);
+        }
+    } catch (e) { alert('Upload error: ' + e.message); }
+    input.value = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('select[id^="matkarat"]').forEach(sel => {
+        sel.innerHTML = '<option value="">— Select —</option>' + buildMatKaratOptions('');
+    });
+    document.querySelectorAll('#lineRows tr.line-row[data-metal]').forEach(tr => {
+        const i = tr.getAttribute('data-seq');
+        const matKey = guessMatKarat([{ metal: tr.getAttribute('data-metal'), karat: tr.getAttribute('data-karat'), isDefault: true }]);
+        const sel = document.getElementById(`matkarat${i}`);
+        if (sel && matKey) { sel.value = matKey; computePriceForRow(i); }
+    });
+    document.querySelectorAll('#lineRows tr.line-row[data-metalspec]').forEach(tr => {
+        const i = tr.getAttribute('data-seq');
+        const matKey = guessMatKaratFromSpec(tr.getAttribute('data-metalspec'));
+        const sel = document.getElementById(`matkarat${i}`);
+        if (sel && matKey) sel.value = matKey;
+    });
+    calcTotals();
+});
+
+// ── Price Matrix Modal ────────────────────────────────────────────────
+function showPriceMatrix(rowIdx) {
+    const metalSpec = document.querySelector(`[name="Lines[${rowIdx}].MetalSpec"]`)?.value || '';
+    const weight    = parseFloat(document.querySelector(`[name="Lines[${rowIdx}].NetWeightGrams"]`)?.value) || 0;
+    const exRate    = parseFloat(document.querySelector('[name="ExchangeRateINR"]')?.value) || 84.5;
+    const qtys  = [3,6,15,30,60,120,240];
+    const qkeys = ['qty3','qty6','qty15','qty30','qty60','qty120','qty240'];
+
+    const upper = metalSpec.toUpperCase();
+    let materialType = null;
+    if (upper.includes('GOLD FILL') || upper.includes('GOLD_FILL') || upper.includes(' GF') || upper.startsWith('GF')) materialType = 'GOLD_FILLED';
+    else if (upper.includes('VERMEIL')) materialType = 'SILVER_VERMEIL';
+    else if (upper.includes('SILVER') || upper.includes('925') || upper.includes('STERLING')) materialType = 'SILVER';
+    else if (upper.includes('GOLD')) materialType = 'GOLD';
+
+    let matchedMat = null;
+    if (materialType) {
+        const tm = pcMats.filter(m => m.materialType === materialType);
+        matchedMat = tm.find(m => upper.includes(m.karatLabel.toUpperCase())) || tm[0] || null;
+    } else {
+        matchedMat = pcMats.find(m => upper.includes(m.karatLabel.toUpperCase())) || null;
+    }
+
+    let html = `<div class="small text-muted mb-2">${metalSpec ? `<strong>${metalSpec}</strong> · ${weight}g/pc` : '<em class="text-danger">No metal spec entered — fill Metal Spec field first</em>'}</div>`;
+    html += '<div style="overflow-x:auto"><table class="table table-sm table-bordered mb-0" style="font-size:0.8rem;white-space:nowrap">';
+    html += '<thead><tr class="table-dark"><th style="min-width:160px">Material / Karat</th>';
+    qtys.forEach(q => html += `<th class="text-center" style="min-width:88px">${q} Pcs</th>`);
+    html += '</tr></thead><tbody>';
+
+    pcMats.forEach(mat => {
+        const key      = `${mat.materialType}_${mat.karatLabel}`;
+        const labor    = pcLabor[key];
+        const metalRate = mat.useGoldRate ? (pcCfg.goldRate * mat.karatFactor) : mat.fixedRate;
+        const isMatch  = matchedMat && mat.materialType === matchedMat.materialType && mat.karatLabel === matchedMat.karatLabel;
+        const rowBg    = isMatch ? 'background:#e8f5e9' : '';
+        const labelClr = isMatch ? 'color:#1b5e20;font-weight:700' : 'color:#1E3A5F;font-weight:600';
+        html += `<tr style="${rowBg}"><td style="${labelClr}">${mat.materialType.replace(/_/g,' ')} ${mat.karatLabel}`;
+        if (isMatch) html += ' <span class="badge bg-success" style="font-size:0.65rem">Matched</span>';
+        html += `<br><small class="text-muted fw-normal">₹${metalRate.toFixed(0)}/g · ${weight}g/pc</small></td>`;
+        if (!labor || weight <= 0) {
+            html += `<td colspan="${qtys.length}" class="text-center text-muted small align-middle">${weight <= 0 ? 'Enter weight first' : 'No labor rates'}</td>`;
+        } else {
+            qtys.forEach((qty, i) => {
+                const inr = (metalRate + labor[qkeys[i]] * (1 + pcCfg.laborLoss / 100) + metalRate * (mat.prodLossPct / 100)) * weight;
+                const usd = inr / exRate;
+                html += `<td class="text-center"><span style="color:#1b5e20;font-weight:700">$${usd.toFixed(2)}</span><br><small class="text-warning">₹${inr.toFixed(0)}</small><br><button class="btn btn-xs btn-outline-success py-0 px-1 mt-1" style="font-size:0.70rem" onclick="applyPriceToRow(${rowIdx},${usd.toFixed(4)},${inr.toFixed(4)})">Apply</button></td>`;
+            });
+        }
+        html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+
+    document.getElementById('priceMatrixBody').innerHTML = html;
+    new bootstrap.Modal(document.getElementById('priceMatrixModal')).show();
+}
+
+function applyPriceToRow(rowIdx, usd, inr) {
+    const usdEl = document.getElementById(`usdpc${rowIdx}`);
+    const inrEl = document.querySelector(`[name="Lines[${rowIdx}].UnitPriceINR"]`);
+    if (usdEl) usdEl.value = parseFloat(usd).toFixed(2);
+    if (inrEl) inrEl.value = parseFloat(inr).toFixed(2);
+    calcRow(rowIdx);
+    bootstrap.Modal.getInstance(document.getElementById('priceMatrixModal'))?.hide();
+}
+
+// ── Stone / Chain / Findings Details Modal ─────────────────────────────
+const ITEM_COLS = {
+    stone: [
+        { key: 'name',  label: 'Stone Type',     type: 'text',   placeholder: 'CZ, Diamond…' },
+        { key: 'shape', label: 'Shape',          type: 'text',   placeholder: 'Round, Oval…' },
+        { key: 'size',  label: 'Size',           type: 'text',   placeholder: '1.5mm' },
+        { key: 'color', label: 'Color/Quality',  type: 'text',   placeholder: 'White, VS1…' },
+        { key: 'qty',      label: 'Qty/pc',      type: 'number' },
+        { key: 'unitCost', label: 'Unit Cost $', type: 'number' }
+    ],
+    chain: [
+        { key: 'name',     label: 'Chain Type',     type: 'text', placeholder: 'Cable, Rope…' },
+        { key: 'length',   label: 'Length',         type: 'text', placeholder: '18 inch' },
+        { key: 'material', label: 'Material/Karat', type: 'text', placeholder: '925 Silver' },
+        { key: 'qty',      label: 'Qty/pc',         type: 'number' },
+        { key: 'unitCost', label: 'Unit Cost $',    type: 'number' }
+    ],
+    findings: [
+        { key: 'name',     label: 'Finding Type', type: 'text', placeholder: 'Clasp, Jump ring, Hook…' },
+        { key: 'qty',      label: 'Qty/pc',       type: 'number' },
+        { key: 'unitCost', label: 'Unit Cost $',  type: 'number' },
+        { key: 'image',    label: 'Image',        type: 'image' }
+    ]
+};
+const ITEM_TITLES = {
+    stone: '<i class="bi bi-gem me-2"></i>Stone Details',
+    chain: '<i class="bi bi-link-45deg me-2"></i>Chain Details',
+    findings: '<i class="bi bi-gear me-2"></i>Findings Details'
+};
+const ITEM_HIDDEN_PREFIX = { stone: 'stonedet', chain: 'chaindet', findings: 'findsdet' };
+const ITEM_COST_PREFIX = { stone: 'stone', chain: 'chain', findings: 'finds' };
+
+let itemModalRowIdx = null;
+let itemModalType = null;
+let itemModalRows = [];
+
+function openItemModal(rowIdx, type) {
+    itemModalRowIdx = rowIdx;
+    itemModalType = type;
+    const hidden = document.getElementById(`${ITEM_HIDDEN_PREFIX[type]}${rowIdx}`);
+    let rows = [];
+    try { rows = JSON.parse(hidden?.value || '[]'); } catch (e) { rows = []; }
+    if (!Array.isArray(rows)) rows = [];
+    if (!rows.length) rows = [{}];
+    itemModalRows = rows;
+    document.getElementById('itemModalTitle').innerHTML = ITEM_TITLES[type];
+    renderItemModalTable();
+    new bootstrap.Modal(document.getElementById('itemDetailsModal')).show();
+}
+function masterOptionsHtml(type) {
+    if (type === 'stone') {
+        const exRate = parseFloat(document.querySelector('[name="ExchangeRateINR"]')?.value || 84.5);
+        const calcOpts = stoneRates.map((r, idx) => {
+            const unitCost = r.basis === 'PerPiece' ? r.pricePerPiece : (r.pricePerCarat * r.weightCt);
+            const label = [r.name, r.shape, r.size, r.color, r.clarity].filter(Boolean).join(' ');
+            return `<option value="c${idx}">${esc(label)} — $${unitCost.toFixed(2)}/pc</option>`;
+        }).join('');
+        const masterOpts = stoneMasterPrices.map((r, idx) => {
+            const unitCost = r.currency === 'USD' ? r.price : (r.price / exRate);
+            const label = [r.name, r.shape, r.size, r.color, r.clarity].filter(Boolean).join(' ');
+            return `<option value="m${idx}">${esc(label)} — $${unitCost.toFixed(2)}/pc (${r.currency} ${r.price})</option>`;
+        }).join('');
+        return calcOpts + masterOpts;
+    }
+    if (type === 'chain') {
+        return chainRates.map((r, idx) => `<option value="${idx}">${esc(r.chainType)} — ${esc(r.materialType)} ${esc(r.karatLabel)} — $${r.pricePerCm.toFixed(2)}/cm</option>`).join('');
+    }
+    if (type === 'findings') {
+        return findingsRates.map((r, idx) => {
+            const label = [r.findingsType, r.materialType, r.karatLabel].filter(Boolean).join(' ');
+            return `<option value="${idx}">${esc(label)} — $${r.pricePerPiece.toFixed(2)}/pc</option>`;
+        }).join('');
+    }
+    return '';
+}
+function pickMasterRate(idx, type, value) {
+    if (value === '') return;
+    const row = itemModalRows[idx];
+    if (type === 'stone') {
+        if (value.startsWith('m')) {
+            const r = stoneMasterPrices[parseInt(value.substring(1))];
+            const exRate = parseFloat(document.querySelector('[name="ExchangeRateINR"]')?.value || 84.5);
+            row.name = r.name; row.shape = r.shape || ''; row.size = r.size || ''; row.color = [r.color, r.clarity].filter(Boolean).join(' / ');
+            row.unitCost = (r.currency === 'USD' ? r.price : (r.price / exRate)).toFixed(2);
+            if (!row.qty) row.qty = 1;
+            renderItemModalTable();
+            return;
+        }
+        const r = stoneRates[parseInt(value.substring(1))];
+        row.name = r.name; row.shape = r.shape || ''; row.size = r.size || ''; row.color = [r.color, r.clarity].filter(Boolean).join(' / ');
+        row.unitCost = (r.basis === 'PerPiece' ? r.pricePerPiece : (r.pricePerCarat * r.weightCt)).toFixed(2);
+        if (!row.qty) row.qty = 1;
+    } else if (type === 'chain') {
+        const ridx = parseInt(value);
+        const r = chainRates[ridx];
+        row.name = r.chainType; row.material = [r.materialType, r.karatLabel].filter(Boolean).join(' ');
+        row._pricePerCm = r.pricePerCm;
+        const len = parseFloat(row.length || 0);
+        row.unitCost = (r.pricePerCm * len).toFixed(2);
+        if (!row.qty) row.qty = 1;
+    } else if (type === 'findings') {
+        const ridx = parseInt(value);
+        const r = findingsRates[ridx];
+        row.name = [r.findingsType, r.materialType, r.karatLabel].filter(Boolean).join(' ');
+        row.unitCost = r.pricePerPiece.toFixed(2);
+        if (!row.qty) row.qty = 1;
+    }
+    renderItemModalTable();
+}
+function renderItemModalTable() {
+    const cols = ITEM_COLS[itemModalType];
+    document.getElementById('itemModalHeadRow').innerHTML = '<th>Pick from Master</th>' + cols.map(c => `<th>${c.label}</th>`).join('') + '<th>Line Total</th><th></th>';
+    document.getElementById('itemModalBody').innerHTML = itemModalRows.map((row, idx) => {
+        const masterCell = `<td><select class="form-select form-select-sm" style="min-width:160px" onchange="pickMasterRate(${idx},'${itemModalType}',this.value)">
+            <option value="">— Custom / Manual —</option>${masterOptionsHtml(itemModalType)}
+        </select></td>`;
+        const cells = cols.map(c => {
+            if (c.type === 'image') {
+                const img = row.imageUrl
+                    ? `<img src="${row.imageUrl}" style="width:32px;height:32px;object-fit:cover;border-radius:4px" />`
+                    : '<span class="text-muted small">No image</span>';
+                return `<td class="text-center">${img}<br/><input type="file" accept="image/jpeg,image/png,image/webp" class="form-control form-control-sm mt-1" style="font-size:0.7rem" onchange="uploadItemRowImage(${idx}, this)" /></td>`;
+            }
+            const val = row[c.key] ?? '';
+            if (c.type === 'number') {
+                return `<td><input type="number" step="0.01" min="0" class="form-control form-control-sm" value="${val}" oninput="updateItemRow(${idx},'${c.key}',this.value)" style="width:75px" /></td>`;
+            }
+            return `<td><input type="text" class="form-control form-control-sm" value="${esc(val)}" placeholder="${c.placeholder || ''}" oninput="updateItemRow(${idx},'${c.key}',this.value)" style="min-width:100px" /></td>`;
+        }).join('');
+        const lineTotal = (parseFloat(row.qty || 0) * parseFloat(row.unitCost || 0)).toFixed(2);
+        return `<tr>${masterCell}${cells}<td class="text-end fw-semibold align-middle">$${lineTotal}</td><td class="align-middle"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeItemRow(${idx})"><i class="bi bi-trash3"></i></button></td></tr>`;
+    }).join('');
+    const total = itemModalRows.reduce((sum, row) => sum + (parseFloat(row.qty || 0) * parseFloat(row.unitCost || 0)), 0);
+    document.getElementById('itemModalTotal').textContent = total.toFixed(2);
+}
+function updateItemRow(idx, key, value) {
+    const row = itemModalRows[idx];
+    row[key] = value;
+    if (key === 'length' && row._pricePerCm != null) {
+        row.unitCost = (row._pricePerCm * parseFloat(value || 0)).toFixed(2);
+    }
+    if (key === 'qty' || key === 'unitCost' || key === 'length') renderItemModalTable();
+}
+function addItemRow() {
+    itemModalRows.push({});
+    renderItemModalTable();
+}
+function removeItemRow(idx) {
+    itemModalRows.splice(idx, 1);
+    if (!itemModalRows.length) itemModalRows.push({});
+    renderItemModalTable();
+}
+async function uploadItemRowImage(idx, input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+    try {
+        const res = await fetch('?handler=UploadLineImage', { method: 'POST', body: fd, headers: token ? { 'RequestVerificationToken': token } : {} });
+        const data = await res.json();
+        if (!data.ok) { alert('Upload failed: ' + (data.message || 'Unknown error')); return; }
+        itemModalRows[idx].imageUrl = data.url;
+        renderItemModalTable();
+    } catch (e) { alert('Upload error: ' + e.message); }
+}
+function applyItemModal() {
+    const i = itemModalRowIdx;
+    const type = itemModalType;
+    const rows = itemModalRows.filter(r => (r.name && String(r.name).trim()) || parseFloat(r.qty || 0) > 0 || parseFloat(r.unitCost || 0) > 0 || r.imageUrl);
+    const total = rows.reduce((sum, row) => sum + (parseFloat(row.qty || 0) * parseFloat(row.unitCost || 0)), 0);
+    const hidden = document.getElementById(`${ITEM_HIDDEN_PREFIX[type]}${i}`);
+    if (hidden) hidden.value = JSON.stringify(rows);
+    const costEl = document.getElementById(`${ITEM_COST_PREFIX[type]}${i}`);
+    if (costEl) costEl.value = total.toFixed(2);
+    if (type === 'stone') {
+        const specEl = document.querySelector(`[name="Lines[${i}].StoneSpec"]`);
+        if (specEl) specEl.value = rows.map(r => `${r.name || ''} ${r.shape || ''} ${r.size || ''} ${r.color || ''}${r.qty ? ' ×' + r.qty : ''}`.trim().replace(/\s+/g, ' ')).join(', ');
+    }
+    calcRow(i);
+    bootstrap.Modal.getInstance(document.getElementById('itemDetailsModal'))?.hide();
+}
+</script>

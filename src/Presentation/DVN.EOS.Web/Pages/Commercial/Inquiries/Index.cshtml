@@ -1,0 +1,69 @@
+@page "/Commercial/Inquiries"
+@model DVN.EOS.Web.Pages.Commercial.Inquiries.InquiriesModel
+@{ ViewData["Title"] = "Inquiries"; ViewData["ActiveMenu"] = "Inquiries"; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales</div>
+        <h1 class="dvn-page-title"><i class="bi bi-envelope-open me-2"></i>Inquiries</h1>
+        <div class="dvn-page-subtitle">Customer inquiries — first step in the DVN sales flow</div>
+    </div>
+    <div><a href="/Commercial/Inquiries/Create" class="btn btn-dvn-navy"><i class="bi bi-plus-lg me-1"></i>New Inquiry</a></div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+
+<!-- Filter Bar -->
+<div class="dvn-card mb-3">
+    <div class="card-body py-2">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4"><input type="search" name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="Search name, email, phone..." /></div>
+            <div class="col-md-2">
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Status</option>
+                    @foreach (var s in new[]{"New","InProgress","Quoted","Won","Lost","Cancelled"}) {
+                        <option value="@s" selected="@(Model.Status==s)">@s</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-card-header"><h6 class="dvn-card-title mb-0">@Model.Total Inquiries</h6></div>
+    @if (!Model.Inquiries.Any()) {
+        <div class="text-center py-5 text-muted"><i class="bi bi-envelope-open fs-1 d-block mb-3 opacity-25"></i><p>No inquiries yet. <a href="/Commercial/Inquiries/Create">Create the first one.</a></p></div>
+    } else {
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Inquiry No</th><th>Customer</th><th>Source</th><th>Items</th><th>Status</th><th>Required By</th><th>Created</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var i in Model.Inquiries) {
+                <tr>
+                    <td><a href="/Commercial/Inquiries/@i.InquiryId" class="fw-bold text-decoration-none">@i.InquiryNo</a></td>
+                    <td>
+                        <div class="fw-semibold">@i.CustomerName</div>
+                        <small class="text-muted">@i.CustomerCompany</small>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">@i.Source</span></td>
+                    <td><span class="badge bg-primary">@i.Specs.Count designs</span></td>
+                    <td>
+                        <span class="dvn-badge-status @(i.Status=="New"?"inactive":i.Status=="Quoted"?"pending":i.Status=="Won"?"active":i.Status=="Lost"?"red":"inactive")">
+                            @i.Status
+                        </span>
+                    </td>
+                    <td>@(i.RequiredByDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                    <td class="text-muted small">@i.CreatedAt.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/Commercial/Inquiries/@i.InquiryId" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            <a href="/Commercial/DVNQuotations/Create?inquiryId=@i.InquiryId" class="btn btn-xs btn-dvn-navy" title="Create Quotation"><i class="bi bi-file-text"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

@@ -1,0 +1,96 @@
+namespace DVN.EOS.MES.Application.DTOs;
+
+public record ProductionOrderDto(
+    Guid ProductionOrderId,
+    string PONumber,
+    Guid SalesOrderId,
+    Guid DesignId,
+    int Quantity,
+    int OutputQuantity,
+    int RejectQuantity,
+    string Priority,
+    string Status,
+    DateOnly? TargetStartDate,
+    DateOnly? TargetEndDate,
+    DateOnly? ActualStartDate,
+    DateOnly? ActualEndDate,
+    decimal EstimatedCost,
+    decimal ActualCostToDate,
+    int TotalStages,
+    int CompletedStages,
+    decimal ProgressPercent,
+    DateTimeOffset CreatedAt);
+
+public record ProductionBoardItemDto(
+    Guid ProductionOrderId,
+    string PONumber,
+    Guid CustomerId,
+    string DesignCode,
+    int Quantity,
+    string Priority,
+    string Status,
+    string? CurrentStageName,
+    int CurrentStageSequence,
+    int TotalStages,
+    decimal ProgressPercent,
+    DateOnly? TargetEndDate,
+    int? DaysOverdue);
+
+public record JobCardDto(
+    Guid JobCardId,
+    Guid ProductionOrderId,
+    string StageName,
+    int Sequence,
+    Guid? WorkstationId,
+    Guid? MachineId,
+    string Status,
+    DateTimeOffset? ActualStart,
+    DateTimeOffset? ActualEnd,
+    int InputQuantity,
+    int OutputQuantity,
+    int ReworkQuantity,
+    int RejectQuantity,
+    decimal MetalIssuedGrams,
+    decimal MetalReturnedGrams,
+    int StandardTimeMinutes,
+    int? ActualTimeMinutes,
+    decimal? ProductivityRatio,
+    bool IsQCCheckpoint,
+    bool QCCheckpointPassed,
+    List<AssignedEmployeeDto> Employees,
+    string? WorkerName,
+    string? Notes,
+    string? Department,
+    DateOnly? ReceivedDate,
+    int IssueQuantity,
+    decimal IssueWeightGrams,
+    int FindingQuantity,
+    decimal FindingWeightGrams,
+    int StoneQuantity,
+    decimal StoneWeightCarats,
+    decimal QCOkWeightGrams,
+    decimal QCRejectWeightGrams,
+    decimal ScrapWeightGrams,
+    decimal DustWeightGrams,
+    decimal LossWeightGrams);
+
+public record AssignedEmployeeDto(Guid EmployeeId, bool IsPrimary);
+
+public record RoutingTemplateDto(
+    Guid RoutingId,
+    string RoutingCode,
+    string RoutingName,
+    string ProductCategory,
+    int Version,
+    bool IsCurrent,
+    List<RoutingStageDto> Stages);
+
+public record RoutingStageDto(
+    Guid StageId,
+    string StageCode,
+    string StageName,
+    int Sequence,
+    string? WorkCenterType,
+    int StandardTimeMinutes,
+    bool IsQCCheckpoint,
+    bool IsMandatory);

@@ -1,0 +1,85 @@
+@page "/Shipping/Shipments/Create"
+@model DVN.EOS.Web.Pages.Shipping.Shipments.CreateModel
+@{
+    ViewData["Title"] = "New Shipment";
+    ViewData["ActiveMenu"] = "Shipments";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Shipping/Shipments">Shipments</a> / New Shipment</div>
+        <h1 class="dvn-page-title">Create New Shipment</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="dvn-card" style="max-width:700px">
+    <form method="post">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Customer Code *</label>
+                <input asp-for="CustomerCode" class="dvn-input" placeholder="CUST-00001" required />
+                <small class="text-muted">Enter the customer code for this shipment</small>
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Sales Order (optional)</label>
+                <input asp-for="SalesOrderNumber" class="dvn-input" placeholder="SO-00001" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="dvn-form-label">Carrier</label>
+                <select asp-for="CarrierCode" class="dvn-input">
+                    <option value="">Select carrier...</option>
+                    <option value="DHL">DHL</option>
+                    <option value="FedEx">FedEx</option>
+                    <option value="UPS">UPS</option>
+                    <option value="Brinks">Brinks</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Service Type</label>
+                <select asp-for="ServiceType" class="dvn-input">
+                    <option value="">Select...</option>
+                    <option value="Express">Express</option>
+                    <option value="Standard">Standard</option>
+                    <option value="Economy">Economy</option>
+                    <option value="Priority">Priority Overnight</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Weight (kg)</label>
+                <input asp-for="TotalWeightKg" type="number" class="dvn-input" value="0.5" min="0.001" step="0.001" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Declared Value *</label>
+                <input asp-for="DeclaredValue" type="number" class="dvn-input" placeholder="0.00" min="0" step="0.01" required />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Currency</label>
+                <select asp-for="DeclaredCurrency" class="dvn-input">
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                    <option value="GBP">GBP</option>
+                    <option value="AED">AED</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-dvn-primary">
+                <i class="bi bi-truck me-1"></i>Create Shipment
+            </button>
+            <a href="/Shipping/Shipments" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

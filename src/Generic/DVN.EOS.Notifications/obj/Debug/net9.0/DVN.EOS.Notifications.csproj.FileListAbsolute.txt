@@ -1,0 +1,15 @@
+D:\251\DES\src\Generic\DVN.EOS.Notifications\bin\Debug\net9.0\DVN.EOS.Notifications.deps.json
+D:\251\DES\src\Generic\DVN.EOS.Notifications\bin\Debug\net9.0\DVN.EOS.Notifications.dll
+D:\251\DES\src\Generic\DVN.EOS.Notifications\bin\Debug\net9.0\DVN.EOS.Notifications.pdb
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.AssemblyInfoInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.AssemblyInfo.cs
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.dll
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\refint\DVN.EOS.Notifications.dll
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.pdb
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\ref\DVN.EOS.Notifications.dll
+D:\251\DES\src\Generic\DVN.EOS.Notifications\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Generic\DVN.EOS.Notifications\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS.Notifications.csproj.AssemblyReference.cache
+D:\251\DES\src\Generic\DVN.EOS.Notifications\obj\Debug\net9.0\DVN.EOS..1F08B8D8.Up2Date

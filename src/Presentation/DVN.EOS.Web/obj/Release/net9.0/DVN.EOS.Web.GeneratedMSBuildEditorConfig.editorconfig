@@ -1,0 +1,545 @@
+is_global = true
+build_property.TargetFramework = net9.0
+build_property.TargetFramework = net9.0
+build_property.TargetPlatformMinVersion = 
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = DVN.EOS.Web
+build_property.RootNamespace = DVN.EOS.Web
+build_property.ProjectDir = D:\251\DES\src\Presentation\DVN.EOS.Web\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 9.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = D:\251\DES\src\Presentation\DVN.EOS.Web
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 9.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Auth/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aFxMb2dpbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Auth/Logout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aFxMb2dvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Auth/Sessions.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXV0aFxTZXNzaW9ucy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Complaints/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxDb21wbGFpbnRzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Complaints/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxDb21wbGFpbnRzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Customers.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxDdXN0b21lcnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Customers/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxDdXN0b21lcnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Customers/CustomerDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxDdXN0b21lcnNcQ3VzdG9tZXJEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNOrders/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5PcmRlcnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNOrders/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5PcmRlcnNcRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNOrders/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5PcmRlcnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNProforma/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5Qcm9mb3JtYVxDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNProforma/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5Qcm9mb3JtYVxEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNProforma/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5Qcm9mb3JtYVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNQuotations/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5RdW90YXRpb25zXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNQuotations/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5RdW90YXRpb25zXERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/DVNQuotations/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxEVk5RdW90YXRpb25zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Inquiries/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxJbnF1aXJpZXNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Inquiries/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxJbnF1aXJpZXNcRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Inquiries/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxJbnF1aXJpZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/OrderDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxPcmRlckRldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Orders.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxPcmRlcnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/Quotations/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxRdW90YXRpb25zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/RFQs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxSRlFzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/RFQs/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxSRlFzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Commercial/RFQs/RFQDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tbWVyY2lhbFxSRlFzXFJGUURldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Costing/Worksheet.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29zdGluZ1xXb3Jrc2hlZXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/CRM/WhatsApp/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ1JNXFdoYXRzQXBwXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Dashboard/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRGFzaGJvYXJkXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/Banking/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxCYW5raW5nXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/GoldLoans.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxHb2xkTG9hbnMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/GoldLoans/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxHb2xkTG9hbnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/GoldLoans/GoldLoanDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxHb2xkTG9hbnNcR29sZExvYW5EZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/Invoices.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxJbnZvaWNlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Finance/Invoices/InvoiceDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmluYW5jZVxJbnZvaWNlc1xJbnZvaWNlRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/HR/Attendance.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSFJcQXR0ZW5kYW5jZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/HR/Attendance/BulkMark.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSFJcQXR0ZW5kYW5jZVxCdWxrTWFyay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/HR/Employees.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSFJcRW1wbG95ZWVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/HR/Employees/EmployeeDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSFJcRW1wbG95ZWVzXEVtcGxveWVlRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/HR/Employees/Onboard.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSFJcRW1wbG95ZWVzXE9uYm9hcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Roles.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFJvbGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Roles/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFJvbGVzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Roles/RoleEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFJvbGVzXFJvbGVFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Users.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFVzZXJzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Users/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFVzZXJzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/IAM/Users/UserEdit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSUFNXFVzZXJzXFVzZXJFZGl0LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Items.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XEl0ZW1zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Items/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XEl0ZW1zXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Items/ItemDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XEl0ZW1zXEl0ZW1EZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Lots.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XExvdHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Reservations.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XFJlc2VydmF0aW9ucy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Shortfalls.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XFNob3J0ZmFsbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/Stock.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XFN0b2NrLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Inventory/StoneLedger.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW52ZW50b3J5XFN0b25lTGVkZ2VyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Categories/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xDYXRlZ29yaWVzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/ChainCalculator/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xDaGFpbkNhbGN1bGF0b3JcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Domains/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xEb21haW5zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/FindingsCalculator/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xGaW5kaW5nc0NhbGN1bGF0b3JcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Grades/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xHcmFkZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/LabourRates/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xMYWJvdXJSYXRlc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Margins/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xNYXJnaW5zXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/MetalRates/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xNZXRhbFJhdGVzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Metals/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xNZXRhbHNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/PackingRates/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xQYWNraW5nUmF0ZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/PlatingRates/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xQbGF0aW5nUmF0ZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/PriceCache/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xQcmljZUNhY2hlXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/PriceCalculator/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xQcmljZUNhbGN1bGF0b3JcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/SettingCharges/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xTZXR0aW5nQ2hhcmdlc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/StoneCalculator/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xTdG9uZUNhbGN1bGF0b3JcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/StonePrices/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xTdG9uZVByaWNlc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Stones/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xTdG9uZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Masters/Vendors/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWFzdGVyc1xWZW5kb3JzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Board.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXEJvYXJkLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Orders.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXE9yZGVycy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Orders/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXE9yZGVyc1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Orders/OrderDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXE9yZGVyc1xPcmRlckRldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Routings/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXFJvdXRpbmdzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Routings/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXFJvdXRpbmdzXERldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/MES/Routings/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTUVTXFJvdXRpbmdzXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Metal/AuditReport.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWV0YWxcQXVkaXRSZXBvcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Metal/Balances.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWV0YWxcQmFsYW5jZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Metal/Ledger.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTWV0YWxcTGVkZ2VyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Notifications/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTm90aWZpY2F0aW9uc1xJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/PLM/Designs/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUExNXERlc2lnbnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/PLM/Designs/Detail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUExNXERlc2lnbnNcRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/PLM/Designs/Edit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUExNXERlc2lnbnNcRWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/PLM/Designs/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUExNXERlc2lnbnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/PLM/Designs/Price.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUExNXERlc2lnbnNcUHJpY2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/Complaints/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXENvbXBsYWludHNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXEluZGV4LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/NewRFQ.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXE5ld1JGUS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/OrderDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXE9yZGVyRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/Orders.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXE9yZGVycy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/RFQDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXFJGUURldGFpbC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Portal/RFQs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUG9ydGFsXFJGUXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/GoodsReceipts.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcR29vZHNSZWNlaXB0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/GoodsReceipts/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcR29vZHNSZWNlaXB0c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/PurchaseOrders/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcUHVyY2hhc2VPcmRlcnNcQ3JlYXRlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/PurchaseOrders/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcUHVyY2hhc2VPcmRlcnNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/PurchaseRequests.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcUHVyY2hhc2VSZXF1ZXN0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/PurchaseRequests/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcUHVyY2hhc2VSZXF1ZXN0c1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/Vendors.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcVmVuZG9ycy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/Vendors/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcVmVuZG9yc1xDcmVhdGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Procurement/Vendors/VendorDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvY3VyZW1lbnRcVmVuZG9yc1xWZW5kb3JEZXRhaWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Profile/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvZmlsZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Quality/CAPAs.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVhbGl0eVxDQVBBcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Quality/CAPAs/CAPADetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVhbGl0eVxDQVBBc1xDQVBBRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Quality/Inspections.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVhbGl0eVxJbnNwZWN0aW9ucy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Quality/Inspections/InspectionDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUXVhbGl0eVxJbnNwZWN0aW9uc1xJbnNwZWN0aW9uRGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shared/_InquiryImagesGallery.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9JbnF1aXJ5SW1hZ2VzR2FsbGVyeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shared/_PortalLayout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9Qb3J0YWxMYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shared/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WaWV3SW1wb3J0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shared/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WaWV3U3RhcnQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shipping/Shipments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hpcHBpbmdcU2hpcG1lbnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shipping/Shipments/Create.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hpcHBpbmdcU2hpcG1lbnRzXENyZWF0ZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Shipping/Shipments/ShipmentDetail.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hpcHBpbmdcU2hpcG1lbnRzXFNoaXBtZW50RGV0YWlsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/System/AuditLog.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3lzdGVtXEF1ZGl0TG9nLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/System/Health.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3lzdGVtXEhlYWx0aC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/Workflow/Approvals.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcV29ya2Zsb3dcQXBwcm92YWxzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/Home/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/Home/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/Shared/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[D:/251/DES/src/Presentation/DVN.EOS.Web/Views/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-frhc5prlhg

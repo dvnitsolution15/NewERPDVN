@@ -1,0 +1,101 @@
+﻿@page "/IAM/Roles/{id:guid}"
+@model DVN.EOS.Web.Pages.IAM.Roles.RoleEditModel
+@{
+    ViewData["Title"] = $"Edit Role — {Model.Role?.RoleName}";
+    ViewData["ActiveMenu"] = "Roles";
+    var r = Model.Role;
+}
+@if (r is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Role not found.</div></div> return; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/IAM/Roles">Roles</a> / @r.RoleCode</div>
+        <h1 class="dvn-page-title">@r.RoleName</h1>
+        <div class="dvn-page-subtitle"><code>@r.RoleCode</code> &nbsp;|&nbsp; @r.Permissions.Count permissions &nbsp;|&nbsp; @r.UserCount users</div>
+    </div>
+    @if (r.IsSystemRole)
+    {
+        <div><span class="badge bg-warning text-dark fs-6"><i class="bi bi-lock me-1"></i>System Role — Read Only</span></div>
+    }
+</div>
+
+@if (!r.IsSystemRole)
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-shield me-2"></i>Role Permissions</h6></div>
+                <form method="post" asp-page-handler="UpdatePermissions">
+                    <input type="hidden" name="roleId" value="@r.RoleId" />
+
+                    @foreach (var group in Model.AllPermissions.GroupBy(p => p.Module.ToUpperInvariant()).OrderBy(g => g.Key))
+                    {
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                                        onclick="toggleGroup('@group.Key', this)">All</button>
+                                <strong class="small text-uppercase" style="letter-spacing:0.05em; color:var(--dvn-gold)">@group.Key</strong>
+                            </div>
+                            <div class="row g-1" id="grp-@group.Key">
+                                @foreach (var perm in group.OrderBy(p => p.Resource).ThenBy(p => p.Action))
+                                {
+                                    <div class="col-md-6 col-lg-4">
+                                        <div class="form-check small">
+                                            <input class="form-check-input grp-@group.Key" type="checkbox"
+                                                   name="permissionIds" value="@perm.PermissionId"
+                                                   id="p_@perm.PermissionId"
+                                                   @(r.Permissions.Any(rp => rp.PermissionId == perm.PermissionId) ? "checked" : "") />
+                                            <label class="form-check-label" for="p_@perm.PermissionId" title="@perm.PermissionCode">
+                                                @perm.Resource.@perm.Action
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex gap-3 mt-3 pt-3 border-top">
+                        <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-save me-1"></i>Save Permissions</button>
+                        <a href="/IAM/Roles" class="btn btn-outline-secondary">Back to Roles</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-info-circle me-2"></i>Role Settings</h6></div>
+                <table class="w-100 small">
+                    <tr><td class="text-muted py-1">Code</td><td><code>@r.RoleCode</code></td></tr>
+                    <tr><td class="text-muted py-1">Name</td><td>@r.RoleName</td></tr>
+                    <tr><td class="text-muted py-1">MFA Required</td><td>@(r.IsMFARequired ? "Yes" : "No")</td></tr>
+                    <tr><td class="text-muted py-1">Bypass Data Scope</td><td>@(r.BypassDataScope ? "Yes (Admin)" : "No")</td></tr>
+                    <tr><td class="text-muted py-1">Users</td><td>@r.UserCount</td></tr>
+                    <tr><td class="text-muted py-1">Permissions</td><td>@r.Permissions.Count</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="dvn-card">
+        <div class="dvn-card-header"><h6 class="dvn-card-title">Permissions (@r.Permissions.Count)</h6></div>
+        <div class="row g-1">
+            @foreach (var perm in r.Permissions.OrderBy(p => p.Module).ThenBy(p => p.Resource))
+            {
+                <div class="col-md-4"><small><code>@perm.PermissionCode</code></small></div>
+            }
+        </div>
+    </div>
+}
+
+<script>
+function toggleGroup(group, btn) {
+    const checks = document.querySelectorAll(`.grp-${group}`);
+    const allChecked = [...checks].every(c => c.checked);
+    checks.forEach(c => c.checked = !allChecked);
+    btn.textContent = allChecked ? 'All' : 'None';
+}
+</script>

@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\bin\Release\net9.0\DVN.EOS.Intelligence.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\bin\Release\net9.0\DVN.EOS.Intelligence.dll
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\bin\Release\net9.0\DVN.EOS.Intelligence.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS..A8F23925.Up2Date
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.dll
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\refint\DVN.EOS.Intelligence.dll
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\DVN.EOS.Intelligence.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Intelligence\obj\Release\net9.0\ref\DVN.EOS.Intelligence.dll

@@ -1,0 +1,46 @@
+﻿@page "/Finance/GoldLoans/{id:guid}"
+@model DVN.EOS.Web.Pages.Finance.GoldLoans.GoldLoanDetailModel
+@{ ViewData["Title"] = "Gold Loan"; ViewData["ActiveMenu"] = "GoldLoans"; var l = Model.Loan; }
+@if (l is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Loan not found.</div></div> return; }
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Finance/GoldLoans">Gold Loans</a> / @l.LoanReference</div>
+        <h1 class="dvn-page-title">@l.LoanReference</h1>
+        <div class="dvn-page-subtitle">@l.LenderName &nbsp;|&nbsp; <span class="dvn-badge-status @l.Status.ToLower()">@l.Status</span></div>
+    </div>
+    @if (l.Status != "Closed" && l.OutstandingWeightGrams > 0)
+    {
+        <div><button class="btn btn-dvn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#repayModal"><i class="bi bi-arrow-return-left me-1"></i>Record Repayment</button></div>
+    }
+</div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-piggy-bank me-2"></i>Loan Details</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Reference</td><td><code>@l.LoanReference</code></td></tr>
+                <tr><td class="text-muted py-1">Lender</td><td class="fw-bold">@l.LenderName</td></tr>
+                <tr><td class="text-muted py-1">Metal</td><td>@l.MetalType @l.Karat‰</td></tr>
+                <tr><td class="text-muted py-1">Borrowed</td><td class="fw-bold">@l.WeightBorrowedGrams.ToString("F4") g</td></tr>
+                <tr><td class="text-muted py-1">Loan Date</td><td>@l.LoanDate.ToString("dd MMM yyyy")</td></tr>
+                <tr><td class="text-muted py-1">Interest Rate</td><td>@l.InterestRatePct.ToString("F2")% p.a.</td></tr>
+                <tr class="border-top"><td class="text-muted py-1">Repaid</td><td class="text-success fw-bold">@l.WeightRepaidGrams.ToString("F4") g</td></tr>
+                <tr><td class="text-muted py-1">Outstanding</td><td class="@(l.OutstandingWeightGrams > 0 ? "text-danger fw-bold" : "text-success fw-bold")">@l.OutstandingWeightGrams.ToString("F4") g</td></tr>
+                <tr><td class="text-muted py-1">Interest Paid</td><td>@l.InterestPaid.ToString("N2")</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="repayModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" asp-page-handler="Repay">
+            <input type="hidden" name="id" value="@l.Id" />
+            <div class="modal-header"><h5 class="modal-title">Record Repayment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="dvn-form-label">Weight Repaid (g) *</label><input type="number" name="weightGrams" class="dvn-input" step="0.0001" max="@l.OutstandingWeightGrams" required /></div>
+                <div class="mb-3"><label class="dvn-form-label">Interest Amount</label><input type="number" name="interest" class="dvn-input" value="0" step="0.01" /></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-success">Record</button></div>
+        </form>
+    </div></div>
+</div>

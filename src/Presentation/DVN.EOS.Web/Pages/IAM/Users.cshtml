@@ -1,0 +1,131 @@
+@page "/IAM/Users"
+@model DVN.EOS.Web.Pages.IAM.UsersModel
+@{
+    ViewData["Title"] = "User Management";
+    ViewData["ActiveMenu"] = "Users";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Administration</div>
+        <h1 class="dvn-page-title">User Management</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount user(s) — @Model.ActiveCount active</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/IAM/Users/Create" class="btn btn-dvn-primary">
+            <i class="bi bi-person-plus me-1"></i>New User
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="dvn-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="dvn-form-label">Search</label>
+            <input name="search" value="@Model.Search" class="dvn-input" placeholder="Name, email, department..." />
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Status</label>
+            <select name="isActive" class="dvn-input">
+                <option value="">All</option>
+                <option value="true" selected="@(Model.IsActive == true)">Active</option>
+                <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Department</label>
+            <input name="department" value="@Model.Department" class="dvn-input" placeholder="Department..." />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Roles</th>
+                    <th>MFA</th>
+                    <th>Last Login</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="dvn-avatar">@user.FullName[0]</div>
+                                <strong>@user.FullName</strong>
+                            </div>
+                        </td>
+                        <td>@user.Email</td>
+                        <td>@(user.Department ?? "—")</td>
+                        <td><span class="badge bg-secondary">@user.RoleCount role(s)</span></td>
+                        <td>
+                            @if (user.MFAEnabled)
+                            {
+                                <span class="text-success"><i class="bi bi-shield-check"></i></span>
+                            }
+                            else
+                            {
+                                <span class="text-muted"><i class="bi bi-shield-slash"></i></span>
+                            }
+                        </td>
+                        <td>
+                            <small class="text-muted">
+                                @(user.LastLoginAt?.ToString("dd MMM HH:mm") ?? "Never")
+                            </small>
+                        </td>
+                        <td>
+                            <span class="dvn-badge-status @(user.IsActive ? "active" : "red")">
+                                @(user.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/IAM/Users/@user.UserId" class="btn btn-sm btn-outline-secondary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                @if (user.IsActive)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger"
+                                            data-confirm="Deactivate @user.FullName?"
+                                            hx-delete="/api/v1/iam/users/@user.UserId">
+                                        <i class="bi bi-person-x"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Users.Any())
+                {
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No users found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <small class="text-muted">@Model.TotalCount users</small>
+            <nav><ul class="pagination pagination-sm mb-0">
+                @if (Model.Page > 1){<li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)&search=@Model.Search">‹</a></li>}
+                <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+                @if (Model.Page < Model.TotalPages){<li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)&search=@Model.Search">›</a></li>}
+            </ul></nav>
+        </div>
+    }
+</div>
+
+<style>
+.dvn-avatar { width:32px; height:32px; border-radius:50%; background:var(--dvn-gold); color:var(--dvn-navy); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.875rem; flex-shrink:0; }
+</style>

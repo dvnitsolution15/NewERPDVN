@@ -1,0 +1,117 @@
+﻿@page "/System/Health"
+@model DVN.EOS.Web.Pages.System.HealthModel
+@{
+    ViewData["Title"] = "System Health";
+    ViewData["ActiveMenu"] = "AuditLog";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Administration</div>
+        <h1 class="dvn-page-title">System Health</h1>
+        <div class="dvn-page-subtitle">Real-time infrastructure status — @DateTime.UtcNow.ToString("dd MMM yyyy HH:mm:ss") UTC</div>
+    </div>
+    <div>
+        <button class="btn btn-dvn-navy btn-sm" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Database -->
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="fs-2">[DB]</div>
+                <div>
+                    <div class="fw-bold">SQL Server</div>
+                    <small class="text-muted">DVNDES &#64; IT1</small>
+                </div>
+                <div class="ms-auto">
+                    <span class="dvn-badge-status @(Model.DbConnected ? "active" : "red")">
+                        @(Model.DbConnected ? "Connected" : "Error")
+                    </span>
+                </div>
+            </div>
+            @if (Model.DbConnected)
+            {
+                <div class="small">
+                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Tables</span><span class="fw-bold">@Model.TableCount</span></div>
+                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Tenants</span><span class="fw-bold">@Model.TenantCount</span></div>
+                    <div class="d-flex justify-content-between mb-1"><span class="text-muted">Users</span><span class="fw-bold">@Model.UserCount</span></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted">Response</span><span class="fw-bold text-success">@Model.DbResponseMs ms</span></div>
+                </div>
+            }
+            else
+            {
+                <div class="text-danger small">@Model.DbError</div>
+            }
+        </div>
+    </div>
+
+    <!-- Hangfire -->
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="fs-2">[Jobs]</div>
+                <div>
+                    <div class="fw-bold">Background Jobs</div>
+                    <small class="text-muted">Hangfire</small>
+                </div>
+                <div class="ms-auto">
+                    <span class="dvn-badge-status active">Running</span>
+                </div>
+            </div>
+            <div class="small">
+                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Workers</span><span class="fw-bold">4</span></div>
+                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Queues</span><span class="fw-bold">critical, default, low</span></div>
+                <a href="/hangfire" target="_blank" class="btn btn-sm btn-outline-secondary mt-2 w-100">
+                    <i class="bi bi-gear me-1"></i>Open Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application -->
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="fs-2">[App]</div>
+                <div>
+                    <div class="fw-bold">Application</div>
+                    <small class="text-muted">DVN-EOS v1.0</small>
+                </div>
+                <div class="ms-auto">
+                    <span class="dvn-badge-status active">Online</span>
+                </div>
+            </div>
+            <div class="small">
+                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Framework</span><span class="fw-bold">ASP.NET Core 9</span></div>
+                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Environment</span><span class="fw-bold">@Model.Environment</span></div>
+                <div class="d-flex justify-content-between mb-1"><span class="text-muted">Started</span><span class="fw-bold">@Model.StartTime.ToString("HH:mm")</span></div>
+                <div class="d-flex justify-content-between"><span class="text-muted">Uptime</span><span class="fw-bold text-success">@Model.UptimeHours h</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schemas Overview -->
+    <div class="col-12">
+        <div class="dvn-card">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-database me-2"></i>Database Schema Overview</h6>
+            </div>
+            <div class="row g-2">
+                @foreach (var schema in Model.SchemaStats)
+                {
+                    <div class="col-md-2 col-sm-4">
+                        <div class="text-center p-2 border rounded">
+                            <div class="fw-bold fs-5">@schema.TableCount</div>
+                            <div class="text-muted" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em">[@schema.SchemaName]</div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

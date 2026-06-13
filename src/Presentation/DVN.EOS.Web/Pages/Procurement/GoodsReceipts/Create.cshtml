@@ -1,0 +1,155 @@
+@page "/Procurement/GoodsReceipts/Create"
+@model DVN.EOS.Web.Pages.Procurement.GoodsReceipts.CreateModel
+@{
+    ViewData["Title"] = "New Goods Receipt";
+    ViewData["ActiveMenu"] = "GoodsReceipts";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="/Procurement/GoodsReceipts" class="text-muted text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i> Goods Receipts
+        </a>
+        <h2 class="mb-0 mt-1">New Goods Receipt (GRN)</h2>
+        <small class="text-muted">GRN is created as Draft — post it from the list to update stock.</small>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (Model.SelectedPO is null)
+{
+    <div class="card border-0 shadow-sm mb-4" style="max-width:500px">
+        <div class="card-body">
+            <h6 class="fw-semibold mb-3">Step 1 — Select a Purchase Order</h6>
+            <form method="get" action="/Procurement/GoodsReceipts/Create">
+                <div class="mb-3">
+                    <label class="form-label">Purchase Order</label>
+                    <select name="poId" class="form-select" required>
+                        <option value="">— select PO —</option>
+                        @foreach (var po in Model.OpenPOs)
+                        {
+                            <option value="@po.Id">@po.PONumber — @po.Status</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Load PO Lines
+                </button>
+                <a href="/Procurement/GoodsReceipts" class="btn btn-outline-secondary btn-sm ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+}
+else
+{
+    <form method="post" action="/Procurement/GoodsReceipts/Create">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="POId" value="@Model.SelectedPO.Id" />
+        <input type="hidden" name="VendorId" value="@Model.SelectedPO.VendorId" />
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">PO Number</label>
+                <input class="form-control" value="@Model.SelectedPO.PONumber" readonly />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold">GRN Date <span class="text-danger">*</span></label>
+                <input name="GRNDate" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Notes</label>
+                <input name="Notes" class="form-control" placeholder="Optional remarks" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label fw-semibold">&nbsp;</label>
+                <a href="/Procurement/GoodsReceipts/Create" class="btn btn-outline-secondary w-100 btn-sm d-block mt-2">
+                    <i class="bi bi-arrow-clockwise me-1"></i> Change PO
+                </a>
+            </div>
+        </div>
+
+        <h6 class="text-muted mb-2">PO Lines — Enter Received Quantities</h6>
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-0">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item</th>
+                            <th>Description</th>
+                            <th class="text-end">Ordered Qty</th>
+                            <th class="text-end">Rcv Qty</th>
+                            <th class="text-end">Rcv Wt (g)</th>
+                            <th class="text-end">Rcv Wt (cts)</th>
+                            <th class="text-end">Actual Cost</th>
+                            <th>Cost Unit</th>
+                            <th>CCY</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int idx = 0; }
+                        @foreach (var line in Model.SelectedPO.Lines)
+                        {
+                            <input type="hidden" name="Lines[@idx].POLineId" value="@line.Id" />
+                            <input type="hidden" name="Lines[@idx].ItemId" value="@line.ItemId" />
+                            <tr>
+                                <td class="text-muted small">@line.ItemId.ToString()[..8]…</td>
+                                <td>@line.Description</td>
+                                <td class="text-end text-muted small">@line.OrderedQty.ToString("N3")</td>
+                                <td>
+                                    <input name="Lines[@idx].ReceivedQty" type="number" step="0.001" min="0"
+                                           class="form-control form-control-sm" style="width:80px"
+                                           value="@line.OrderedQty.ToString("F3")" />
+                                </td>
+                                <td>
+                                    <input name="Lines[@idx].ReceivedWeightGrams" type="number" step="0.001" min="0"
+                                           class="form-control form-control-sm" style="width:80px"
+                                           value="@line.OrderedWeightGrams.ToString("F3")" />
+                                </td>
+                                <td>
+                                    <input name="Lines[@idx].ReceivedWeightCarats" type="number" step="0.001" min="0"
+                                           class="form-control form-control-sm" style="width:80px"
+                                           value="@line.OrderedWeightCarats.ToString("F3")" />
+                                </td>
+                                <td>
+                                    <input name="Lines[@idx].ActualUnitCost" type="number" step="0.01" min="0"
+                                           class="form-control form-control-sm" style="width:80px"
+                                           value="@line.UnitCost.ToString("F2")" />
+                                </td>
+                                <td>
+                                    @{ var cu = line.CostUnit; }
+                                    <select name="Lines[@idx].CostUnit" class="form-select form-select-sm" style="width:110px">
+                                        <option value="PerPiece" selected="@(cu == "PerPiece")">Per Piece</option>
+                                        <option value="PerGram" selected="@(cu == "PerGram")">Per Gram</option>
+                                        <option value="PerCarat" selected="@(cu == "PerCarat")">Per Carat</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input name="Lines[@idx].CostCurrency" class="form-control form-control-sm"
+                                           value="@line.CostCurrency" style="width:55px" />
+                                </td>
+                            </tr>
+                            idx++;
+                        }
+                        @if (!Model.SelectedPO.Lines.Any())
+                        {
+                            <tr><td colspan="9" class="text-center text-muted py-3">This PO has no lines.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            @{ var hasLines = Model.SelectedPO.Lines.Any(); }
+            <button type="submit" class="btn btn-primary" disabled="@(!hasLines)">
+                <i class="bi bi-file-earmark-plus me-1"></i> Create GRN (Draft)
+            </button>
+            <a href="/Procurement/GoodsReceipts" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+}

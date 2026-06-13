@@ -1,0 +1,60 @@
+﻿@page "/Finance/GoldLoans"
+@model DVN.EOS.Web.Pages.Finance.GoldLoansModel
+@{
+    ViewData["Title"] = "Gold Loans";
+    ViewData["ActiveMenu"] = "GoldLoans";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Finance</div>
+        <h1 class="dvn-page-title">Gold Loan Register</h1>
+        <div class="dvn-page-subtitle">@Model.TotalOutstandingGrams.ToString("F4") g total outstanding across @Model.ActiveCount active loans</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Finance/GoldLoans/Create" class="btn btn-dvn-primary"><i class="bi bi-plus-lg me-1"></i>New Gold Loan</a>
+    </div>
+</div>
+
+<div class="dvn-kpi-grid mb-4">
+    <div class="dvn-kpi gold">
+        <div class="dvn-kpi-label">Outstanding (18K)</div>
+        <div class="dvn-kpi-value">@Model.TotalOutstandingGrams.ToString("F2")g</div>
+        <div class="dvn-kpi-sub">pure gold equivalent</div>
+    </div>
+    <div class="dvn-kpi blue">
+        <div class="dvn-kpi-label">Active Loans</div>
+        <div class="dvn-kpi-value">@Model.ActiveCount</div>
+    </div>
+    <div class="dvn-kpi amber">
+        <div class="dvn-kpi-label">Interest Paid MTD</div>
+        <div class="dvn-kpi-value">@Model.InterestPaidMTD.ToString("N0")</div>
+    </div>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Reference</th><th>Lender</th><th>Metal</th><th>Borrowed (g)</th><th>Loan Date</th><th>Interest Rate</th><th>Outstanding (g)</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var loan in Model.Loans)
+                {
+                    <tr>
+                        <td><strong class="text-gold">@loan.LoanReference</strong></td>
+                        <td>@loan.LenderName</td>
+                        <td>@loan.MetalType @loan.Karat‰</td>
+                        <td class="font-monospace">@loan.WeightBorrowedGrams.ToString("F4")</td>
+                        <td>@loan.LoanDate.ToString("dd MMM yyyy")</td>
+                        <td>@loan.InterestRatePct.ToString("F2")% p.a.</td>
+                        <td class="font-monospace @(loan.OutstandingWeightGrams > 0 ? "text-danger fw-bold" : "text-success")">
+                            @loan.OutstandingWeightGrams.ToString("F4")
+                        </td>
+                        <td><span class="dvn-badge-status @loan.Status.ToLower().Replace("partiallypaid","amber")">@loan.Status.Replace("PartiallyRepaid","Partial")</span></td>
+                        <td><a href="/Finance/GoldLoans/@loan.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Loans.Any()){<tr><td colspan="9" class="text-center py-4 text-muted">No gold loans recorded.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

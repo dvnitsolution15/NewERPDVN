@@ -1,0 +1,64 @@
+﻿@page "/Quality/Inspections/{id:guid}"
+@model DVN.EOS.Web.Pages.Quality.Inspections.InspectionDetailModel
+@{ ViewData["Title"] = "Inspection Detail"; ViewData["ActiveMenu"] = "QCInspections"; var insp = Model.Inspection; }
+@if (insp is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Inspection not found.</div></div> return; }
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Quality/Inspections">Inspections</a> / @insp.InspectionType Inspection</div>
+        <h1 class="dvn-page-title">@insp.InspectionType Quality Inspection</h1>
+        <div class="dvn-page-subtitle">@insp.InspectionDate.ToString("dd MMM yyyy") &nbsp;|&nbsp; <span class="dvn-badge-status @(insp.OverallResult == DVN.EOS.Quality.Domain.InspectionResult.Pass ? "active" : "red")">@(insp.OverallResult?.ToString() ?? "Pending")</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (!insp.OverallResult.HasValue)
+        {
+            <form method="post" asp-page-handler="Pass"><input type="hidden" name="id" value="@insp.Id" /><button type="submit" class="btn btn-success btn-sm"><i class="bi bi-patch-check me-1"></i>Pass</button></form>
+            <form method="post" asp-page-handler="Fail"><input type="hidden" name="id" value="@insp.Id" /><button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Mark as Failed?">Fail</button></form>
+        }
+        @if (insp.OverallResult == DVN.EOS.Quality.Domain.InspectionResult.Pass && insp.InspectionType == DVN.EOS.Quality.Domain.InspectionType.Final && !insp.CertificateDocumentId.HasValue)
+        {
+            <a href="/api/v1/quality/inspections/@insp.Id/certificate/generate" class="btn btn-dvn-primary btn-sm"><i class="bi bi-award me-1"></i>Issue Certificate</a>
+        }
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-clipboard-check me-2"></i>Inspection Summary</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Type</td><td class="fw-bold">@insp.InspectionType</td></tr>
+                <tr><td class="text-muted py-1">Inspector</td><td>@insp.InspectorId.ToString()[..8]…</td></tr>
+                <tr><td class="text-muted py-1">Date</td><td>@insp.InspectionDate.ToString("dd MMM yyyy")</td></tr>
+                <tr><td class="text-muted py-1">Pieces Inspected</td><td class="fw-bold">@insp.TotalPiecesInspected</td></tr>
+                <tr><td class="text-muted py-1">Sample Size</td><td>@(insp.SampleSize?.ToString() ?? "100%")</td></tr>
+                <tr><td class="text-muted py-1">AQL Level</td><td>@(insp.AQLLevel ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Total Defects</td><td class="@(insp.Defects.Sum(d => d.DefectCount) > 0 ? "text-danger fw-bold" : "text-success")">@insp.Defects.Sum(d => d.DefectCount)</td></tr>
+                <tr><td class="text-muted py-1">Result</td><td><span class="dvn-badge-status @(insp.OverallResult == DVN.EOS.Quality.Domain.InspectionResult.Pass ? "active" : "red")">@(insp.OverallResult?.ToString() ?? "Pending")</span></td></tr>
+                <tr><td class="text-muted py-1">Certificate</td><td>@(insp.CertificateDocumentId.HasValue ? "Issued ✅" : "Not issued")</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-exclamation-triangle me-2"></i>Defects Found</h6></div>
+            @if (insp.Defects.Any())
+            {
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead><tr><th>Defect Type</th><th>Count</th><th>Notes</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in insp.Defects)
+                            {
+                                <tr>
+                                    <td>@d.DefectId.ToString()[..8]…</td>
+                                    <td class="fw-bold text-danger">@d.DefectCount</td>
+                                    <td>@(d.Notes ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else { <p class="text-muted small">No defects recorded.</p> }
+        </div>
+    </div>
+</div>

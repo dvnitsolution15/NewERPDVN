@@ -1,0 +1,46 @@
+﻿@page "/portal/rfqs"
+@model DVN.EOS.Web.Pages.Portal.PortalRFQsModel
+@{
+    ViewData["Title"] = "My RFQs";
+    Layout = "_PortalLayout";
+}
+
+<div class="portal-hero">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="portal-title">Request for Quotations</h1>
+            <p class="portal-subtitle">@Model.TotalCount RFQ(s) submitted</p>
+        </div>
+        <a href="/portal/rfqs/new" class="btn btn-warning fw-bold">
+            <i class="bi bi-plus-lg me-1"></i>New RFQ
+        </a>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="dvn-card">
+        <div class="dvn-table-wrap">
+            <table class="dvn-table">
+                <thead><tr><th>RFQ #</th><th>Title</th><th>Source</th><th>Status</th><th>Submitted</th><th>Age</th><th></th></tr></thead>
+                <tbody>
+                                        @foreach (var r in Model.RFQs)
+                    {
+                        <tr>
+                            <td><strong>@r.RFQNumber</strong></td>
+                            <td>@r.Title</td>
+                            <td><span class="badge bg-light text-dark">@r.Source</span></td>
+                            <td>
+                                <span class="dvn-badge-status @r.Status.ToLower().Replace("costinginprogress","in_progress").Replace("won","active").Replace("lost","red")">
+                                    @r.Status.Replace("CostingInProgress","Costing").Replace("NoBid","No Bid")
+                                </span>
+                            </td>
+                            <td>@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                            <td>@r.DaysInCurrentStatus days</td>
+                            <td><a href="/portal/rfqs/@r.RFQId" class="btn btn-sm btn-dvn-navy"><i class="bi bi-eye"></i></a></td>
+                        </tr>
+                    }                    @if (!Model.RFQs.Any()){<tr><td colspan="7" class="text-center py-4 text-muted">No RFQs submitted yet. <a href="/portal/rfqs/new">Submit your first RFQ →</a></td></tr>}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

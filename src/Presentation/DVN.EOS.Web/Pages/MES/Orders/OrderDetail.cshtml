@@ -1,0 +1,652 @@
+@page "/MES/Orders/{id:guid}"
+@model DVN.EOS.Web.Pages.MES.Orders.OrderDetailModel
+@{
+    ViewData["Title"] = $"Production Order {Model.Order?.PONumber}";
+    ViewData["ActiveMenu"] = "ProductionOrders";
+    var o = Model.Order;
+    var statusBadge = o?.Status switch {
+        "Pending"       => "secondary",
+        "Scheduled"     => "primary",
+        "InProgress"    => "info",
+        "OnHold"        => "warning",
+        "AwaitingQC"    => "warning",
+        "QCInProgress"  => "warning",
+        "QCPassed"      => "success",
+        "QCFailed"      => "danger",
+        "Completed"     => "success",
+        "Cancelled"     => "danger",
+        _               => "secondary"
+    };
+}
+
+@if (o is null)
+{
+    <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Production order not found.</div></div>
+    return;
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/MES/Orders">Production Orders</a> / @o.PONumber</div>
+        <h1 class="dvn-page-title">@o.PONumber</h1>
+        <div class="dvn-page-subtitle">
+            <span class="badge bg-@statusBadge">@o.Status.Replace("InProgress","In Progress").Replace("AwaitingQC","Awaiting QC").Replace("QCInProgress","QC In Progress").Replace("QCPassed","QC Passed").Replace("QCFailed","QC Failed")</span>
+            &nbsp; Qty: @o.Quantity &nbsp;|&nbsp; Priority: <strong>@o.Priority</strong>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="d-flex flex-wrap gap-2">
+
+        @* Schedule: Pending → Scheduled *@
+        @if (o.Status == "Pending")
+        {
+            <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('scheduleModal').classList.toggle('d-none')">
+                <i class="bi bi-calendar-check me-1"></i>Schedule
+            </button>
+        }
+
+        @* Release Hold *@
+        @if (o.Status == "OnHold")
+        {
+            <form method="post" asp-page-handler="ReleaseHold">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-play-circle me-1"></i>Release Hold</button>
+            </form>
+        }
+
+        @* QC Pass / Fail *@
+        @if (o.Status == "AwaitingQC" || o.Status == "QCInProgress")
+        {
+            <form method="post" asp-page-handler="QCPass">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <button type="submit" class="btn btn-success btn-sm"><i class="bi bi-patch-check me-1"></i>QC Pass</button>
+            </form>
+            <form method="post" asp-page-handler="QCFail">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <button type="submit" class="btn btn-outline-danger btn-sm">QC Fail</button>
+            </form>
+        }
+
+        @* Re-QC after failure *@
+        @if (o.Status == "QCFailed")
+        {
+            <form method="post" asp-page-handler="ResubmitQC">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <button type="submit" class="btn btn-warning btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Re-submit for QC</button>
+            </form>
+        }
+
+        @* Mark Complete *@
+        @if (o.Status == "QCPassed")
+        {
+            <form method="post" asp-page-handler="Complete">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <button type="submit" class="btn btn-dvn-primary btn-sm"><i class="bi bi-check-circle me-1"></i>Mark Complete</button>
+            </form>
+        }
+
+        @* Hold (for all active statuses) *@
+        @if (o.Status is not "Completed" and not "Cancelled" and not "OnHold")
+        {
+            <button class="btn btn-outline-warning btn-sm" onclick="document.getElementById('holdModal').classList.toggle('d-none')">
+                <i class="bi bi-pause-circle me-1"></i>Hold
+            </button>
+        }
+
+        @* Cancel *@
+        @if (o.Status is not "Completed" and not "Cancelled")
+        {
+            <form method="post" asp-page-handler="Cancel">
+                <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                <input type="hidden" name="reason" value="Cancelled by production manager" />
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        onclick="return confirm('Cancel this production order?')">
+                    <i class="bi bi-x-circle me-1"></i>Cancel
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
+@* Schedule Modal *@
+<div id="scheduleModal" class="d-none mb-3">
+    <div class="dvn-card" style="max-width:500px">
+        <h6 class="dvn-card-title mb-3"><i class="bi bi-calendar-check me-2"></i>Schedule Production Order</h6>
+        <form method="post" asp-page-handler="Schedule" class="row g-3">
+            <input type="hidden" name="id" value="@o.ProductionOrderId" />
+            <div class="col-md-6">
+                <label class="dvn-form-label">Start Date *</label>
+                <input type="date" name="targetStartDate" class="dvn-input" value="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">End Date *</label>
+                <input type="date" name="targetEndDate" class="dvn-input" value="@DateOnly.FromDateTime(DateTime.Today.AddDays(14)).ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-dvn-primary btn-sm">Confirm Schedule</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('scheduleModal').classList.add('d-none')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* Hold Modal *@
+<div id="holdModal" class="d-none mb-3">
+    <div class="dvn-card" style="max-width:500px">
+        <h6 class="dvn-card-title mb-3"><i class="bi bi-pause-circle me-2"></i>Place on Hold</h6>
+        <form method="post" asp-page-handler="Hold" class="row g-3">
+            <input type="hidden" name="id" value="@o.ProductionOrderId" />
+            <div class="col-12">
+                <label class="dvn-form-label">Reason *</label>
+                <input type="text" name="reason" class="dvn-input" placeholder="e.g. Awaiting metal supply" required />
+            </div>
+            <div class="col-12 d-flex gap-2">
+                <button type="submit" class="btn btn-warning btn-sm">Place on Hold</button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('holdModal').classList.add('d-none')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Status Flow Guide -->
+<div class="dvn-card mb-4 py-2 px-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center small">
+        <span class="text-muted fw-bold">Status Flow:</span>
+        @{
+            var flow = new[] { "Pending", "Scheduled", "In Progress", "Awaiting QC", "QC Passed", "Completed" };
+            var currentClean = o.Status.Replace("InProgress","In Progress").Replace("AwaitingQC","Awaiting QC").Replace("QCPassed","QC Passed");
+        }
+        @foreach (var (step, idx) in flow.Select((s, i) => (s, i)))
+        {
+            <span class="@(step == currentClean ? "fw-bold text-gold" : "text-muted")">@step</span>
+            @if (idx < flow.Length - 1) { <i class="bi bi-arrow-right text-muted"></i> }
+        }
+        @if (o.Status == "OnHold") { <span class="ms-2 badge bg-warning">⏸ On Hold</span> }
+        @if (o.Status == "QCFailed") { <span class="ms-2 badge bg-danger">✗ QC Failed — resubmit for rework</span> }
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Stats + Details -->
+    <div class="col-lg-4">
+        <div class="dvn-card mb-3">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-speedometer me-2"></i>Progress</h6></div>
+            <div class="text-center py-3">
+                <div style="font-size:2rem;font-weight:700;color:var(--dvn-gold)">@o.ProgressPercent.ToString("F0")%</div>
+                <div class="dvn-progress mx-4 my-2">
+                    <div class="dvn-progress-bar" style="width:@o.ProgressPercent%"></div>
+                </div>
+                <small class="text-muted">@o.CompletedStages / @o.TotalStages stages complete</small>
+            </div>
+        </div>
+
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-info-circle me-2"></i>Order Details</h6></div>
+            <table class="w-100 small px-1">
+                <tr><td class="text-muted py-1" style="width:45%">DVN Order</td>
+                    <td>
+                        @if (Model.DvnOrderId > 0)
+                        { <a href="/Commercial/DVNOrders/@Model.DvnOrderId">DVN-ORD-@Model.DvnOrderId.ToString("D6")</a> }
+                        else { <span class="text-muted">—</span> }
+                    </td></tr>
+                <tr><td class="text-muted py-1">Qty Ordered</td><td>@o.Quantity</td></tr>
+                <tr><td class="text-muted py-1">Qty Output</td><td class="fw-bold text-success">@o.OutputQuantity</td></tr>
+                <tr><td class="text-muted py-1">Qty Rejected</td><td class="@(o.RejectQuantity > 0 ? "text-danger" : "")">@o.RejectQuantity</td></tr>
+                <tr><td class="text-muted py-1">Target Start</td><td>@(o.TargetStartDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Target End</td><td>@(o.TargetEndDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Actual Start</td><td>@(o.ActualStartDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Est. Cost</td><td>@o.EstimatedCost.ToString("N2")</td></tr>
+                <tr><td class="text-muted py-1">Actual Cost</td>
+                    <td class="@(o.ActualCostToDate > o.EstimatedCost ? "text-danger fw-bold" : "")">@o.ActualCostToDate.ToString("N2")</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Right: Job Cards -->
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-list-check me-2"></i>Production Stages (Job Cards)</h6>
+            </div>
+            @if (!Model.JobCards.Any())
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-exclamation-circle d-block mb-2 fs-4 text-warning"></i>
+                    <div class="mb-2">No job cards found. The routing template is assigned but stages were not generated.</div>
+                    @if (o.Status is not "Completed" and not "Cancelled")
+                    {
+                        <form method="post" asp-page-handler="GenerateJobCards" class="d-inline">
+                            <input type="hidden" name="id" value="@o.ProductionOrderId" />
+                            <button type="submit" class="btn btn-dvn-primary btn-sm">
+                                <i class="bi bi-lightning-charge me-1"></i>Generate Job Cards from Routing
+                            </button>
+                        </form>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table" style="font-size:.88rem">
+                        <thead>
+                            <tr>
+                                <th style="width:35px">#</th>
+                                <th>Stage</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th style="width:45px">Out</th>
+                                <th style="width:40px">Rej</th>
+                                <th>Status</th>
+                                <th style="width:140px">Worker</th>
+                                <th style="width:160px">Comment</th>
+                                <th style="width:140px">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var jc in Model.JobCards.OrderBy(j => j.Sequence))
+                            {
+                                var jcBadge = jc.Status switch {
+                                    "Pending"    => "secondary",
+                                    "InProgress" => "info",
+                                    "Completed"  => "success",
+                                    "OnHold"     => "warning",
+                                    _            => "secondary"
+                                };
+                                var canEdit = o.Status is not "Cancelled" and not "Completed";
+                                <tr class="@(jc.Status == "InProgress" ? "table-active" : "")">
+                                    <td class="text-muted">@jc.Sequence</td>
+                                    <td>
+                                        <strong>@jc.StageName</strong>
+                                        @if (jc.IsQCCheckpoint)
+                                        { <span class="badge bg-warning text-dark ms-1" style="font-size:.6rem">QC</span> }
+                                    </td>
+                                    <td class="text-muted small">@(jc.ActualStart?.ToString("HH:mm dd/MM") ?? "—")</td>
+                                    <td class="text-muted small">@(jc.ActualEnd?.ToString("HH:mm dd/MM") ?? "—")</td>
+                                    <td>@jc.OutputQuantity</td>
+                                    <td class="@(jc.RejectQuantity > 0 ? "text-danger" : "text-muted")">@jc.RejectQuantity</td>
+                                    <td><span class="badge bg-@jcBadge">@jc.Status.Replace("InProgress","In Progress")</span></td>
+
+                                    @* Worker Name *@
+                                    <td>
+                                        @if (canEdit)
+                                        {
+                                            <input type="text"
+                                                   class="form-control form-control-sm worker-input"
+                                                   data-jcid="@jc.JobCardId"
+                                                   data-poid="@o.ProductionOrderId"
+                                                   placeholder="Worker name"
+                                                   value="@(jc.WorkerName ?? "")"
+                                                   maxlength="200" style="font-size:.78rem" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">@(jc.WorkerName ?? "—")</span>
+                                        }
+                                    </td>
+
+                                    @* Comment *@
+                                    <td>
+                                        @if (canEdit)
+                                        {
+                                            <input type="text"
+                                                   class="form-control form-control-sm comment-input"
+                                                   data-jcid="@jc.JobCardId"
+                                                   data-poid="@o.ProductionOrderId"
+                                                   placeholder="Comment"
+                                                   value="@(jc.Notes ?? "")"
+                                                   maxlength="500" style="font-size:.78rem" />
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">@(jc.Notes ?? "—")</span>
+                                        }
+                                    </td>
+
+                                    @* Action *@
+                                    <td>
+                                        @if (jc.Status == "Pending" && o.Status is not "Cancelled" and not "OnHold" and not "Completed")
+                                        {
+                                            <form method="post" asp-page-handler="StartJobCard">
+                                                <input type="hidden" name="jobCardId" value="@jc.JobCardId" />
+                                                <input type="hidden" name="productionOrderId" value="@o.ProductionOrderId" />
+                                                <button type="submit" class="btn btn-sm btn-outline-success w-100">
+                                                    <i class="bi bi-play-fill me-1"></i>Start
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (jc.Status == "InProgress")
+                                        {
+                                            @if (jc.IsQCCheckpoint && !jc.QCCheckpointPassed)
+                                            {
+                                                <form method="post" asp-page-handler="PassJobCardQC">
+                                                    <input type="hidden" name="jobCardId" value="@jc.JobCardId" />
+                                                    <input type="hidden" name="productionOrderId" value="@o.ProductionOrderId" />
+                                                    <button type="submit" class="btn btn-sm btn-warning w-100">
+                                                        <i class="bi bi-shield-check me-1"></i>Pass QC
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-dvn-primary w-100"
+                                                        onclick="openCompleteModal('@jc.JobCardId','@o.ProductionOrderId','@jc.StageName',@o.Quantity,@jc.RejectQuantity,'@Html.Raw((jc.WorkerName??string.Empty).Replace("'","\\'"))','@Html.Raw((jc.Notes??string.Empty).Replace("'","\\'"))','@Html.Raw((jc.Department??string.Empty).Replace("'","\\'"  ))')">
+                                                    <i class="bi bi-check2-all me-1"></i>Done
+                                                </button>
+                                            }
+                                        }
+                                        else if (jc.Status == "Completed")
+                                        {
+                                            <span class="text-success small"><i class="bi bi-check-circle-fill"></i> Done</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @* Hidden form for auto-saving worker/comment *@
+                    <form id="saveWorkerForm" method="post" asp-page-handler="SaveJobCardWorker" class="d-none">
+                        <input type="hidden" name="productionOrderId" id="swf_poid" />
+                        <input type="hidden" name="jobCardId" id="swf_jcid" />
+                        <input type="hidden" name="workerName" id="swf_worker" />
+                        <input type="hidden" name="comment" id="swf_comment" />
+                    </form>
+                </div>
+
+                <div class="px-3 py-2 small text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Complete stages in sequence → all done moves to <strong>Awaiting QC</strong> → <strong>QC Pass</strong> → <strong>Mark Complete</strong>.
+                    Stages marked <span class="badge bg-warning text-dark" style="font-size:.55rem">QC</span> require Pass QC before Done.
+                    Worker / Comment fields auto-save on blur.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@* ── Report Sections (show only when job cards exist) ── *@
+@if (Model.JobCards.Any())
+{
+    var completedCards = Model.JobCards.Where(j => j.Status == "Completed").ToList();
+
+    <div class="row g-4 mt-2 report-section">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-semibold mb-0"><i class="bi bi-bar-chart-line me-2 text-gold"></i>Production Reports — @o.PONumber</h5>
+                <button onclick="window.print()" class="btn btn-outline-secondary btn-sm no-print">
+                    <i class="bi bi-printer me-1"></i>Print Report
+                </button>
+            </div>
+
+            @* ── Overview KPI tiles ── *@
+            <div class="dvn-kpi-grid mb-3">
+                <div class="dvn-kpi blue">
+                    <div class="dvn-kpi-label">Total Issue Wt</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@completedCards.Sum(j => j.IssueWeightGrams).ToString("N3")<small class="text-muted fs-6">g</small></div>
+                    <div class="dvn-kpi-sub">@completedCards.Sum(j => j.IssueQuantity) pcs issued</div>
+                    <i class="bi bi-box-arrow-in-right dvn-kpi-icon"></i>
+                </div>
+                <div class="dvn-kpi green">
+                    <div class="dvn-kpi-label">QC OK Wt</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@completedCards.Sum(j => j.QCOkWeightGrams).ToString("N3")<small class="text-muted fs-6">g</small></div>
+                    <div class="dvn-kpi-sub">@completedCards.Sum(j => j.OutputQuantity) pcs passed</div>
+                    <i class="bi bi-patch-check dvn-kpi-icon"></i>
+                </div>
+                <div class="dvn-kpi red">
+                    <div class="dvn-kpi-label">QC Reject Wt</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@completedCards.Sum(j => j.QCRejectWeightGrams).ToString("N3")<small class="text-muted fs-6">g</small></div>
+                    <div class="dvn-kpi-sub">@completedCards.Sum(j => j.RejectQuantity) pcs rejected</div>
+                    <i class="bi bi-x-circle dvn-kpi-icon"></i>
+                </div>
+                <div class="dvn-kpi amber">
+                    <div class="dvn-kpi-label">Scrap + Dust</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@((completedCards.Sum(j => j.ScrapWeightGrams) + completedCards.Sum(j => j.DustWeightGrams)).ToString("N3"))<small class="text-muted fs-6">g</small></div>
+                    <div class="dvn-kpi-sub">Loss: @completedCards.Sum(j => j.LossWeightGrams).ToString("N3")g</div>
+                    <i class="bi bi-recycle dvn-kpi-icon"></i>
+                </div>
+                <div class="dvn-kpi gold">
+                    <div class="dvn-kpi-label">Stone In</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@completedCards.Sum(j => j.StoneWeightCarats).ToString("N3")<small class="text-muted fs-6">ct</small></div>
+                    <div class="dvn-kpi-sub">@completedCards.Sum(j => j.StoneQuantity) stones</div>
+                    <i class="bi bi-gem dvn-kpi-icon"></i>
+                </div>
+                <div class="dvn-kpi blue">
+                    <div class="dvn-kpi-label">Findings</div>
+                    <div class="dvn-kpi-value" style="font-size:1.3rem">@completedCards.Sum(j => j.FindingWeightGrams).ToString("N3")<small class="text-muted fs-6">g</small></div>
+                    <div class="dvn-kpi-sub">@completedCards.Sum(j => j.FindingQuantity) pcs</div>
+                    <i class="bi bi-tools dvn-kpi-icon"></i>
+                </div>
+            </div>
+
+            @* ── Detail Report Table ── *@
+            <div class="dvn-card">
+                <div class="dvn-card-header">
+                    <span class="dvn-card-title"><i class="bi bi-table me-2"></i>Stage-wise Production Detail</span>
+                    <span class="text-muted small">PO: @o.PONumber &nbsp;|&nbsp; @(o.TargetStartDate?.ToString("dd MMM yyyy") ?? "—") – @(o.TargetEndDate?.ToString("dd MMM yyyy") ?? "—")</span>
+                </div>
+                <div class="dvn-table-wrap" style="font-size:.8rem">
+                    <table class="dvn-table" style="min-width:1400px">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Stage</th>
+                                <th>Status</th>
+                                <th>Dept</th>
+                                <th>Receiver Name</th>
+                                <th>Issue Qt</th>
+                                <th>Issue Wt(g)</th>
+                                <th>Finding Qt</th>
+                                <th>Finding Wt(g)</th>
+                                <th>Stone Qt</th>
+                                <th>Stone Wt(ct)</th>
+                                <th>QC OK Qt</th>
+                                <th>QC OK Wt(g)</th>
+                                <th>QC Rej Qt</th>
+                                <th>QC Rej Wt(g)</th>
+                                <th>Scrap(g)</th>
+                                <th>Dust(g)</th>
+                                <th>Loss(g)</th>
+                                <th>Receive Date</th>
+                                <th>Comment</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var jc in Model.JobCards.OrderBy(j => j.Sequence))
+                            {
+                                var isComp = jc.Status == "Completed";
+                                <tr class="@(!isComp ? "text-muted" : "")">
+                                    <td>@jc.Sequence</td>
+                                    <td><strong>@jc.StageName</strong>@if(jc.IsQCCheckpoint){<text> <span class="badge bg-warning text-dark" style="font-size:.55rem">QC</span></text>}</td>
+                                    <td><span class="badge bg-@(isComp ? "success" : jc.Status == "InProgress" ? "info" : "secondary")" style="font-size:.7rem">@jc.Status.Replace("InProgress","In Progress")</span></td>
+                                    <td>@(jc.Department ?? "—")</td>
+                                    <td>@(jc.WorkerName ?? "—")</td>
+                                    <td class="text-end">@(isComp ? jc.IssueQuantity.ToString() : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.IssueWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.FindingQuantity.ToString() : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.FindingWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.StoneQuantity.ToString() : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.StoneWeightCarats.ToString("N3") : "—")</td>
+                                    <td class="text-end fw-bold @(isComp ? "text-success" : "")">@(isComp ? jc.OutputQuantity.ToString() : "—")</td>
+                                    <td class="text-end fw-bold @(isComp ? "text-success" : "")">@(isComp ? jc.QCOkWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end @(isComp && jc.RejectQuantity > 0 ? "text-danger" : "")">@(isComp ? jc.RejectQuantity.ToString() : "—")</td>
+                                    <td class="text-end @(isComp && jc.QCRejectWeightGrams > 0 ? "text-danger" : "")">@(isComp ? jc.QCRejectWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.ScrapWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end">@(isComp ? jc.DustWeightGrams.ToString("N3") : "—")</td>
+                                    <td class="text-end @(isComp && jc.LossWeightGrams > 0 ? "text-warning" : "")">@(isComp ? jc.LossWeightGrams.ToString("N3") : "—")</td>
+                                    <td>@(jc.ReceivedDate?.ToString("dd/MM/yy") ?? "—")</td>
+                                    <td class="text-muted" style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="@(jc.Notes ?? "")">@(jc.Notes ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        @if (completedCards.Any())
+                        {
+                            <tfoot class="fw-bold" style="border-top:2px solid var(--dvn-border);background:#f7f9fc">
+                                <tr>
+                                    <td colspan="5">TOTALS</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.IssueQuantity)</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.IssueWeightGrams).ToString("N3")</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.FindingQuantity)</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.FindingWeightGrams).ToString("N3")</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.StoneQuantity)</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.StoneWeightCarats).ToString("N3")</td>
+                                    <td class="text-end text-success">@completedCards.Sum(j => j.OutputQuantity)</td>
+                                    <td class="text-end text-success">@completedCards.Sum(j => j.QCOkWeightGrams).ToString("N3")</td>
+                                    <td class="text-end text-danger">@completedCards.Sum(j => j.RejectQuantity)</td>
+                                    <td class="text-end text-danger">@completedCards.Sum(j => j.QCRejectWeightGrams).ToString("N3")</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.ScrapWeightGrams).ToString("N3")</td>
+                                    <td class="text-end">@completedCards.Sum(j => j.DustWeightGrams).ToString("N3")</td>
+                                    <td class="text-end text-warning">@completedCards.Sum(j => j.LossWeightGrams).ToString("N3")</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ── Complete Stage Modal ── *@
+<div class="modal fade" id="completeModal" tabindex="-1" aria-labelledby="completeModalLabel">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header py-2">
+                <h6 class="modal-title" id="completeModalLabel"><i class="bi bi-check2-all me-2"></i>Complete Stage: <span id="cm_stageName" class="text-gold"></span></h6>
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="CompleteWithDetails">
+                <div class="modal-body">
+                    <input type="hidden" name="productionOrderId" id="cm_poid" />
+                    <input type="hidden" name="jobCardId" id="cm_jcid" />
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Receiver Name / Worker *</label>
+                            <input type="text" name="workerName" id="cm_worker" class="dvn-input" maxlength="200" placeholder="Who received this stage?" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Department</label>
+                            <input type="text" name="department" id="cm_dept" class="dvn-input" maxlength="100" placeholder="e.g. Casting, Polishing" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Receive Date</label>
+                            <input type="date" name="receivedDate" id="cm_recDate" class="dvn-input" />
+                        </div>
+
+                        <div class="col-12"><hr class="my-0" /><p class="text-muted small mb-0 mt-1">Material Issued</p></div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Issue Qt (pcs)</label>
+                            <input type="number" name="issueQuantity" id="cm_issueQt" class="dvn-input" value="0" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Issue Wt (g)</label>
+                            <input type="number" name="issueWeightGrams" id="cm_issueWt" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Finding Qt (pcs)</label>
+                            <input type="number" name="findingQuantity" id="cm_findQt" class="dvn-input" value="0" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Finding Wt (g)</label>
+                            <input type="number" name="findingWeightGrams" id="cm_findWt" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Stone Qt</label>
+                            <input type="number" name="stoneQuantity" id="cm_stoneQt" class="dvn-input" value="0" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Stone Wt (ct)</label>
+                            <input type="number" name="stoneWeightCarats" id="cm_stoneWt" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+
+                        <div class="col-12"><hr class="my-0" /><p class="text-muted small mb-0 mt-1">QC Output</p></div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">QC OK Qt (pcs) *</label>
+                            <input type="number" name="qcOkQuantity" id="cm_qcOkQt" class="dvn-input" value="0" min="0" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">QC OK Wt (g)</label>
+                            <input type="number" name="qcOkWeightGrams" id="cm_qcOkWt" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">QC Reject Qt (pcs)</label>
+                            <input type="number" name="qcRejectQuantity" id="cm_qcRejQt" class="dvn-input" value="0" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">QC Reject Wt (g)</label>
+                            <input type="number" name="qcRejectWeightGrams" id="cm_qcRejWt" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+
+                        <div class="col-12"><hr class="my-0" /><p class="text-muted small mb-0 mt-1">Losses</p></div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Scrap (g)</label>
+                            <input type="number" name="scrapWeightGrams" id="cm_scrap" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Dust (g)</label>
+                            <input type="number" name="dustWeightGrams" id="cm_dust" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Loss (g)</label>
+                            <input type="number" name="lossWeightGrams" id="cm_loss" class="dvn-input" value="0" min="0" step="0.001" />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="dvn-form-label">Comment</label>
+                            <input type="text" name="comment" id="cm_comment" class="dvn-input" maxlength="500" placeholder="Optional notes for this stage" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dvn-primary btn-sm"><i class="bi bi-check-circle me-1"></i>Mark Stage Done</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<style>
+    @@media print {
+        .dvn-navbar, .dvn-sidebar, .dvn-main > *:not(.report-section),
+        .no-print, .dvn-page-header { display: none !important; }
+        .dvn-main { margin-left: 0 !important; }
+        .report-section { display: block !important; }
+    }
+</style>
+<script>
+function openCompleteModal(jcId, poId, stageName, qcOkQt, qcRejQt, worker, comment, dept) {
+    document.getElementById('cm_jcid').value = jcId;
+    document.getElementById('cm_poid').value = poId;
+    document.getElementById('cm_stageName').textContent = stageName;
+    document.getElementById('cm_qcOkQt').value = qcOkQt || 0;
+    document.getElementById('cm_qcRejQt').value = qcRejQt || 0;
+    document.getElementById('cm_worker').value = worker || '';
+    document.getElementById('cm_comment').value = comment || '';
+    document.getElementById('cm_dept').value = dept || '';
+    document.getElementById('cm_recDate').value = new Date().toISOString().split('T')[0];
+    new bootstrap.Modal(document.getElementById('completeModal')).show();
+}
+
+document.querySelectorAll('.worker-input, .comment-input').forEach(function(input) {
+    var original = input.value;
+    input.addEventListener('blur', function() {
+        if (input.value === original) return;
+        original = input.value;
+        var row = input.closest('tr');
+        var jcid = input.dataset.jcid;
+        var poid = input.dataset.poid;
+        var workerInput = row.querySelector('.worker-input');
+        var commentInput = row.querySelector('.comment-input');
+        document.getElementById('swf_poid').value = poid;
+        document.getElementById('swf_jcid').value = jcid;
+        document.getElementById('swf_worker').value = workerInput ? workerInput.value : '';
+        document.getElementById('swf_comment').value = commentInput ? commentInput.value : '';
+        document.getElementById('saveWorkerForm').submit();
+    });
+});
+</script>
+}

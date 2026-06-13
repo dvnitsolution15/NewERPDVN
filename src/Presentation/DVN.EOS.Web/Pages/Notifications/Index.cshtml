@@ -1,0 +1,33 @@
+﻿@page "/notifications"
+@model DVN.EOS.Web.Pages.Notifications.IndexModel
+@{ ViewData["Title"] = "Notifications"; }
+<div class="dvn-page-header">
+    <div><h1 class="dvn-page-title">Notifications</h1><div class="dvn-page-subtitle">@Model.UnreadCount unread</div></div>
+    @if (Model.UnreadCount > 0) {
+        <form method="post" asp-page-handler="MarkAll"><button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check-all me-1"></i>Mark All Read</button></form>
+    }
+</div>
+@if (!Model.Notifications.Any()) {
+    <div class="dvn-card text-center py-5"><i class="bi bi-bell-slash fs-1 text-muted d-block mb-3"></i><h5>No Notifications</h5><p class="text-muted">You are all caught up!</p></div>
+}
+else {
+    <div class="dvn-card">
+        @foreach (var n in Model.Notifications) {
+            <div class="d-flex align-items-start gap-3 p-3 border-bottom @(n.IsRead ? "" : "bg-light")">
+                <div class="@(n.IsRead ? "text-muted" : "text-gold")" style="font-size:1.5rem"><i class="bi bi-bell"></i></div>
+                <div class="flex-grow-1">
+                    <div class="fw-bold small @(n.IsRead ? "text-muted" : "")">@n.Title</div>
+                    <div class="small text-muted">@n.Body</div>
+                    <div class="small text-muted mt-1">@n.CreatedAt.ToString("dd MMM yyyy HH:mm")</div>
+                </div>
+                @if (!n.IsRead) {
+                    <form method="post" asp-page-handler="MarkRead">
+                        <input type="hidden" name="id" value="@n.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+                    </form>
+                }
+                @if (n.ActionUrl is not null) { <a href="@n.ActionUrl" class="btn btn-sm btn-dvn-navy">View</a> }
+            </div>
+        }
+    </div>
+}

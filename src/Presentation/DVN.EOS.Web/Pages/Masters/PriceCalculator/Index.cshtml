@@ -1,0 +1,774 @@
+@page "/Masters/PriceCalculator"
+@model DVN.EOS.Web.Pages.Masters.PriceCalculator.IndexModel
+@using global::System.Text.Json
+@{
+    ViewData["Title"] = "Price Calculator Master";
+    ViewData["ActiveMenu"] = "MasterPriceCalc";
+
+    var cfgJson = JsonSerializer.Serialize(new {
+        goldRate   = Model.Config.GoldRate24KPerGram,
+        silverRate = Model.Config.SilverRatePerGram,
+        usdRate    = Model.Config.UsdRateINR,
+        audRate    = Model.Config.AudRateINR,
+        laborLoss  = Model.Config.LaborLossPct
+    });
+
+    var matsJson = JsonSerializer.Serialize(Model.Materials.Select(m => new {
+        id           = m.Id,
+        materialType = m.MaterialType,
+        materialName = m.MaterialName,
+        karatLabel   = m.KaratLabel,
+        karatFactor  = m.KaratFactor,
+        useGoldRate  = m.UseGoldRate,
+        fixedRate    = m.FixedRatePerGram,
+        prodLossPct  = m.ProductionLossPct
+    }));
+
+    var laborJson = JsonSerializer.Serialize(
+        Model.LaborRates.ToDictionary(
+            r => r.MaterialType + "_" + r.KaratLabel,
+            r => new { qty3=r.LaborQty3, qty6=r.LaborQty6, qty15=r.LaborQty15,
+                        qty30=r.LaborQty30, qty60=r.LaborQty60, qty120=r.LaborQty120, qty240=r.LaborQty240 }));
+
+    // Pre-compute non-gold materials for inline form indexing
+    var nonGoldMats = Model.Materials.Where(m => !m.UseGoldRate).ToList();
+
+    // Pre-compute labor rows
+    var laborRows = Model.Materials
+        .Select(m => (Mat: m, Lr: Model.LaborRates.FirstOrDefault(r => r.MaterialType == m.MaterialType && r.KaratLabel == m.KaratLabel)))
+        .Where(x => x.Lr is not null)
+        .Select((x, i) => (Mat: x.Mat, Lr: x.Lr!, Idx: i))
+        .ToList();
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Masters / Price Calculator</div>
+        <h1 class="dvn-page-title">Price Calculator Master</h1>
+        <div class="dvn-page-subtitle">Configure gold rates, material rates, production loss &amp; labor matrix</div>
+    </div>
+    <div>
+        <a href="/Masters/PriceCalculator" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-clockwise me-1"></i>Reload
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="dvn-alert dvn-alert-success mb-3"><i class="bi bi-check-circle"></i><div>@ok</div></div> }
+@if (TempData["Error"]   is string er) { <div class="dvn-alert dvn-alert-critical mb-3"><i class="bi bi-x-circle"></i><div>@er</div></div> }
+
+<!-- ── Live Gold Rate Ticker ─────────────────────────────────────────── -->
+<div class="dvn-card mb-3 p-3">
+    <div class="d-flex gap-4 align-items-center flex-wrap">
+        <div>
+            <div class="text-muted small mb-1">Live 24K Gold — India MCX (est.)</div>
+            <div class="d-flex align-items-baseline gap-2">
+                <strong class="fs-4 text-warning" id="liveGoldInr">—</strong>
+                <span class="text-muted small">₹ / gram</span>
+            </div>
+            <div class="text-muted" style="font-size:11px">Spot price × USD/INR × 1.155 (12.5% import + 3% GST)</div>
+        </div>
+        <div class="vr d-none d-md-block"></div>
+        <div>
+            <div class="text-muted small mb-1">Gold + 18% Landing Charges</div>
+            <div class="d-flex align-items-baseline gap-2">
+                <strong class="fs-4 text-danger" id="liveGoldInrGst">—</strong>
+                <span class="text-muted small">₹ / gram</span>
+            </div>
+            <div class="text-muted" style="font-size:11px">MCX est. × 1.18</div>
+        </div>
+        <div class="vr d-none d-md-block"></div>
+        <div>
+            <div class="text-muted small mb-1">Live 999 Silver — India (est.)</div>
+            <div class="d-flex align-items-baseline gap-2">
+                <strong class="fs-4" style="color:#adb5bd" id="liveSilverInr">—</strong>
+                <span class="text-muted small">₹ / gram</span>
+            </div>
+            <div class="text-muted" style="font-size:11px">Spot × USD/INR × 1.133 (10% import + 3% GST)</div>
+        </div>
+        <div>
+            <div class="text-muted small mb-1">Silver + 18% Landing Charges</div>
+            <div class="d-flex align-items-baseline gap-2">
+                <strong class="fs-4 text-primary" id="liveSilverInrLanding">—</strong>
+                <span class="text-muted small">₹ / gram</span>
+            </div>
+            <div class="text-muted" style="font-size:11px">Silver est. × 1.18</div>
+        </div>
+        <div class="vr d-none d-md-block"></div>
+        <div>
+            <div class="text-muted small mb-1">Gold Spot (USD/oz)</div>
+            <strong id="liveSpotUsd" class="text-info">—</strong>
+        </div>
+        <div>
+            <div class="text-muted small mb-1">USD/INR Used</div>
+            <strong id="liveUsdRate" class="text-secondary">@Model.Config.UsdRateINR</strong>
+        </div>
+        <div>
+            <span class="badge bg-secondary" id="goldApiStatus">Fetching…</span>
+            <div class="text-muted" style="font-size:11px" id="goldApiTime"></div>
+        </div>
+        <div class="ms-auto d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-warning btn-sm" onclick="loadGoldPrice()">
+                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="applyLiveRate()">
+                <i class="bi bi-lightning-fill me-1"></i>Apply to Settings
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ── Global Settings ───────────────────────────────────────────────── -->
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header">
+        <h6 class="dvn-card-title"><i class="bi bi-gear me-2"></i>Global Settings</h6>
+    </div>
+    <form method="post" asp-page-handler="SaveSettings" class="p-3">
+        <!-- Gold row -->
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-warning text-dark" style="min-width:54px"><i class="bi bi-circle-fill me-1" style="font-size:8px"></i>Gold</span>
+            <hr class="flex-grow-1 my-0" />
+        </div>
+        <div class="row g-3 align-items-end mb-4">
+            <div class="col-md-2">
+                <label class="dvn-form-label">Gold 24K / gram (₹)</label>
+                <input asp-for="GoldRate" id="settingsGoldRate" type="number" class="dvn-input" step="0.01" required />
+            </div>
+            <div class="col-md-2">
+                <label class="dvn-form-label">USD / ₹</label>
+                <input asp-for="UsdRate" type="number" class="dvn-input" step="0.01" required />
+            </div>
+            <div class="col-md-2">
+                <label class="dvn-form-label">AUD / ₹</label>
+                <input asp-for="AudRate" type="number" class="dvn-input" step="0.01" required />
+            </div>
+            <div class="col-md-2">
+                <label class="dvn-form-label">Labor Loss %</label>
+                <input asp-for="LaborLoss" type="number" class="dvn-input" step="0.1" min="0" max="100" required />
+                <small class="text-muted">Overhead on making charge</small>
+            </div>
+            <div class="col-md-2">
+                <label class="dvn-form-label">Metal Loss % (legacy)</label>
+                <input asp-for="MetalLoss" type="number" class="dvn-input" step="0.1" min="0" max="20" required />
+                <small class="text-muted">Use per-material loss below</small>
+            </div>
+        </div>
+        <!-- Silver row -->
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-secondary" style="min-width:54px"><i class="bi bi-circle-fill me-1" style="font-size:8px"></i>Silver</span>
+            <hr class="flex-grow-1 my-0" />
+        </div>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-2">
+                <label class="dvn-form-label">Silver 999 / gram (₹)</label>
+                <input asp-for="SilverRate" id="settingsSilverRate" type="number" class="dvn-input" step="0.01" required />
+            </div>
+            <div class="col-md-8"></div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-dvn-primary w-100">
+                    <i class="bi bi-save me-1"></i>Save Settings
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- ── Material Rates per Gram ───────────────────────────────────────── -->
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h6 class="dvn-card-title mb-0"><i class="bi bi-brilliance me-2"></i>Material Rates per Gram &amp; Production Loss</h6>
+            <small class="text-muted">Gold = 24K × karat factor (computed). Others = fixed rate. Production loss applies to pure metal rate.</small>
+        </div>
+        <button type="button" class="btn btn-dvn-primary btn-sm" onclick="openMatModal(0)">
+            <i class="bi bi-plus-lg me-1"></i>Add Material
+        </button>
+    </div>
+
+    <!-- Invisible form for Save All (inputs below use form="matRatesForm") -->
+    <form id="matRatesForm" method="post" asp-page-handler="SaveMaterialRates"></form>
+
+    <div style="overflow-x:auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+                <tr class="table-light">
+                    <th>Material</th>
+                    <th>Karat / Grade</th>
+                    <th class="text-center">Karat Factor</th>
+                    <th class="text-center">Rate Source</th>
+                    <th class="text-center" style="min-width:150px">Rate / gram (₹)</th>
+                    <th class="text-center" style="min-width:130px">Prod. Loss %
+                        <i class="bi bi-info-circle text-muted" title="Loss applied to pure 24K gold (for GOLD/GF) or base silver rate. Loss ₹/g = PureRate × Loss%"></i>
+                    </th>
+                    <th class="text-center" style="min-width:90px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @{
+                int matIdx = 0;
+                string? prevMatType = null;
+            }
+            @foreach (var mat in Model.Materials)
+            {
+                var fIdx = nonGoldMats.IndexOf(mat);
+                if (prevMatType != mat.MaterialType)
+                {
+                    <tr class="table-secondary">
+                        <td colspan="7" class="fw-bold small py-1">
+                            <i class="bi bi-gem me-1"></i>@mat.MaterialType.Replace("_", " ")
+                        </td>
+                    </tr>
+                    prevMatType = mat.MaterialType;
+                }
+                <tr>
+                    <td>
+                        <span class="badge @(mat.MaterialType=="GOLD"?"bg-warning text-dark":mat.MaterialType=="GOLD_FILLED"?"bg-info text-dark":mat.MaterialType=="SILVER"?"bg-secondary":"bg-primary") me-1">
+                            @mat.MaterialType.Replace("_"," ")
+                        </span>
+                        @mat.MaterialName
+                    </td>
+                    <td><strong>@mat.KaratLabel</strong></td>
+                    <td class="text-center text-muted">@mat.KaratFactor.ToString("0.######")</td>
+                    <td class="text-center">
+                        @if (mat.UseGoldRate) { <span class="badge bg-warning text-dark">24K × Factor</span> }
+                        else                  { <span class="badge bg-success">Fixed</span> }
+                    </td>
+                    <td class="text-center">
+                        <input type="hidden" form="matRatesForm" name="MaterialRates[@matIdx].Id" value="@mat.Id" />
+                        @if (mat.UseGoldRate)
+                        {
+                            <span class="fw-bold text-warning computed-gold-rate" data-factor="@mat.KaratFactor">—</span>
+                            <input type="hidden" form="matRatesForm" name="MaterialRates[@matIdx].FixedRatePerGram" value="@mat.FixedRatePerGram" />
+                        }
+                        else
+                        {
+                            <input type="number" form="matRatesForm" name="MaterialRates[@matIdx].FixedRatePerGram"
+                                   value="@mat.FixedRatePerGram" step="0.01" min="0"
+                                   class="form-control form-control-sm text-center fw-bold"
+                                   style="max-width:130px;margin:auto" />
+                        }
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex align-items-center justify-content-center gap-1">
+                            <input type="number" form="matRatesForm" name="MaterialRates[@matIdx].ProductionLossPct"
+                                   value="@mat.ProductionLossPct" step="0.1" min="0" max="20"
+                                   class="form-control form-control-sm text-center"
+                                   style="max-width:90px" />
+                            <span class="text-muted small">%</span>
+                        </div>
+                        <div class="text-muted" style="font-size:10px">
+                            @if (mat.UseGoldRate)
+                            { <span>Loss on 24K rate</span> }
+                            else
+                            { <span>Loss on base rate</span> }
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1"
+                                    title="Edit" onclick="openMatModal(@mat.Id, '@mat.MaterialType', '@mat.MaterialName', '@mat.KaratLabel', @mat.KaratFactor.ToString("0.######"), @(mat.UseGoldRate?"true":"false"), @mat.FixedRatePerGram, @mat.ProductionLossPct, @mat.SortOrder)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-info btn-sm py-0 px-1"
+                                    title="Duplicate row" onclick="dupMatModal('@mat.MaterialType', '@mat.MaterialName (Copy)', '@mat.KaratLabel', @mat.KaratFactor.ToString("0.######"), @(mat.UseGoldRate?"true":"false"), @mat.FixedRatePerGram, @mat.ProductionLossPct, @mat.SortOrder)">
+                                <i class="bi bi-copy"></i>
+                            </button>
+                            <form method="post" asp-page-handler="DeleteMaterial" asp-route-id="@mat.Id" style="display:inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1"
+                                        title="Delete" onclick="return confirm('Delete @mat.MaterialName (@mat.KaratLabel)?')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                matIdx++;
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="p-3 border-top d-flex align-items-center gap-3">
+        <button type="submit" form="matRatesForm" class="btn btn-dvn-primary">
+            <i class="bi bi-save me-1"></i>Save All Rates
+        </button>
+        <small class="text-muted">Saves fixed rates and production loss % for all materials at once.</small>
+    </div>
+</div>
+
+<!-- ── Labor Rate Matrix ─────────────────────────────────────────────── -->
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h6 class="dvn-card-title mb-0"><i class="bi bi-table me-2"></i>Labor Rate Matrix — Per Gram (₹)</h6>
+            <small class="text-muted">Making charge per gram at each quantity tier. Labor Loss % overhead is added during price calculation.</small>
+        </div>
+        <button type="button" class="btn btn-dvn-primary btn-sm" onclick="openLabModal(0)">
+            <i class="bi bi-plus-lg me-1"></i>Add Labor Rate
+        </button>
+    </div>
+
+    <form id="laborMatrixForm" method="post" asp-page-handler="SaveLaborMatrix"></form>
+
+    <div style="overflow-x:auto">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+                <tr class="table-light">
+                    <th>Material</th><th>Karat</th>
+                    <th class="text-center" style="min-width:85px">3 Pcs</th>
+                    <th class="text-center" style="min-width:85px">6 Pcs</th>
+                    <th class="text-center" style="min-width:85px">15 Pcs</th>
+                    <th class="text-center" style="min-width:85px">30 Pcs</th>
+                    <th class="text-center" style="min-width:85px">60 Pcs</th>
+                    <th class="text-center" style="min-width:85px">120 Pcs</th>
+                    <th class="text-center" style="min-width:85px">240 Pcs</th>
+                    <th class="text-center" style="min-width:80px">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @{
+                string? prevLabType = null;
+            }
+            @foreach (var row in laborRows)
+            {
+                if (prevLabType != row.Mat.MaterialType)
+                {
+                    <tr class="table-secondary">
+                        <td colspan="10" class="fw-bold small py-1">
+                            <i class="bi bi-gem me-1"></i>@row.Mat.MaterialType.Replace("_", " ")
+                        </td>
+                    </tr>
+                    prevLabType = row.Mat.MaterialType;
+                }
+                <tr>
+                    <td class="text-muted small">@row.Mat.MaterialName</td>
+                    <td><strong>@row.Mat.KaratLabel</strong></td>
+                    <input type="hidden" form="laborMatrixForm" name="LaborMatrix[@row.Idx].Id"           value="@row.Lr.Id" />
+                    <input type="hidden" form="laborMatrixForm" name="LaborMatrix[@row.Idx].MaterialType" value="@row.Mat.MaterialType" />
+                    <input type="hidden" form="laborMatrixForm" name="LaborMatrix[@row.Idx].KaratLabel"   value="@row.Mat.KaratLabel" />
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty3"   value="@row.Lr.LaborQty3"   step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty6"   value="@row.Lr.LaborQty6"   step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty15"  value="@row.Lr.LaborQty15"  step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty30"  value="@row.Lr.LaborQty30"  step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty60"  value="@row.Lr.LaborQty60"  step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty120" value="@row.Lr.LaborQty120" step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center"><input type="number" form="laborMatrixForm" name="LaborMatrix[@row.Idx].LaborQty240" value="@row.Lr.LaborQty240" step="0.01" min="0" class="form-control form-control-sm text-center" style="min-width:80px" /></td>
+                    <td class="text-center">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1"
+                                    title="Edit" onclick="openLabModal(@row.Lr.Id, '@row.Mat.MaterialType', '@row.Mat.KaratLabel', @row.Lr.LaborQty3, @row.Lr.LaborQty6, @row.Lr.LaborQty15, @row.Lr.LaborQty30, @row.Lr.LaborQty60, @row.Lr.LaborQty120, @row.Lr.LaborQty240)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1"
+                                    title="Duplicate row" onclick="duplicateLabRow('@row.Mat.MaterialType', @row.Lr.LaborQty3, @row.Lr.LaborQty6, @row.Lr.LaborQty15, @row.Lr.LaborQty30, @row.Lr.LaborQty60, @row.Lr.LaborQty120, @row.Lr.LaborQty240)">
+                                <i class="bi bi-copy"></i>
+                            </button>
+                            <form method="post" asp-page-handler="DeleteLaborRate" asp-route-id="@row.Lr.Id" style="display:inline">
+                                <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1"
+                                        title="Delete" onclick="return confirm('Delete labor rate for @row.Mat.KaratLabel?')">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="p-3 border-top">
+        <button type="submit" form="laborMatrixForm" class="btn btn-dvn-primary">
+            <i class="bi bi-save me-1"></i>Save All Labor Rates
+        </button>
+    </div>
+</div>
+
+<!-- ── Price Preview Matrix ───────────────────────────────────────────── -->
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header d-flex gap-3 align-items-center flex-wrap">
+        <h6 class="dvn-card-title mb-0"><i class="bi bi-calculator me-2"></i>Price Preview Matrix (Per Piece)</h6>
+        <div class="d-flex gap-2 align-items-center ms-auto">
+            <label class="dvn-form-label mb-0 fw-normal">Weight:</label>
+            <input type="number" id="previewWeight" value="1" step="0.1" min="0.1"
+                   class="form-control form-control-sm" style="width:90px" />
+            <span class="text-muted">g</span>
+            <button type="button" class="btn btn-sm btn-dvn-primary" onclick="generatePreview()">
+                <i class="bi bi-play-fill me-1"></i>Calculate
+            </button>
+        </div>
+    </div>
+    <div class="p-3">
+        <p class="text-muted small mb-3">
+            <code>Price = (MetalRate + LaborRate×(1+LaborLoss%) + PureMetalRate×ProdLoss%) × Weight</code><br>
+            <span class="text-muted" style="font-size:11px">PureMetalRate = 24K gold rate (for GOLD/GF) | base rate (for SILVER/VERMEIL)</span>
+        </p>
+        <div class="d-flex gap-3 align-items-center mb-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <label class="dvn-form-label mb-0 fw-normal" style="font-size:12px">USD → ₹</label>
+                <input type="number" id="previewUsdRate" value="@Model.Config.UsdRateINR" step="0.01" min="0.01"
+                       class="form-control form-control-sm" style="width:90px" />
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <label class="dvn-form-label mb-0 fw-normal" style="font-size:12px">AUD → ₹</label>
+                <input type="number" id="previewAudRate" value="@Model.Config.AudRateINR" step="0.01" min="0.01"
+                       class="form-control form-control-sm" style="width:90px" />
+            </div>
+            <span class="text-muted" style="font-size:11px">Used to convert ₹ → $ USD / A$ AUD columns in this matrix only (independent of Global Settings — adjust to preview different conversion scenarios)</span>
+        </div>
+        <ul class="nav nav-tabs mb-3" id="previewTabs">
+            <li class="nav-item"><button type="button" class="nav-link active" onclick="switchCurrency('INR',this)">₹ INR</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchCurrency('USD',this)">$ USD</button></li>
+            <li class="nav-item"><button type="button" class="nav-link" onclick="switchCurrency('AUD',this)">A$ AUD</button></li>
+        </ul>
+        <div style="overflow-x:auto">
+            <table class="table table-sm table-bordered" id="previewTable">
+                <thead>
+                    <tr class="table-dark">
+                        <th>Material</th><th>Karat</th>
+                        <th class="text-center">3 Pcs</th><th class="text-center">6 Pcs</th>
+                        <th class="text-center">15 Pcs</th><th class="text-center">30 Pcs</th>
+                        <th class="text-center">60 Pcs</th><th class="text-center">120 Pcs</th>
+                        <th class="text-center">240 Pcs</th>
+                    </tr>
+                </thead>
+                <tbody id="previewBody">
+                    <tr><td colspan="9" class="text-center text-muted py-4">Click "Calculate" to generate the price matrix</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Material Add/Edit Modal ════════════════════════════════════════ -->
+<div class="modal fade" id="matModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="SaveMaterial">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="matModalTitle">Add Material</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="MatForm.Id" id="matFormId" value="0" />
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Material Type *</label>
+                            <select name="MatForm.MaterialType" id="matFormType" class="dvn-input" required onchange="onMatTypeChange(this)">
+                                <option value="GOLD">GOLD</option>
+                                <option value="GOLD_FILLED">GOLD FILLED</option>
+                                <option value="SILVER">SILVER</option>
+                                <option value="SILVER_VERMEIL">SILVER VERMEIL</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Material Name *</label>
+                            <input type="text" name="MatForm.MaterialName" id="matFormName" class="dvn-input" required maxlength="100" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Karat / Grade Label *</label>
+                            <input type="text" name="MatForm.KaratLabel" id="matFormKarat" class="dvn-input" required maxlength="20" placeholder="e.g. 18K, 925, GF10/14K" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Karat Factor</label>
+                            <input type="number" name="MatForm.KaratFactor" id="matFormFactor" class="dvn-input" step="0.000001" min="0" max="1" placeholder="0.75 for 18K" />
+                            <small class="text-muted">karat/24 for gold, else 1</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Use Gold Rate?</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="MatForm.UseGoldRate" id="matFormUseGold" value="true" />
+                                <label class="form-check-label" for="matFormUseGold">Yes (Gold rows)</label>
+                            </div>
+                            <input type="hidden" name="MatForm.UseGoldRate" value="false" />
+                        </div>
+                        <div class="col-md-3" id="fixedRateGroup">
+                            <label class="dvn-form-label">Fixed Rate / gram (₹)</label>
+                            <input type="number" name="MatForm.FixedRatePerGram" id="matFormFixed" class="dvn-input" step="0.01" min="0" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Production Loss %</label>
+                            <input type="number" name="MatForm.ProductionLossPct" id="matFormProdLoss" class="dvn-input" step="0.1" min="0" max="20" value="3" />
+                            <small class="text-muted">Applied to pure metal rate</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="dvn-form-label">Sort Order</label>
+                            <input type="number" name="MatForm.SortOrder" id="matFormSort" class="dvn-input" min="0" value="99" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-save me-1"></i>Save Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ Labor Rate Add/Edit Modal ══════════════════════════════════════ -->
+<div class="modal fade" id="labModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <form method="post" asp-page-handler="SaveLaborRate">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="labModalTitle">Add Labor Rate</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="LabForm.Id" id="labFormId" value="0" />
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Material Type *</label>
+                            <select name="LabForm.MaterialType" id="labFormType" class="dvn-input" required onchange="populateLabKaratOptions(this.value)">
+                                <option value="GOLD">GOLD</option>
+                                <option value="GOLD_FILLED">GOLD FILLED</option>
+                                <option value="SILVER">SILVER</option>
+                                <option value="SILVER_VERMEIL">SILVER VERMEIL</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Karat / Grade Label *</label>
+                            <select name="LabForm.KaratLabel" id="labFormKarat" class="dvn-input" required></select>
+                            <div class="form-text" style="font-size:11px">Must match an existing material's Karat/Grade label so labor rates appear in the matrix.</div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-center">3 Pcs</th><th class="text-center">6 Pcs</th>
+                                    <th class="text-center">15 Pcs</th><th class="text-center">30 Pcs</th>
+                                    <th class="text-center">60 Pcs</th><th class="text-center">120 Pcs</th>
+                                    <th class="text-center">240 Pcs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="number" name="LabForm.LaborQty3"   id="labQ3"   class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty6"   id="labQ6"   class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty15"  id="labQ15"  class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty30"  id="labQ30"  class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty60"  id="labQ60"  class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty120" id="labQ120" class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                    <td><input type="number" name="LabForm.LaborQty240" id="labQ240" class="form-control form-control-sm text-center" step="0.01" min="0" /></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-save me-1"></i>Save Labor Rate</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const calcCfg   = @Html.Raw(cfgJson);
+const calcMats  = @Html.Raw(matsJson);
+const calcLabor = @Html.Raw(laborJson);
+const qtys      = [3,6,15,30,60,120,240];
+const qkeys     = ['qty3','qty6','qty15','qty30','qty60','qty120','qty240'];
+let activeCurrency  = 'INR';
+let liveGoldRate    = null;
+let liveSilverRate  = null;
+
+// ── Live gold price (India MCX estimate) ────────────────────────────
+async function loadGoldPrice() {
+    document.getElementById('goldApiStatus').className = 'badge bg-secondary';
+    document.getElementById('goldApiStatus').textContent = 'Fetching…';
+    // Always use the saved DB rate — do NOT read from the form input so that
+    // typing in Global Settings does not shift the live ticker.
+    const usdRate = calcCfg.usdRate;
+    document.getElementById('liveUsdRate').textContent = usdRate;
+
+    let spotGoldUsd = null, spotSilverUsd = null;
+
+    // Gold — primary: metals.live individual endpoint
+    try {
+        const r = await fetch('https://api.metals.live/v1/spot/gold', {signal: AbortSignal.timeout(6000)});
+        const d = await r.json();
+        spotGoldUsd = Array.isArray(d) ? (d[0].gold ?? d[0].price) : (d.gold ?? d.price);
+    } catch(_) {}
+    if (!spotGoldUsd) {
+        try {
+            const r = await fetch('https://api.gold-api.com/price/XAU', {signal: AbortSignal.timeout(6000)});
+            const d = await r.json();
+            spotGoldUsd = d.price;
+        } catch(e) {
+            document.getElementById('liveGoldInr').textContent = 'API Error';
+            document.getElementById('goldApiStatus').className = 'badge bg-danger';
+            document.getElementById('goldApiStatus').textContent = 'Failed';
+            return;
+        }
+    }
+
+    // Silver — independent fetch; gold already loaded above regardless of outcome
+    try {
+        const r = await fetch('https://api.metals.live/v1/spot/silver', {signal: AbortSignal.timeout(6000)});
+        const d = await r.json();
+        spotSilverUsd = Array.isArray(d) ? (d[0].silver ?? d[0].price) : (d.silver ?? d.price);
+    } catch(_) {}
+    if (!spotSilverUsd) {
+        try {
+            const r = await fetch('https://api.gold-api.com/price/XAG', {signal: AbortSignal.timeout(6000)});
+            const d = await r.json();
+            spotSilverUsd = d.price;
+        } catch(_) {}
+    }
+
+    // Gold: India MCX = spot(USD/oz) ÷ 31.1035 × USD/INR × 1.155 (12.5% import + 3% GST)
+    liveGoldRate = Math.round((spotGoldUsd / 31.1035) * usdRate * 1.155);
+    const liveGoldLanding = Math.round(liveGoldRate * 1.18);
+    document.getElementById('liveSpotUsd').textContent    = '$' + spotGoldUsd.toFixed(2);
+    document.getElementById('liveGoldInr').textContent    = '₹' + liveGoldRate.toLocaleString('en-IN');
+    document.getElementById('liveGoldInrGst').textContent = '₹' + liveGoldLanding.toLocaleString('en-IN');
+
+    // Silver: Mumbai MCX est. = spot(USD/oz) ÷ 31.1035 × USD/INR × 1.133 (10% import + 3% GST)
+    if (spotSilverUsd) {
+        liveSilverRate = Math.round((spotSilverUsd / 31.1035) * usdRate * 1.133);
+        const silverLanding = Math.round(liveSilverRate * 1.18);
+        document.getElementById('liveSilverInr').textContent        = '₹' + liveSilverRate.toLocaleString('en-IN');
+        document.getElementById('liveSilverInrLanding').textContent = '₹' + silverLanding.toLocaleString('en-IN');
+    }
+
+    document.getElementById('goldApiStatus').className  = 'badge bg-success';
+    document.getElementById('goldApiStatus').textContent = 'Live ✓';
+    document.getElementById('goldApiTime').textContent   = new Date().toLocaleTimeString('en-IN');
+}
+
+function applyLiveRate() {
+    if (!liveGoldRate) { alert('Live rate not loaded. Click Refresh first.'); return; }
+    document.getElementById('settingsGoldRate').value = liveGoldRate;
+    updateGoldRateCells(liveGoldRate);
+    if (liveSilverRate) {
+        document.getElementById('settingsSilverRate').value = liveSilverRate;
+    }
+}
+
+function updateGoldRateCells(goldRate) {
+    document.querySelectorAll('.computed-gold-rate').forEach(el => {
+        el.textContent = '₹' + (goldRate * parseFloat(el.dataset.factor)).toFixed(2);
+    });
+}
+
+// ── Price Preview ────────────────────────────────────────────────────
+function generatePreview() {
+    const weight   = parseFloat(document.getElementById('previewWeight').value) || 1;
+    const goldRate = parseFloat(document.getElementById('settingsGoldRate').value) || calcCfg.goldRate;
+    const previewUsdRate = parseFloat(document.getElementById('previewUsdRate').value) || calcCfg.usdRate;
+    const previewAudRate = parseFloat(document.getElementById('previewAudRate').value) || calcCfg.audRate;
+    let html = '', prevType = null;
+
+    calcMats.forEach(mat => {
+        const key   = mat.materialType + '_' + mat.karatLabel;
+        const labor = calcLabor[key] || null;
+        const metalRate     = mat.useGoldRate ? (goldRate * mat.karatFactor) : mat.fixedRate;
+        // Pure metal rate: 24K gold for GOLD/GF, base rate for SILVER/VERMEIL
+        const pureMetalRate = (mat.materialType === 'GOLD' || mat.materialType === 'GOLD_FILLED')
+            ? goldRate : mat.fixedRate;
+        const prodLoss = pureMetalRate * (mat.prodLossPct / 100);
+
+        if (prevType !== mat.materialType) {
+            html += `<tr class="table-secondary"><td colspan="9" class="fw-bold small py-1">${mat.materialType.replace(/_/g,' ')}</td></tr>`;
+            prevType = mat.materialType;
+        }
+        html += `<tr><td class="text-muted small">${mat.materialName}</td><td><strong>${mat.karatLabel}</strong></td>`;
+        qkeys.forEach(k => {
+            const lb  = labor ? labor[k] : 0;
+            const lbl = lb * (1 + calcCfg.laborLoss / 100);
+            const inr = (metalRate + lbl + prodLoss) * weight;
+            const val = activeCurrency === 'INR' ? inr : activeCurrency === 'USD' ? inr/previewUsdRate : inr/previewAudRate;
+            const sym = activeCurrency === 'INR' ? '₹' : activeCurrency === 'USD' ? '$' : 'A$';
+            const cls = labor ? 'text-success' : 'text-warning';
+            html += `<td class="text-center fw-bold ${cls}">${sym}${val.toFixed(2)}</td>`;
+        });
+        html += '</tr>';
+    });
+
+    document.getElementById('previewBody').innerHTML = html || '<tr><td colspan="9" class="text-muted text-center py-3">No data. Configure materials and labor rates first.</td></tr>';
+}
+
+['previewUsdRate', 'previewAudRate'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+        if (document.querySelector('#previewBody td.fw-bold')) generatePreview();
+    });
+});
+
+function switchCurrency(cur, btn) {
+    activeCurrency = cur;
+    document.querySelectorAll('#previewTabs .nav-link').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (document.querySelector('#previewBody td.fw-bold')) generatePreview();
+}
+
+// ── Material modal ───────────────────────────────────────────────────
+function openMatModal(id, type='GOLD', name='', karat='', factor=1, useGold=false, fixed=0, prodLoss=3, sort=99) {
+    document.getElementById('matFormId').value      = id;
+    document.getElementById('matFormType').value    = type;
+    document.getElementById('matFormName').value    = name;
+    document.getElementById('matFormKarat').value   = karat;
+    document.getElementById('matFormFactor').value  = factor;
+    document.getElementById('matFormUseGold').checked = useGold;
+    document.getElementById('matFormFixed').value   = fixed;
+    document.getElementById('matFormProdLoss').value = prodLoss;
+    document.getElementById('matFormSort').value    = sort;
+    document.getElementById('matModalTitle').textContent = id > 0 ? 'Edit Material' : 'Add Material';
+    toggleFixedRateGroup(useGold);
+    new bootstrap.Modal(document.getElementById('matModal')).show();
+}
+
+function dupMatModal(type, name, karat, factor, useGold, fixed, prodLoss, sort) {
+    openMatModal(0, type, name, karat, factor, useGold, fixed, prodLoss, sort);
+    document.getElementById('matModalTitle').textContent = 'Duplicate Material (New Row)';
+}
+
+function onMatTypeChange(sel) {
+    const isGold = (sel.value === 'GOLD' || sel.value === 'GOLD_FILLED');
+    document.getElementById('matFormUseGold').checked = isGold;
+    toggleFixedRateGroup(isGold);
+}
+
+function toggleFixedRateGroup(useGold) {
+    document.getElementById('fixedRateGroup').style.opacity = useGold ? '0.4' : '1';
+}
+
+// ── Labor rate modal ─────────────────────────────────────────────────
+function populateLabKaratOptions(type, selected='') {
+    const sel = document.getElementById('labFormKarat');
+    const karats = [...new Set(calcMats.filter(m => m.materialType === type).map(m => m.karatLabel))];
+    sel.innerHTML = karats.map(k => `<option value="${k}"${k === selected ? ' selected' : ''}>${k}</option>`).join('');
+}
+
+function duplicateLabRow(type, q3, q6, q15, q30, q60, q120, q240) {
+    openLabModal(0, type, '', q3, q6, q15, q30, q60, q120, q240);
+    document.getElementById('labModalTitle').textContent = 'Duplicate Labor Rate — select target Karat / Grade';
+}
+
+function openLabModal(id, type='GOLD', karat='', q3=0, q6=0, q15=0, q30=0, q60=0, q120=0, q240=0) {
+    document.getElementById('labFormId').value    = id;
+    document.getElementById('labFormType').value  = type;
+    populateLabKaratOptions(type, karat);
+    document.getElementById('labQ3').value   = q3;
+    document.getElementById('labQ6').value   = q6;
+    document.getElementById('labQ15').value  = q15;
+    document.getElementById('labQ30').value  = q30;
+    document.getElementById('labQ60').value  = q60;
+    document.getElementById('labQ120').value = q120;
+    document.getElementById('labQ240').value = q240;
+    document.getElementById('labModalTitle').textContent = id > 0 ? 'Edit Labor Rate' : 'Add Labor Rate';
+    new bootstrap.Modal(document.getElementById('labModal')).show();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const gr = parseFloat(document.getElementById('settingsGoldRate').value);
+    if (gr) updateGoldRateCells(gr);
+    document.getElementById('settingsGoldRate').addEventListener('input', e => updateGoldRateCells(parseFloat(e.target.value) || 0));
+    loadGoldPrice();
+    if (calcMats.length) generatePreview();
+});
+setInterval(loadGoldPrice, 300000);  // refresh every 5 min
+</script>
+}

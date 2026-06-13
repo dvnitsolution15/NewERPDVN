@@ -1,0 +1,79 @@
+@page "/Masters/SettingCharges"
+@model DVN.EOS.Web.Pages.Masters.SettingCharges.SettingChargesModel
+@{ ViewData["Title"] = "Stone Setting Charges"; ViewData["ActiveMenu"] = "MasterSettingCharges"; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Master Data</div>
+        <h1 class="dvn-page-title"><i class="bi bi-gem me-2"></i>Stone Setting Charges</h1>
+        <div class="dvn-page-subtitle">Charge per stone by shape, size range and grade</div>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Setting Charges</h6></div>
+    <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>Shape</th><th>Stone</th><th>From MM</th><th>To MM</th><th>Grade</th><th class="text-end">₹/Stone</th><th>Domain</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model.Charges)
+            {
+                <tr>
+                    <td>@(Model.Shapes.FirstOrDefault(s=>s.ShapeId==c.StoneShapeId)?.ShapeName ?? c.StoneShapeId.ToString())</td>
+                    <td>@(Model.Stones.FirstOrDefault(s=>s.StoneId==c.StoneId)?.StoneName ?? "Any")</td>
+                    <td>@c.SizeFromMM.ToString("0.0")</td>
+                    <td>@c.SizeToMM.ToString("0.0")</td>
+                    <td><span class="badge @(c.GradeId==1?"bg-warning text-dark":c.GradeId==2?"bg-info text-dark":"bg-secondary")">@(c.GradeId==1?"A":c.GradeId==2?"B":"C")</span></td>
+                    <td class="text-end fw-bold">₹@c.ChargePerStoneINR.ToString("0.00")</td>
+                    <td>@c.DomainId</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Add Setting Charge</h6></div>
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Stone Shape</label>
+                    <select name="StoneShapeId" class="form-select" required>
+                        @foreach (var s in Model.Shapes) { <option value="@s.ShapeId">@s.ShapeName</option> }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Stone (2=CZ)</label>
+                    <input type="number" name="StoneId" value="2" class="form-control" min="1" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">From MM</label>
+                    <input type="number" name="SizeFromMM" step="0.5" value="0" class="form-control" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">To MM</label>
+                    <input type="number" name="SizeToMM" step="0.5" value="2" class="form-control" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Grade</label>
+                    <select name="GradeId" class="form-select">
+                        <option value="1">A</option><option value="2">B</option><option value="3">C</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">₹ per Stone</label>
+                    <input type="number" name="ChargePerStone" step="0.01" class="form-control" required placeholder="3.50" />
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Domain</label>
+                    <input type="number" name="DomainId" value="1" class="form-control" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-plus-lg me-1"></i>Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,149 @@
+@page "/portal/rfqs/new"
+@model DVN.EOS.Web.Pages.Portal.NewRFQModel
+@{
+    ViewData["Title"] = "Submit RFQ";
+    Layout = "_PortalLayout";
+}
+
+<div class="portal-hero">
+    <div class="container">
+        <h1 class="portal-title">Submit Request for Quotation</h1>
+        <p class="portal-subtitle">Tell us about the product you'd like to order</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    @if (TempData["Success"] is string success)
+    {
+        <div class="dvn-alert dvn-alert-success mb-4">
+            <i class="bi bi-check-circle-fill"></i>
+            <div>@success <a href="/portal/rfqs" class="alert-link ms-2">View all RFQs →</a></div>
+        </div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="dvn-alert dvn-alert-critical mb-4">
+            <i class="bi bi-x-circle"></i><div>@error</div>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="dvn-card">
+                <h5 class="mb-4 fw-bold">Product Details</h5>
+                <form method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="dvn-form-label">Product Title / Description *</label>
+                            <input asp-for="Title" class="dvn-input" placeholder="e.g., 18K Gold Diamond Ring, 3 grams" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dvn-form-label">Quantity Required *</label>
+                            <input asp-for="QuantityRequired" type="number" class="dvn-input" placeholder="100" min="1" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dvn-form-label">Required By Date</label>
+                            <input asp-for="RequiredByDate" type="date" class="dvn-input"
+                                   min="@DateOnly.FromDateTime(DateTime.UtcNow.AddDays(7)).ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Metal Type</label>
+                            <select asp-for="MetalType" class="dvn-input">
+                                <option value="">Select metal...</option>
+                                <option value="Gold">Gold</option>
+                                <option value="Silver">Silver</option>
+                                <option value="Platinum">Platinum</option>
+                                <option value="GoldFilled">Gold Filled</option>
+                                <option value="GoldVermeil">Gold Vermeil</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Karat / Purity</label>
+                            <select asp-for="Karat" class="dvn-input">
+                                <option value="">Any</option>
+                                <option value="750">18K (750)</option>
+                                <option value="916">22K (916)</option>
+                                <option value="585">14K (585)</option>
+                                <option value="375">9K (375)</option>
+                                <option value="925">925 Sterling</option>
+                                <option value="950">950 Platinum</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="dvn-form-label">Finish</label>
+                            <select asp-for="FinishType" class="dvn-input">
+                                <option value="">Any</option>
+                                <option value="Polished">High Polish</option>
+                                <option value="Matte">Matte</option>
+                                <option value="Brushed">Brushed</option>
+                                <option value="Hammered">Hammered</option>
+                                <option value="Plated">Plated</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-12">
+                            <label class="dvn-form-label">Stone / Gemstone Requirements</label>
+                            <input asp-for="StoneSpec" class="dvn-input" placeholder="e.g., 2x Round Diamond 0.05ct SI1, or None" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dvn-form-label">Estimated Weight per Piece (grams)</label>
+                            <input asp-for="WeightPerPieceGrams" type="number" class="dvn-input" step="0.001" min="0"
+                                   placeholder="e.g. 3.5" oninput="updateWax(this.value)" />
+                            <div id="waxInfo" class="small text-muted mt-1" style="display:none">
+                                Expected WaxWeight: <strong id="waxVal"></strong> g
+                                <span class="text-warning">(= weight × 0.089)</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dvn-form-label">Target Price (per piece)</label>
+                            <div class="input-group">
+                                <input asp-for="TargetPriceMin" type="number" class="dvn-input" placeholder="Min" />
+                                <span class="input-group-text">—</span>
+                                <input asp-for="TargetPriceMax" type="number" class="dvn-input" placeholder="Max" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="dvn-form-label">Currency</label>
+                            <select asp-for="TargetCurrency" class="dvn-input">
+                                <option value="USD">USD</option>
+                                <option value="EUR">EUR</option>
+                                <option value="GBP">GBP</option>
+                                <option value="AED">AED</option>
+                                <option value="INR">INR</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="dvn-form-label">Detailed Description / Notes</label>
+                            <textarea asp-for="Description" class="dvn-input" rows="4"
+                                      placeholder="Include measurements, weight requirements, NDA reference, any special requirements..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 justify-content-end mt-4">
+                        <a href="/portal/rfqs" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-dvn-primary px-4">
+                            <i class="bi bi-send me-2"></i>Submit RFQ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+function updateWax(val) {
+    var n = parseFloat(val);
+    var el = document.getElementById('waxInfo');
+    if (!isNaN(n) && n > 0) {
+        document.getElementById('waxVal').textContent = (n * 0.089).toFixed(4);
+        el.style.display = '';
+    } else {
+        el.style.display = 'none';
+    }
+}
+</script>
+}

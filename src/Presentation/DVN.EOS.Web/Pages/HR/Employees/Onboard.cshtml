@@ -1,0 +1,134 @@
+@page "/HR/Employees/Onboard"
+@model DVN.EOS.Web.Pages.HR.Employees.OnboardModel
+@{
+    ViewData["Title"] = "Onboard Employee";
+    ViewData["ActiveMenu"] = "Employees";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/HR/Employees">Employees</a> / Onboard</div>
+        <h1 class="dvn-page-title">Onboard New Employee</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <form method="post">
+                <h6 class="fw-bold mb-3">Personal Information</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">First Name *</label>
+                        <input asp-for="FirstName" class="dvn-input" placeholder="First name" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Last Name *</label>
+                        <input asp-for="LastName" class="dvn-input" placeholder="Last name" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Personal Email</label>
+                        <input asp-for="PersonalEmail" type="email" class="dvn-input" placeholder="personal@email.com" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Phone</label>
+                        <input asp-for="Phone" class="dvn-input" placeholder="+91 9999 000000" />
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+                <h6 class="fw-bold mb-3">Employment Details</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Department *</label>
+                        <select asp-for="DepartmentCode" class="dvn-input" required>
+                            <option value="">Select...</option>
+                            <option value="Design">Design</option>
+                            <option value="Production">Production</option>
+                            <option value="QualityControl">Quality Control</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Finance">Finance</option>
+                            <option value="HumanResources">Human Resources</option>
+                            <option value="Logistics">Logistics</option>
+                            <option value="IT">Information Technology</option>
+                            <option value="Management">Management</option>
+                            <option value="Administration">Administration</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Designation *</label>
+                        <input asp-for="Designation" class="dvn-input" placeholder="e.g. Senior Designer" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Grade</label>
+                        <select asp-for="Grade" class="dvn-input">
+                            <option value="">Select...</option>
+                            <option value="L1">L1 — Junior</option>
+                            <option value="L2">L2 — Mid Level</option>
+                            <option value="L3">L3 — Senior</option>
+                            <option value="L4">L4 — Lead</option>
+                            <option value="L5">L5 — Manager</option>
+                            <option value="L6">L6 — Senior Manager</option>
+                            <option value="L7">L7 — Director</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Date of Joining *</label>
+                        <input asp-for="DateOfJoining" type="date" class="dvn-input"
+                               value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Employment Type</label>
+                        <select asp-for="EmploymentType" class="dvn-input">
+                            <option value="Permanent">Permanent</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Apprentice">Apprentice</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-3" />
+                <h6 class="fw-bold mb-3">System Access</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-8">
+                        <label class="dvn-form-label">Work Email (for system login)</label>
+                        <input asp-for="WorkEmail" type="email" class="dvn-input"
+                               placeholder="firstname.lastname@dvnjewelry.com" />
+                        <small class="text-muted">Leave blank to not create a system user account.</small>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-person-badge me-1"></i>Onboard Employee
+                    </button>
+                    <a href="/HR/Employees" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-checklist me-2"></i>Onboarding Checklist</h6></div>
+            <div class="small">
+                <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-1-circle text-gold"></i> Create Employee record (this form)</div>
+                <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-2-circle text-muted"></i> Upload documents (contract, ID)</div>
+                <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-3-circle text-muted"></i> Certify production skills</div>
+                <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-4-circle text-muted"></i> Set salary details</div>
+                <div class="d-flex align-items-center gap-2"><i class="bi bi-5-circle text-muted"></i> Activate system account</div>
+            </div>
+        </div>
+    </div>
+</div>

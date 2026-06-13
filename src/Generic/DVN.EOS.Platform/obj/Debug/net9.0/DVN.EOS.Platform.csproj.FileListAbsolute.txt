@@ -1,0 +1,15 @@
+D:\251\DES\src\Generic\DVN.EOS.Platform\bin\Debug\net9.0\DVN.EOS.Platform.deps.json
+D:\251\DES\src\Generic\DVN.EOS.Platform\bin\Debug\net9.0\DVN.EOS.Platform.dll
+D:\251\DES\src\Generic\DVN.EOS.Platform\bin\Debug\net9.0\DVN.EOS.Platform.pdb
+D:\251\DES\src\Generic\DVN.EOS.Platform\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Generic\DVN.EOS.Platform\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.csproj.AssemblyReference.cache
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.AssemblyInfoInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.AssemblyInfo.cs
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS..E6A62D9A.Up2Date
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.dll
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\refint\DVN.EOS.Platform.dll
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\DVN.EOS.Platform.pdb
+D:\251\DES\src\Generic\DVN.EOS.Platform\obj\Debug\net9.0\ref\DVN.EOS.Platform.dll

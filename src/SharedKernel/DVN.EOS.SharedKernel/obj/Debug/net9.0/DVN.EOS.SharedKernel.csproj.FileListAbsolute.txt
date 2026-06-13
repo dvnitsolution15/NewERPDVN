@@ -1,0 +1,12 @@
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\bin\Debug\net9.0\DVN.EOS.SharedKernel.deps.json
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.csproj.AssemblyReference.cache
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.AssemblyInfoInputs.cache
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.AssemblyInfo.cs
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.csproj.CoreCompileInputs.cache
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\refint\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\SharedKernel\DVN.EOS.SharedKernel\obj\Debug\net9.0\ref\DVN.EOS.SharedKernel.dll

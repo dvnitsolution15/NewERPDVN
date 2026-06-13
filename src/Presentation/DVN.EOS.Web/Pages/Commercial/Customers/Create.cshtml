@@ -1,0 +1,145 @@
+@page "/Commercial/Customers/Create"
+@model DVN.EOS.Web.Pages.Commercial.Customers.CreateModel
+@{
+    ViewData["Title"] = "New Customer";
+    ViewData["ActiveMenu"] = "Customers";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/Customers">Customers</a> / New Customer</div>
+        <h1 class="dvn-page-title">Onboard New Customer</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <form method="post">
+                <h6 class="fw-bold mb-3">Company Information</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="dvn-form-label">Legal Name *</label>
+                        <input asp-for="LegalName" class="dvn-input" placeholder="Full legal company name" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Trading / Brand Name</label>
+                        <input asp-for="TradeName" class="dvn-input" placeholder="Trading name if different" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Customer Type</label>
+                        <select asp-for="CustomerType" class="dvn-input">
+                            <option value="">Select...</option>
+                            <option value="Manufacturer">OEM Manufacturer</option>
+                            <option value="Retailer">Retailer</option>
+                            <option value="Wholesaler">Wholesaler</option>
+                            <option value="Designer">Designer Brand</option>
+                            <option value="Brand">Brand / Label</option>
+                            <option value="Agent">Agent / Broker</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Tier</label>
+                        <select asp-for="Tier" class="dvn-input">
+                            <option value="Bronze" selected>Bronze</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Gold">Gold</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Country</label>
+                        <input asp-for="Country" class="dvn-input" placeholder="e.g. United States, UAE" />
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <h6 class="fw-bold mb-3">Commercial Terms</h6>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Currency</label>
+                        <select asp-for="CurrencyCode" class="dvn-input">
+                            <option value="USD">USD — US Dollar</option>
+                            <option value="EUR">EUR — Euro</option>
+                            <option value="GBP">GBP — British Pound</option>
+                            <option value="AED">AED — UAE Dirham</option>
+                            <option value="INR">INR — Indian Rupee</option>
+                            <option value="HKD">HKD — Hong Kong Dollar</option>
+                            <option value="SGD">SGD — Singapore Dollar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Payment Terms</label>
+                        <select asp-for="PaymentTerms" class="dvn-input">
+                            <option value="">Select...</option>
+                            <option value="Advance">100% Advance</option>
+                            <option value="50-50">50% Advance / 50% Before Shipment</option>
+                            <option value="30-70">30% Advance / 70% Before Shipment</option>
+                            <option value="Net30">Net 30 Days</option>
+                            <option value="Net60">Net 60 Days</option>
+                            <option value="LC">Letter of Credit</option>
+                            <option value="TT">Telegraphic Transfer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Credit Limit</label>
+                        <input asp-for="CreditLimit" type="number" class="dvn-input" value="0" min="0" step="100" />
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <h6 class="fw-bold mb-3">Primary Contact</h6>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Contact Name</label>
+                        <input asp-for="ContactName" class="dvn-input" placeholder="Full name" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Email</label>
+                        <input asp-for="ContactEmail" type="email" class="dvn-input" placeholder="email@company.com" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Phone / WhatsApp</label>
+                        <input asp-for="ContactPhone" class="dvn-input" placeholder="+1 555 000 0000" />
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="dvn-form-label">Notes</label>
+                    <textarea asp-for="Notes" class="dvn-input" rows="3"
+                              placeholder="Any special notes, referral source, background..."></textarea>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-person-check me-1"></i>Onboard Customer
+                    </button>
+                    <a href="/Commercial/Customers" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-shield-check me-2"></i>NDA & Compliance</h6></div>
+            <p class="small text-muted">
+                You can upload the NDA document and set compliance settings after creating the customer.
+                Navigate to the customer profile → NDA tab.
+            </p>
+            <hr />
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-person-circle me-2"></i>Portal Access</h6></div>
+            <p class="small text-muted">
+                After creating the customer, you can invite them to the Customer Portal from the customer profile page.
+            </p>
+        </div>
+    </div>
+</div>

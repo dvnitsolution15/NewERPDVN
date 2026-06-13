@@ -1,0 +1,287 @@
+@page "/Masters/StonePrices"
+@model DVN.EOS.Web.Pages.Masters.StonePrices.IndexModel
+@{
+    ViewData["Title"] = "Stone Price Master";
+    ViewData["ActiveMenu"] = "MasterStonePrices";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-table me-2"></i>Stone Price Master</h4>
+    </div>
+
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success alert-dismissible fade show py-2"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show py-2"><i class="bi bi-x-circle me-2"></i>@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+    <!-- Filter Row -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Stone</label>
+                    <select name="StoneFilter" class="form-select form-select-sm" asp-for="StoneFilter">
+                        <option value="0">All Stones</option>
+                        @foreach (var s in Model.Stones)
+                        {
+                            <option value="@s.StoneId" selected="@(Model.StoneFilter == s.StoneId)">@s.StoneName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Shape</label>
+                    <select name="ShapeFilter" class="form-select form-select-sm" asp-for="ShapeFilter">
+                        <option value="0">All Shapes</option>
+                        @foreach (var s in Model.Shapes)
+                        {
+                            <option value="@s.ShapeId" selected="@(Model.ShapeFilter == s.ShapeId)">@s.ShapeName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Color</label>
+                    <select name="ColorFilter" class="form-select form-select-sm" asp-for="ColorFilter">
+                        <option value="0">All Colors</option>
+                        @foreach (var c in Model.Colors)
+                        {
+                            <option value="@c.ColorId" selected="@(Model.ColorFilter == c.ColorId)">@c.ColorName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Clarity</label>
+                    <select name="ClarityFilter" class="form-select form-select-sm" asp-for="ClarityFilter">
+                        <option value="0">All Clarity</option>
+                        @foreach (var c in Model.Clarity)
+                        {
+                            <option value="@c.ClarityId" selected="@(Model.ClarityFilter == c.ClarityId)">@c.ClarityName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Domain</label>
+                    <select name="DomainFilter" class="form-select form-select-sm" asp-for="DomainFilter">
+                        <option value="0">All Domains</option>
+                        @foreach (var d in Model.Domains)
+                        {
+                            <option value="@d.DomainId" selected="@(Model.DomainFilter == d.DomainId)">@d.DomainName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-secondary btn-sm me-1">Filter</button>
+                    <a href="/Masters/StonePrices" class="btn btn-outline-secondary btn-sm">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Price Table -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <strong>Stone Prices</strong>
+            <span class="badge bg-secondary">@Model.Prices.Count records</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Stone</th>
+                        <th>Shape</th>
+                        <th>Size</th>
+                        <th>Color</th>
+                        <th>Clarity</th>
+                        <th>Vendor</th>
+                        <th>Domain</th>
+                        <th class="text-end">Price</th>
+                        <th>Currency</th>
+                        <th>Effective</th>
+                        <th>Active</th>
+                        <th style="width:90px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Prices)
+                    {
+                        <tr class="@(p.IsActive ? "" : "table-secondary text-muted")">
+                            <td>@(Model.Stones.FirstOrDefault(s => s.StoneId == p.StoneId)?.StoneName ?? "-")</td>
+                            <td>@(Model.Shapes.FirstOrDefault(s => s.ShapeId == p.ShapeId)?.ShapeName ?? "-")</td>
+                            <td>@(Model.Sizes.FirstOrDefault(s => s.SizeId == p.SizeId)?.SizeName ?? "-")</td>
+                            <td>@(Model.Colors.FirstOrDefault(c => c.ColorId == p.ColorId)?.ColorName ?? "-")</td>
+                            <td>@(Model.Clarity.FirstOrDefault(c => c.ClarityId == p.ClarityId)?.ClarityName ?? "-")</td>
+                            <td>@(Model.Vendors.FirstOrDefault(v => v.VendorId == p.VendorId)?.VendorName ?? "-")</td>
+                            <td>@(Model.Domains.FirstOrDefault(d => d.DomainId == p.DomainId)?.DomainName ?? "-")</td>
+                            <td class="text-end fw-bold">@p.Price.ToString("N4")</td>
+                            <td>@p.PriceCurrency</td>
+                            <td>@p.EffectiveDate.ToString("dd-MMM-yyyy")</td>
+                            <td>@(p.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                            <td class="text-end">
+                                <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                        onclick="openModal('modalEditPrice',{editPriceId:@p.PriceId,editPriceValue:'@p.Price.ToString("0.0000")',editPriceCurrency:'@p.PriceCurrency',editPriceEffectiveDate:'@p.EffectiveDate.ToString("yyyy-MM-dd")'})">
+                                    <i class="bi bi-pencil"></i></button>
+                                <form method="post" asp-page-handler="TogglePrice" class="d-inline">
+                                    <input type="hidden" name="id" value="@p.PriceId" />
+                                    <input type="hidden" name="StoneFilter" value="@Model.StoneFilter" />
+                                    <input type="hidden" name="ShapeFilter" value="@Model.ShapeFilter" />
+                                    <input type="hidden" name="ColorFilter" value="@Model.ColorFilter" />
+                                    <input type="hidden" name="ClarityFilter" value="@Model.ClarityFilter" />
+                                    <input type="hidden" name="DomainFilter" value="@Model.DomainFilter" />
+                                    <button type="submit" class="btn btn-xs @(p.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="@(p.IsActive ? "Deactivate" : "Activate")"><i class="bi bi-@(p.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Prices.Any())
+                    {
+                        <tr><td colspan="12" class="text-center text-muted py-3">No prices found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Add Price Form -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white"><strong>Add Stone Price</strong></div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="AddPrice">
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Stone *</label>
+                        <select name="StoneId" class="form-select form-select-sm" required>
+                            <option value="">Select...</option>
+                            @foreach (var s in Model.Stones)
+                            {
+                                <option value="@s.StoneId">@s.StoneName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Shape *</label>
+                        <select name="ShapeId" class="form-select form-select-sm" required>
+                            <option value="">Select...</option>
+                            @foreach (var s in Model.Shapes)
+                            {
+                                <option value="@s.ShapeId">@s.ShapeName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Size *</label>
+                        <select name="SizeId" class="form-select form-select-sm" required>
+                            <option value="">Select...</option>
+                            @foreach (var s in Model.Sizes)
+                            {
+                                <option value="@s.SizeId">@s.SizeName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Color *</label>
+                        <select name="ColorId" class="form-select form-select-sm" required>
+                            <option value="">Select...</option>
+                            @foreach (var c in Model.Colors)
+                            {
+                                <option value="@c.ColorId">@c.ColorName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Clarity *</label>
+                        <select name="ClarityId" class="form-select form-select-sm" required>
+                            <option value="">Select...</option>
+                            @foreach (var c in Model.Clarity)
+                            {
+                                <option value="@c.ClarityId">@c.ClarityName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Vendor</label>
+                        <select name="VendorId" class="form-select form-select-sm">
+                            @foreach (var v in Model.Vendors)
+                            {
+                                <option value="@v.VendorId" selected="@(v.VendorId == 1)">@v.VendorName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Domain</label>
+                        <select name="DomainId" class="form-select form-select-sm">
+                            @foreach (var d in Model.Domains)
+                            {
+                                <option value="@d.DomainId" selected="@(d.DomainId == 1)">@d.DomainName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Price *</label>
+                        <input type="number" name="Price" step="0.0001" min="0" class="form-control form-control-sm" placeholder="0.0000" required />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Currency</label>
+                        <select name="PriceCurrency" class="form-select form-select-sm">
+                            <option value="INR" selected>INR</option>
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold">Effective Date *</label>
+                        <input type="date" name="EffectiveDate" class="form-control form-control-sm" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="bi bi-plus-lg me-1"></i>Add Price
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Price Modal -->
+<div class="modal fade" id="modalEditPrice" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Stone Price</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditPrice">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editPriceId" />
+            <input type="hidden" name="StoneFilter" value="@Model.StoneFilter" />
+            <input type="hidden" name="ShapeFilter" value="@Model.ShapeFilter" />
+            <input type="hidden" name="ColorFilter" value="@Model.ColorFilter" />
+            <input type="hidden" name="ClarityFilter" value="@Model.ClarityFilter" />
+            <input type="hidden" name="DomainFilter" value="@Model.DomainFilter" />
+            <div class="mb-2">
+                <label class="form-label form-label-sm">Price</label>
+                <input type="number" name="price" id="editPriceValue" step="0.0001" min="0" class="form-control form-control-sm" required />
+            </div>
+            <div class="mb-2">
+                <label class="form-label form-label-sm">Currency</label>
+                <select name="priceCurrency" id="editPriceCurrency" class="form-select form-select-sm">
+                    <option value="INR">INR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label form-label-sm">Effective Date</label>
+                <input type="date" name="effectiveDate" id="editPriceEffectiveDate" class="form-control form-control-sm" required />
+            </div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+@section Scripts {
+<script>
+function openModal(modalId, fields) {
+    Object.entries(fields).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!val;
+        else el.value = val;
+    });
+    new bootstrap.Modal(document.getElementById(modalId)).show();
+}
+</script>
+}

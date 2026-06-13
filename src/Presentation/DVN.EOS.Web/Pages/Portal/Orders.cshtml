@@ -1,0 +1,66 @@
+@page "/portal/orders"
+@model DVN.EOS.Web.Pages.Portal.PortalOrdersModel
+@{
+    ViewData["Title"] = "My Orders";
+    Layout = "_PortalLayout";
+}
+
+<div class="portal-hero">
+    <div class="container">
+        <h1 class="portal-title">My Orders</h1>
+        <p class="portal-subtitle">@Model.TotalCount order(s) placed</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="dvn-card mb-3">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <select name="status" class="dvn-input">
+                    <option value="">All Statuses</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="InProduction">In Production</option>
+                    <option value="QCPassed">Ready for Dispatch</option>
+                    <option value="Dispatched">Dispatched</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+            <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100">Filter</button></div>
+        </form>
+    </div>
+
+    <div class="dvn-card">
+        <div class="dvn-table-wrap">
+            <table class="dvn-table">
+                <thead><tr><th>Order #</th><th>Date</th><th>Items</th><th>Value</th><th>Delivery Date</th><th>Status</th><th>Production</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr>
+                            <td><strong>@o.OrderNumber</strong></td>
+                            <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+                            <td>@o.LineItemCount items</td>
+                            <td>@o.TotalValue.ToString("N2") @o.CurrencyCode</td>
+                            <td>@(o.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "TBC")</td>
+                            <td><span class="dvn-badge-status @o.Status.ToLower().Replace("inproduction","in_progress").Replace("qcpassed","active")">@o.Status.Replace("InProduction","In Production").Replace("QCPassed","Ready")</span></td>
+                            <td>
+                                @{
+                                    var prog = o.Status switch {
+                                        "Confirmed" => 20, "InProduction" => 50, "QCPassed" => 80,
+                                        "ReadyForDispatch" => 85, "Dispatched" => 90, "Delivered" or "Closed" => 100, _ => 10
+                                    };
+                                }
+                                <div class="dvn-progress" style="width:100px">
+                                    <div class="dvn-progress-bar" style="width:@prog%"></div>
+                                </div>
+                            </td>
+                            <td><a href="/portal/orders/@o.OrderId" class="btn btn-sm btn-dvn-navy"><i class="bi bi-eye"></i></a></td>
+                        </tr>
+                    }
+                    @if (!Model.Orders.Any()){<tr><td colspan="8" class="text-center py-4 text-muted">No orders found.</td></tr>}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

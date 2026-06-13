@@ -1,0 +1,135 @@
+@page "/Commercial/RFQs/Create"
+@model DVN.EOS.Web.Pages.Commercial.RFQs.CreateModel
+@{
+    ViewData["Title"] = "New RFQ";
+    ViewData["ActiveMenu"] = "RFQs";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/RFQs">RFQ Pipeline</a> / New RFQ</div>
+        <h1 class="dvn-page-title">Create New RFQ</h1>
+        <div class="dvn-page-subtitle">Log an incoming request for quotation</div>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="dvn-card">
+            <form method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-8">
+                        <label class="dvn-form-label">RFQ Title *</label>
+                        <input asp-for="Title" class="dvn-input" placeholder="e.g. 18K Gold Solitaire Ring — 500 pcs" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Source *</label>
+                        <select asp-for="Source" class="dvn-input" required>
+                            <option value="Manual">Manual Entry</option>
+                            <option value="Email">Email</option>
+                            <option value="Website">Website</option>
+                            <option value="NopCommerce">Customer Portal</option>
+                            <option value="TradeShow">Trade Show</option>
+                            <option value="Referral">Referral</option>
+                            <option value="WhatsApp">WhatsApp</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Customer</label>
+                        <input asp-for="CustomerCode" class="dvn-input"
+                               placeholder="Customer code (e.g. CUST-00001) — leave blank for new prospect" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Prospect Name (if no customer)</label>
+                        <input asp-for="ProspectName" class="dvn-input" placeholder="Company or person name" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Product Category</label>
+                        <select asp-for="ProductCategory" class="dvn-input">
+                            <option value="">Select...</option>
+                            <option value="Ring">Ring</option>
+                            <option value="Necklace">Necklace</option>
+                            <option value="Bracelet">Bracelet</option>
+                            <option value="Earring">Earring</option>
+                            <option value="Pendant">Pendant</option>
+                            <option value="Bangle">Bangle</option>
+                            <option value="Mixed">Mixed / Multiple</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Quantity Required</label>
+                        <input asp-for="QuantityRequired" type="number" class="dvn-input" placeholder="100" min="1" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Required By Date</label>
+                        <input asp-for="RequiredByDate" type="date" class="dvn-input" />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Target Price (per piece)</label>
+                        <input asp-for="TargetPrice" type="number" class="dvn-input" placeholder="0.00" step="0.01" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Currency</label>
+                        <select asp-for="TargetCurrency" class="dvn-input">
+                            <option value="USD">USD</option>
+                            <option value="EUR">EUR</option>
+                            <option value="GBP">GBP</option>
+                            <option value="AED">AED</option>
+                            <option value="INR">INR</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="dvn-form-label">Description / Notes</label>
+                    <textarea asp-for="Description" class="dvn-input" rows="4"
+                              placeholder="Metal spec, stone details, finish, NDA reference, special requirements..."></textarea>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-envelope-plus me-1"></i>Create RFQ
+                    </button>
+                    <a href="/Commercial/RFQs" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-diagram-3 me-2"></i>RFQ Pipeline</h6></div>
+            <div class="small">
+                @foreach (var step in new[] {
+                    ("New", "RFQ logged in system"),
+                    ("Under Review", "Sales Manager reviews"),
+                    ("Assigned", "Assigned to costing team"),
+                    ("Costing", "Cost worksheet built"),
+                    ("Quoted", "Quotation sent to customer"),
+                    ("Negotiation", "Price negotiation"),
+                    ("Won / Lost", "Final outcome")
+                })
+                {
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <div style="width:8px;height:8px;border-radius:50%;background:var(--dvn-gold)"></div>
+                        <strong>@step.Item1:</strong> @step.Item2
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

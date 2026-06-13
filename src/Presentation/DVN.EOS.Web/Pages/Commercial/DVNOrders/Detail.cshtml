@@ -1,0 +1,46 @@
+﻿@page "/Commercial/DVNOrders/{id:int}"
+@model DVN.EOS.Web.Pages.Commercial.DVNOrders.OrderDetailModel
+@{ ViewData["Title"] = $"Order {Model.Order?.OrderNo}"; ViewData["ActiveMenu"] = "DVNOrders"; }
+@if (Model.Order is null) { <div class="alert alert-danger">Not found.</div> return; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales → <a href="/Commercial/DVNOrders">Orders</a></div>
+    <h1 class="dvn-page-title"><span class="badge bg-success me-2">@Model.Order.OrderNo</span>@Model.Order.CustomerName</h1></div>
+    <div class="d-flex gap-2">
+        <span class="dvn-badge-status @(Model.Order.Status=="Delivered"||Model.Order.Status=="Closed"?"active":Model.Order.Status=="Cancelled"?"red":"pending")">@Model.Order.Status</span>
+    </div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="dvn-card text-center py-3"><div class="text-muted small">Total Value</div><div class="fw-bold fs-4 text-success">$@Model.Order.TotalValueUSD.ToString("N2")</div></div></div>
+    <div class="col-md-3"><div class="dvn-card text-center py-3"><div class="text-muted small">Advance Paid</div><div class="fw-bold text-warning">$@Model.Order.AdvancePaidUSD.ToString("N2")</div></div></div>
+    <div class="col-md-3"><div class="dvn-card text-center py-3"><div class="text-muted small">Balance Due</div><div class="fw-bold text-danger">$@Model.Order.BalanceDueUSD.ToString("N2")</div></div></div>
+    <div class="col-md-3"><div class="dvn-card text-center py-3"><div class="text-muted small">Delivery Date</div><div class="fw-bold">@(Model.Order.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "TBD")</div></div></div>
+</div>
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Order Lines (@Model.Order.Lines.Count)</h6></div>
+    <div style="overflow-x:auto"><table class="table table-sm table-hover mb-0">
+        <thead><tr><th>#</th><th>SKU</th><th>Description</th><th>Metal</th><th>Size</th><th>Qty</th><th>Pcs</th><th class="text-end">$/pc</th><th class="text-end">Total $</th><th>Prod. Status</th></tr></thead>
+        <tbody>
+            @foreach(var l in Model.Order.Lines.OrderBy(x=>x.Sequence)){
+            <tr><td>@l.Sequence</td>
+                <td>@if(!string.IsNullOrEmpty(l.DesignSKU)){<span class="badge bg-dark">@l.DesignSKU</span>}</td>
+                <td>@l.Description<br/><small class="text-muted">@l.MetalSpec</small></td>
+                <td>@l.MetalSpec</td><td>@(l.Size??"-")</td><td>@l.Quantity @l.Unit</td><td class="fw-bold">@l.TotalPcs</td>
+                <td class="text-end">$@l.UnitPriceUSD.ToString("N2")</td><td class="text-end fw-bold">$@l.TotalPriceUSD.ToString("N2")</td>
+                <td><span class="badge @(l.ProductionStatus=="Done"?"bg-success":l.ProductionStatus=="InProgress"?"bg-warning text-dark":"bg-secondary")">@l.ProductionStatus</span></td>
+            </tr>
+            }
+        </tbody>
+        <tfoot><tr class="table-light fw-bold"><td colspan="9" class="text-end">TOTAL</td><td class="text-end text-success">$@Model.Order.TotalValueUSD.ToString("N2")</td></tr></tfoot>
+    </table></div>
+</div>
+<div class="d-flex gap-2 flex-wrap">
+    @foreach(var s in new[]{"InProduction","QCPass","ReadyToShip","Shipped","Delivered","Closed"}) {
+        <form method="post" asp-page-handler="Status" asp-route-status="@s">
+            <button class="btn btn-sm @(Model.Order.Status==s?"btn-dvn-navy":"btn-outline-secondary")">→ @s</button>
+        </form>
+    }
+    <form method="post" asp-page-handler="Status" asp-route-status="Cancelled" class="ms-auto">
+        <button class="btn btn-sm btn-outline-danger">Cancel Order</button>
+    </form>
+</div>

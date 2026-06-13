@@ -1,0 +1,76 @@
+@page "/System/AuditLog"
+@model DVN.EOS.Web.Pages.System.AuditLogModel
+@{
+    ViewData["Title"] = "Audit Log";
+    ViewData["ActiveMenu"] = "AuditLog";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Administration</div>
+        <h1 class="dvn-page-title">System Audit Log</h1>
+        <div class="dvn-page-subtitle">Immutable record of all system actions — @Model.TotalCount entries</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/api/v1/platform/auditlog/export" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download me-1"></i>Export
+        </a>
+    </div>
+</div>
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3"><input name="entityType" value="@Model.EntityType" class="dvn-input" placeholder="Entity type (e.g. Design, RFQ...)" /></div>
+        <div class="col-md-3"><input name="search" value="@Model.Search" class="dvn-input" placeholder="Entity ID or action..." /></div>
+        <div class="col-md-2"><input name="fromDate" type="date" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="dvn-input" /></div>
+        <div class="col-md-2"><input name="toDate" type="date" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="dvn-input" /></div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Timestamp (UTC)</th><th>Entity Type</th><th>Entity ID</th><th>Action</th><th>Changed By</th><th>IP Address</th><th>Changes</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr>
+                        <td><small class="text-muted">@entry.ChangedAt.ToString("dd MMM yyyy HH:mm:ss")</small></td>
+                        <td><span class="badge bg-secondary">@entry.EntityType</span></td>
+                        <td><code class="small">@entry.EntityId[..Math.Min(16, entry.EntityId.Length)]…</code></td>
+                        <td>
+                            <span class="dvn-badge-status @(entry.Action == "Create" ? "active" : entry.Action == "Delete" ? "red" : "new")">
+                                @entry.Action
+                            </span>
+                        </td>
+                        <td><small>@(entry.ChangedByName ?? entry.ChangedBy.ToString()[..8] + "…")</small></td>
+                        <td><small class="text-muted">@(entry.IpAddress ?? "—")</small></td>
+                        <td>
+                            @if (entry.OldValues is not null || entry.NewValues is not null)
+                            {
+                                <button class="btn btn-sm btn-outline-secondary"
+                                        data-bs-toggle="tooltip"
+                                        title="@entry.NewValues">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Entries.Any()){<tr><td colspan="7" class="text-center py-4 text-muted">No audit log entries found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <small class="text-muted">@Model.TotalCount entries</small>
+            <nav><ul class="pagination pagination-sm mb-0">
+                @if (Model.Page > 1){<li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)">‹</a></li>}
+                <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+                @if (Model.Page < Model.TotalPages){<li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)">›</a></li>}
+            </ul></nav>
+        </div>
+    }
+</div>

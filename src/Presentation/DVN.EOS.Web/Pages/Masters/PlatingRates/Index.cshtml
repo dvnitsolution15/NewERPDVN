@@ -1,0 +1,39 @@
+﻿@page "/Masters/PlatingRates"
+@model DVN.EOS.Web.Pages.Masters.PlatingRates.PlatingRatesModel
+@{ ViewData["Title"] = "Plating Rates"; ViewData["ActiveMenu"] = "MasterPlatingRates"; }
+<div class="dvn-page-header"><div><div class="dvn-breadcrumb">Master Data</div>
+    <h1 class="dvn-page-title"><i class="bi bi-layers me-2"></i>Plating Rates</h1>
+    <div class="dvn-page-subtitle">Electroplating rates per metal × category (Overlay Pattern 2 / Micron Sub-Pattern 3)</div></div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Current Rates</h6></div>
+    <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>Metal</th><th>Category</th><th>Width Range (mm)</th><th class="text-end">₹/gram</th><th class="text-end">₹/piece</th><th>Domain</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model.Rates) {
+            <tr><td>@(Model.MetalName(r.MetalId))</td><td>@(r.CategoryId>0?Model.CatName(r.CategoryId):"All")</td>
+                <td>@r.WidthFromMM–@r.WidthToMM mm</td>
+                <td class="text-end">@(r.PricePerGramINR>0?$"₹{r.PricePerGramINR:0.00}":"-")</td>
+                <td class="text-end">@(r.PricePerPieceINR>0?$"₹{r.PricePerPieceINR:0.00}":"-")</td>
+                <td>@r.DomainId</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="dvn-card"><div class="dvn-card-header"><h6 class="dvn-card-title">Add Plating Rate</h6></div>
+    <div class="card-body"><form method="post"><div class="row g-2">
+        <div class="col-md-2"><label class="form-label">Metal</label>
+            <select name="MetalId" class="form-select">@foreach(var m in Model.Metals){<option value="@m.MetalId">@m.MetalName</option>}</select></div>
+        <div class="col-md-2"><label class="form-label">Category (0=All)</label>
+            <input type="number" name="CategoryId" value="0" class="form-control"/></div>
+        <div class="col-md-1"><label class="form-label">₹/gram</label>
+            <input type="number" name="PricePerGram" step="0.01" value="0" class="form-control"/></div>
+        <div class="col-md-1"><label class="form-label">₹/piece</label>
+            <input type="number" name="PricePerPiece" step="0.01" value="0" class="form-control"/></div>
+        <div class="col-md-1"><label class="form-label">Domain</label>
+            <input type="number" name="DomainId" value="1" class="form-control"/></div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-plus-lg me-1"></i>Add</button></div>
+    </div></form></div>
+</div>

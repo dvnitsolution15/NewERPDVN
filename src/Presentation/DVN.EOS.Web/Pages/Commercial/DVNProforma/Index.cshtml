@@ -1,0 +1,33 @@
+﻿@page "/Commercial/DVNProforma"
+@model DVN.EOS.Web.Pages.Commercial.DVNProforma.DVNProformaModel
+@{ ViewData["Title"] = "Proforma Invoices"; ViewData["ActiveMenu"] = "DVNProforma"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales</div><h1 class="dvn-page-title"><i class="bi bi-file-earmark-text me-2"></i>Proforma Invoices <span class="badge bg-info text-dark ms-1">PI</span></h1></div>
+    <div><a href="/Commercial/DVNProforma/Create" class="btn btn-dvn-navy"><i class="bi bi-plus-lg me-1"></i>New PI</a></div>
+</div>
+<div class="dvn-card">
+    @if (!Model.PIs.Any()) {
+        <div class="text-center py-5 text-muted"><i class="bi bi-file-earmark-text fs-1 d-block mb-3 opacity-25"></i><p>No proforma invoices yet.</p></div>
+    } else {
+        <table class="table table-hover mb-0">
+            <thead><tr><th>PI No</th><th>Customer</th><th>Lines</th><th class="text-end">Total USD</th><th>PI Date</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model.PIs) {
+                <tr>
+                    <td><a href="/Commercial/DVNProforma/@p.PIId" class="fw-bold text-decoration-none">@p.PINo</a></td>
+                    <td>@p.CustomerName</td><td>@p.Lines.Count</td>
+                    <td class="text-end fw-bold text-success">$@p.TotalPayableUSD.ToString("N2")</td>
+                    <td>@p.PIDate.ToString("dd MMM yyyy")</td><td>@p.ExpiryDate.ToString("dd MMM yyyy")</td>
+                    <td><span class="dvn-badge-status @(p.Status=="Accepted"?"active":p.Status=="Cancelled"?"red":"inactive")">@p.Status</span></td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/Commercial/DVNProforma/@p.PIId" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a>
+                            <a href="/Commercial/DVNOrders/Create?piId=@p.PIId" class="btn btn-xs btn-dvn-navy" title="Confirm Order"><i class="bi bi-bag-check"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

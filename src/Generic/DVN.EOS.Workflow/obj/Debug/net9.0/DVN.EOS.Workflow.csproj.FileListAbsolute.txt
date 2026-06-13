@@ -1,0 +1,15 @@
+D:\251\DES\src\Generic\DVN.EOS.Workflow\bin\Debug\net9.0\DVN.EOS.Workflow.deps.json
+D:\251\DES\src\Generic\DVN.EOS.Workflow\bin\Debug\net9.0\DVN.EOS.Workflow.dll
+D:\251\DES\src\Generic\DVN.EOS.Workflow\bin\Debug\net9.0\DVN.EOS.Workflow.pdb
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.AssemblyInfoInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.AssemblyInfo.cs
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.dll
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\refint\DVN.EOS.Workflow.dll
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.pdb
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\ref\DVN.EOS.Workflow.dll
+D:\251\DES\src\Generic\DVN.EOS.Workflow\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Generic\DVN.EOS.Workflow\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS.Workflow.csproj.AssemblyReference.cache
+D:\251\DES\src\Generic\DVN.EOS.Workflow\obj\Debug\net9.0\DVN.EOS..7DBEA910.Up2Date

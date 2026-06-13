@@ -1,0 +1,67 @@
+@page "/Commercial/Complaints/Create"
+@model DVN.EOS.Web.Pages.Commercial.Complaints.CreateComplaintModel
+@{
+    ViewData["Title"] = "Register Complaint";
+    ViewData["ActiveMenu"] = "Customers";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/Complaints">Complaints</a> / Register</div>
+        <h1 class="dvn-page-title">Register Customer Complaint</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="dvn-card" style="max-width:700px">
+    <form method="post">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Customer Code *</label>
+                <input asp-for="CustomerCode" class="dvn-input" placeholder="CUST-00001" required />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Sales Order # (optional)</label>
+                <input asp-for="SalesOrderNumber" class="dvn-input" placeholder="SO-00001" />
+            </div>
+        </div>
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Complaint Type *</label>
+                <select asp-for="ComplaintType" class="dvn-input" required>
+                    <option value="">Select type...</option>
+                    <option value="Quality">Quality Issue</option>
+                    <option value="Quantity">Quantity Discrepancy</option>
+                    <option value="Delivery">Late / Incorrect Delivery</option>
+                    <option value="Documentation">Documentation Issue</option>
+                    <option value="Plating">Plating / Finish Issue</option>
+                    <option value="Setting">Stone Setting Issue</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Source</label>
+                <select asp-for="Source" class="dvn-input">
+                    <option value="Internal">Internal</option>
+                    <option value="Email">Email</option>
+                    <option value="Phone">Phone</option>
+                    <option value="Portal">Customer Portal</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                </select>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="dvn-form-label">Description *</label>
+            <textarea asp-for="Description" class="dvn-input" rows="4"
+                      placeholder="Describe the issue in detail — what happened, which pieces are affected, what the customer expects..." required></textarea>
+        </div>
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-chat-left-text me-1"></i>Register Complaint</button>
+            <a href="/Commercial/Complaints" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

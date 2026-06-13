@@ -1,0 +1,275 @@
+@page "/Commercial/Inquiries/Create"
+@model DVN.EOS.Web.Pages.Commercial.Inquiries.CreateInquiryModel
+@{ ViewData["Title"] = "New Inquiry"; ViewData["ActiveMenu"] = "Inquiries"; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales → <a href="/Commercial/Inquiries">Inquiries</a></div>
+        <h1 class="dvn-page-title">New Inquiry</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+<form method="post" enctype="multipart/form-data" id="inquiryForm">
+<div class="row g-4">
+    <!-- Customer Info -->
+    <div class="col-md-6">
+        <div class="dvn-card h-100">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Customer Details</h6></div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Customer Name <span class="text-danger">*</span></label>
+                    <input type="text" name="CustomerName" class="form-control" required placeholder="e.g. Ahmed Al Mansouri" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Company</label>
+                    <input type="text" name="CustomerCompany" class="form-control" placeholder="Company name" />
+                </div>
+                <div class="row g-2">
+                    <div class="col">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="CustomerEmail" class="form-control" />
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Phone / WhatsApp</label>
+                        <input type="text" name="CustomerPhone" class="form-control" placeholder="+971..." />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Inquiry Info -->
+    <div class="col-md-6">
+        <div class="dvn-card h-100">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Inquiry Details</h6></div>
+            <div class="card-body">
+                <div class="row g-2 mb-3">
+                    <div class="col">
+                        <label class="form-label">Source</label>
+                        <select name="Source" class="form-select">
+                            <option>Manual</option><option>WhatsApp</option><option>Email</option><option>Website</option><option>Portal</option><option>Exhibition</option>
+                        </select>
+                    </div>
+                    <div class="col">
+                        <label class="form-label">Domain</label>
+                        <select name="DomainId" class="form-select">
+                            @foreach (var d in Model.Domains) { <option value="@d.DomainId">@d.DomainName (@d.BuyingUnit)</option> }
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Required By Date</label>
+                    <input type="date" name="RequiredByDate" class="form-control" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Notes</label>
+                    <textarea name="Notes" class="form-control" rows="3" placeholder="Any special requirements..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Design Specifications with per-spec image upload -->
+    <div class="col-12">
+        <div class="dvn-card">
+            <div class="dvn-card-header d-flex justify-content-between align-items-center">
+                <h6 class="dvn-card-title mb-0">Design Specifications</h6>
+                <button type="button" class="btn btn-sm btn-dvn-navy" onclick="addSpec()"><i class="bi bi-plus-lg me-1"></i>Add Design</button>
+            </div>
+            <div class="card-body p-0">
+                <div id="specRows">
+                    <div id="noSpec" class="text-center text-muted py-4">
+                        <i class="bi bi-plus-circle d-block fs-3 mb-2"></i>
+                        Click "Add Design" to add product specifications
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 text-end">
+        <a href="/Commercial/Inquiries" class="btn btn-outline-secondary me-2">Cancel</a>
+        <button type="submit" class="btn btn-dvn-navy"><i class="bi bi-save me-1"></i>Create Inquiry</button>
+    </div>
+</div>
+</form>
+
+<!-- Spec card template -->
+<template id="specTemplate">
+<div class="spec-card border rounded mb-2 mx-3" id="specCard__i__">
+    <!-- Header row -->
+    <div class="d-flex align-items-center px-3 py-2 bg-light border-bottom" style="gap:8px">
+        <span class="badge bg-secondary me-1">Design #<span class="spec-num">__n__</span></span>
+        <input type="text" name="Specs[__i__].DesignSKU" class="form-control form-control-sm" placeholder="SKU (optional)" style="width:120px"
+               onblur="lookupDesign(this, __i__)"/>
+        <input type="text" name="Specs[__i__].DesignTitle" class="form-control form-control-sm flex-grow-1" placeholder="Design title / description" />
+        <button type="button" class="btn btn-sm btn-outline-info ms-auto" onclick="toggleSpecImages(__i__)" title="Attach reference images">
+            <i class="bi bi-images me-1"></i><span id="imgCount__i__" class="fw-bold">0</span> Images
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeSpec(__i__)"><i class="bi bi-trash3"></i></button>
+    </div>
+    <!-- Spec fields row -->
+    <div class="d-flex flex-wrap align-items-end gap-2 px-3 py-2">
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Category</label>
+            <select name="Specs[__i__].CategoryId" class="form-select form-select-sm" style="width:130px" onchange="updateCatName(this,__i__)">
+                @foreach (var c in Model.Categories) { <option value="@c.CategoryId" data-name="@c.CategoryName">@c.CategoryName</option> }
+            </select>
+            <input type="hidden" name="Specs[__i__].CategoryName" id="catName__i__" value="@Model.Categories.FirstOrDefault()?.CategoryName" />
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Metal</label>
+            <select name="Specs[__i__].MetalId" class="form-select form-select-sm" style="width:90px" onchange="updateMetalName(this,__i__); loadKarats(this.value,__i__)">
+                @foreach (var m in Model.Metals) { <option value="@m.MetalId" data-name="@m.MetalName">@m.MetalName</option> }
+            </select>
+            <input type="hidden" name="Specs[__i__].MetalName" id="metalName__i__" value="@Model.Metals.FirstOrDefault()?.MetalName" />
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Karat</label>
+            <select name="Specs[__i__].KaratId" class="form-select form-select-sm karat-sel" style="width:80px" id="karatSel__i__" onchange="updateKaratName(this,__i__)">
+                @foreach (var k in Model.Karats) { <option value="@k.KaratId" data-name="@k.KaratName">@k.KaratName</option> }
+            </select>
+            <input type="hidden" name="Specs[__i__].KaratName" id="karatName__i__" value="@Model.Karats.FirstOrDefault()?.KaratName" />
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Tone</label>
+            <select name="Specs[__i__].ToneId" class="form-select form-select-sm" style="width:110px" onchange="updateToneName(this,__i__)">
+                @foreach (var t in Model.Tones) { <option value="@t.ToneId" data-name="@t.ToneName">@t.ToneName</option> }
+            </select>
+            <input type="hidden" name="Specs[__i__].ToneName" id="toneName__i__" value="@Model.Tones.FirstOrDefault()?.ToneName" />
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Size</label>
+            <input type="text" name="Specs[__i__].Size" class="form-control form-control-sm" placeholder="e.g. 16" style="width:70px"/>
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Qty</label>
+            <input type="number" name="Specs[__i__].Quantity" value="1" min="1" class="form-control form-control-sm" style="width:70px" onchange="calcPcs(__i__)"/>
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Unit</label>
+            <select name="Specs[__i__].Unit" class="form-select form-select-sm" style="width:85px" id="unitSel__i__" onchange="calcPcs(__i__)">
+                <option>Pcs</option><option>Dozen</option>
+            </select>
+            <input type="hidden" name="Specs[__i__].TotalPcs" id="totalPcs__i__" value="1"/>
+        </div>
+        <div>
+            <label class="form-label form-label-sm mb-1 text-muted">Target $/pc</label>
+            <input type="number" name="Specs[__i__].TargetPricePerPcUSD" step="0.01" placeholder="0.00" class="form-control form-control-sm" style="width:90px"/>
+        </div>
+        <div class="flex-grow-1">
+            <label class="form-label form-label-sm mb-1 text-muted">Notes</label>
+            <input type="text" name="Specs[__i__].SpecNotes" class="form-control form-control-sm" placeholder="Special requirements..."/>
+        </div>
+    </div>
+    <!-- Per-spec image upload panel (hidden by default) -->
+    <div id="imgPanel__i__" style="display:none" class="border-top px-3 py-2 bg-white">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <i class="bi bi-images text-muted"></i>
+            <span class="small fw-semibold">Reference images for this design</span>
+            <small class="text-muted">(JPG/PNG/WebP/PDF · max 5 MB each · up to 10 files)</small>
+        </div>
+        <input type="file" name="SpecImages___i__" id="specImgInput__i__"
+               class="form-control form-control-sm"
+               multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+               onchange="onSpecImages(this, __i__)" />
+        <div id="specImgPreview__i__" class="row g-2 mt-2"></div>
+    </div>
+</div>
+</template>
+
+<script>
+let specCount = 0;
+const allKarats = @Html.Raw(global::System.Text.Json.JsonSerializer.Serialize(Model.Karats.Select(k => new { k.KaratId, k.KaratName, k.MetalId })));
+
+function addSpec() {
+    document.getElementById('noSpec')?.remove();
+    const i = specCount++;
+    const n = i + 1;
+    const html = document.getElementById('specTemplate').innerHTML
+        .replace(/__i__/g, i)
+        .replace(/__n__/g, n);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = html;
+    document.getElementById('specRows').appendChild(wrap.firstElementChild);
+    calcPcs(i);
+}
+
+function removeSpec(i) {
+    document.getElementById(`specCard${i}`)?.remove();
+    if (!document.querySelectorAll('.spec-card').length) {
+        const rows = document.getElementById('specRows');
+        rows.innerHTML = '<div id="noSpec" class="text-center text-muted py-4"><i class="bi bi-plus-circle d-block fs-3 mb-2"></i>Click "Add Design" to add product specifications</div>';
+    }
+}
+
+function toggleSpecImages(i) {
+    const panel = document.getElementById(`imgPanel${i}`);
+    if (panel) panel.style.display = panel.style.display === 'none' ? '' : 'none';
+}
+
+function onSpecImages(input, i) {
+    const preview = document.getElementById(`specImgPreview${i}`);
+    const countEl = document.getElementById(`imgCount${i}`);
+    preview.innerHTML = '';
+    const files = Array.from(input.files).slice(0, 10);
+    if (countEl) countEl.textContent = files.length;
+    files.forEach(f => {
+        const col = document.createElement('div');
+        col.className = 'col-6 col-md-3 col-lg-2';
+        if (f.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.style = 'width:100%;height:80px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6';
+            img.alt = f.name;
+            const r = new FileReader();
+            r.onload = e => img.src = e.target.result;
+            r.readAsDataURL(f);
+            const lbl = document.createElement('div');
+            lbl.className = 'text-muted small mt-1 text-truncate';
+            lbl.title = f.name;
+            lbl.textContent = f.name;
+            col.appendChild(img);
+            col.appendChild(lbl);
+        } else {
+            col.innerHTML = `<div style="height:80px;display:flex;align-items:center;justify-content:center;border:1px solid #dee2e6;border-radius:4px;background:#f8f9fa"><i class="bi bi-file-earmark-pdf fs-2 text-danger"></i></div><div class="text-muted small mt-1 text-truncate" title="${f.name}">${f.name}</div>`;
+        }
+        preview.appendChild(col);
+    });
+}
+
+function calcPcs(i) {
+    const qty = parseInt(document.querySelector(`[name="Specs[${i}].Quantity"]`)?.value || 1);
+    const unit = document.getElementById(`unitSel${i}`)?.value || 'Pcs';
+    const pcs = unit === 'Dozen' ? qty * 12 : qty;
+    const el = document.getElementById(`totalPcs${i}`);
+    if (el) el.value = pcs;
+}
+
+function updateCatName(sel, i)   { const el = document.getElementById(`catName${i}`);   if(el) el.value = sel.options[sel.selectedIndex]?.dataset.name || ''; }
+function updateMetalName(sel, i) { const el = document.getElementById(`metalName${i}`); if(el) el.value = sel.options[sel.selectedIndex]?.dataset.name || ''; }
+function updateKaratName(sel, i) { const el = document.getElementById(`karatName${i}`); if(el) el.value = sel.options[sel.selectedIndex]?.dataset.name || ''; }
+function updateToneName(sel, i)  { const el = document.getElementById(`toneName${i}`);  if(el) el.value = sel.options[sel.selectedIndex]?.dataset.name || ''; }
+
+function loadKarats(metalId, i) {
+    const sel = document.getElementById(`karatSel${i}`);
+    if (!sel) return;
+    const filtered = allKarats.filter(k => k.metalId == metalId);
+    sel.innerHTML = filtered.map(k => `<option value="${k.karatId}" data-name="${k.karatName}">${k.karatName}</option>`).join('');
+    updateKaratName(sel, i);
+}
+
+async function lookupDesign(input, i) {
+    const sku = input.value.trim().toUpperCase();
+    if (!sku) return;
+    try {
+        const r = await fetch(`/api/v1/designs/sku/${sku}`, { credentials: 'include' });
+        if (!r.ok) return;
+        const j = await r.json();
+        const d = j.data;
+        if (!d) return;
+        const catSel = document.querySelector(`[name="Specs[${i}].CategoryId"]`);
+        if (catSel) { catSel.value = d.categoryId; updateCatName(catSel, i); }
+    } catch {}
+}
+</script>

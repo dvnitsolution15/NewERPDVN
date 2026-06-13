@@ -1,0 +1,110 @@
+@page "/portal"
+@model DVN.EOS.Web.Pages.Portal.IndexModel
+@{
+    ViewData["Title"] = "Customer Portal";
+    Layout = "_PortalLayout";
+}
+
+<div class="portal-hero">
+    <div class="container">
+        <h1 class="portal-title">Welcome, @Model.CustomerName</h1>
+        <p class="portal-subtitle">DVN Jewelry — Customer Portal</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="portal-stat-card">
+                <div class="portal-stat-value text-gold">@Model.ActiveOrderCount</div>
+                <div class="portal-stat-label">Active Orders</div>
+                <a href="/portal/orders" class="portal-stat-link">View Orders →</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="portal-stat-card">
+                <div class="portal-stat-value">@Model.ActiveRFQCount</div>
+                <div class="portal-stat-label">Open RFQs</div>
+                <a href="/portal/rfqs" class="portal-stat-link">View RFQs →</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="portal-stat-card">
+                <div class="portal-stat-value">@Model.InTransitCount</div>
+                <div class="portal-stat-label">Shipments in Transit</div>
+                <a href="/portal/shipments" class="portal-stat-link">Track →</a>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="portal-stat-card">
+                <div class="portal-stat-value @(Model.OpenComplaintCount > 0 ? "text-danger" : "text-success")">
+                    @Model.OpenComplaintCount
+                </div>
+                <div class="portal-stat-label">Open Complaints</div>
+                <a href="/portal/complaints" class="portal-stat-link">View →</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="dvn-card mb-4">
+        <div class="dvn-card-header">
+            <h6 class="dvn-card-title"><i class="bi bi-bag-check me-2"></i>Recent Orders</h6>
+            <a href="/portal/orders" class="btn btn-sm btn-dvn-navy">All Orders</a>
+        </div>
+        @if (Model.RecentOrders.Any())
+        {
+            <div class="dvn-table-wrap">
+                <table class="dvn-table">
+                    <thead><tr><th>Order #</th><th>Date</th><th>Value</th><th>Delivery</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><strong>@o.OrderNumber</strong></td>
+                                <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+                                <td>@o.TotalValue.ToString("N2") @o.CurrencyCode</td>
+                                <td>@(o.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "TBC")</td>
+                                <td><span class="dvn-badge-status @o.Status.ToLower().Replace("inproduction","in_progress")">@o.Status.Replace("InProduction","In Production")</span></td>
+                                <td><a href="/portal/orders/@o.OrderId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">No orders yet. <a href="/portal/rfqs/new">Submit an RFQ</a> to get started.</div>
+        }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="dvn-card text-center py-4 portal-action-card">
+                <i class="bi bi-envelope-plus fs-2 text-gold d-block mb-2"></i>
+                <h6>Submit RFQ</h6>
+                <p class="text-muted small">Request pricing for a new design or existing product</p>
+                <a href="/portal/rfqs/new" class="btn btn-dvn-primary btn-sm">Submit RFQ</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dvn-card text-center py-4 portal-action-card">
+                <i class="bi bi-chat-left-text fs-2 d-block mb-2"></i>
+                <h6>Report Issue</h6>
+                <p class="text-muted small">Report a quality issue or complaint about an order</p>
+                <a href="/portal/complaints/new" class="btn btn-outline-danger btn-sm">File Complaint</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dvn-card text-center py-4 portal-action-card">
+                <i class="bi bi-gem fs-2 text-gold d-block mb-2"></i>
+                <h6>Design Catalog</h6>
+                <p class="text-muted small">Browse our design library and NDA-protected designs</p>
+                <a href="/portal/designs" class="btn btn-dvn-navy btn-sm">Browse Designs</a>
+            </div>
+        </div>
+    </div>
+</div>

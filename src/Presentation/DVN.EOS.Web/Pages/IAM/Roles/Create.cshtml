@@ -1,0 +1,100 @@
+@page "/IAM/Roles/Create"
+@model DVN.EOS.Web.Pages.IAM.Roles.CreateModel
+@{
+    ViewData["Title"] = "Create Role";
+    ViewData["ActiveMenu"] = "Roles";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/IAM/Roles">Roles</a> / Create Role</div>
+        <h1 class="dvn-page-title">Create New Role</h1>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="dvn-card">
+            <form method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Role Code *</label>
+                        <input asp-for="RoleCode" class="dvn-input" placeholder="ROLE_CUSTOM_NAME"
+                               oninput="this.value=this.value.toUpperCase().replace(/[^A-Z_]/g,'')" required />
+                        <small class="text-muted">Uppercase letters and underscores only</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Role Name *</label>
+                        <input asp-for="RoleName" class="dvn-input" placeholder="e.g. Senior Sales Executive" required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="dvn-form-label">Description</label>
+                    <textarea asp-for="Description" class="dvn-input" rows="2"
+                              placeholder="Brief description of this role's responsibilities..."></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input asp-for="IsMFARequired" class="form-check-input" type="checkbox" id="mfa" />
+                        <label class="form-check-label" for="mfa">
+                            <strong>Require MFA for this role</strong>
+                            <small class="text-muted d-block">Users with this role must enroll in multi-factor authentication</small>
+                        </label>
+                    </div>
+                </div>
+
+                <hr class="mb-4" />
+                <h6 class="fw-bold mb-3">Assign Permissions</h6>
+                <p class="small text-muted mb-3">Select the permissions this role should have. You can always edit later.</p>
+
+                @foreach (var group in Model.PermissionGroups)
+                {
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary py-0"
+                                    onclick="toggleGroup('@group.Key')">Select All</button>
+                            <strong class="text-uppercase small" style="letter-spacing:0.05em">@group.Key</strong>
+                        </div>
+                        <div class="row g-1" id="group-@group.Key">
+                            @foreach (var perm in group.Value)
+                            {
+                                <div class="col-md-6">
+                                    <div class="form-check small">
+                                        <input class="form-check-input perm-@group.Key" type="checkbox"
+                                               name="SelectedPermissionIds" value="@perm.Id"
+                                               id="perm_@perm.Id" />
+                                        <label class="form-check-label" for="perm_@perm.Id" title="@perm.PermissionCode">
+                                            @perm.Resource.@perm.Action
+                                        </label>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex gap-3 mt-4">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-shield-plus me-1"></i>Create Role
+                    </button>
+                    <a href="/IAM/Roles" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleGroup(group) {
+    const checks = document.querySelectorAll(`.perm-${group}`);
+    const allChecked = [...checks].every(c => c.checked);
+    checks.forEach(c => c.checked = !allChecked);
+}
+</script>

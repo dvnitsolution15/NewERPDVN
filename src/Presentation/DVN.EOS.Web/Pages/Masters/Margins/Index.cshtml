@@ -1,0 +1,67 @@
+@page "/Masters/Margins"
+@model DVN.EOS.Web.Pages.Masters.Margins.MarginsModel
+@{ ViewData["Title"] = "Margin Rules"; ViewData["ActiveMenu"] = "MasterMargins"; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Master Data</div>
+        <h1 class="dvn-page-title"><i class="bi bi-percent me-2"></i>Margin Rules</h1>
+        <div class="dvn-page-subtitle">Configure margin % per Domain and Grade (A/B/C)</div>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+<div class="dvn-card mb-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Current Margin Rules</h6></div>
+    <table class="table table-sm table-hover mb-0">
+        <thead><tr><th>Domain</th><th>Grade</th><th>Basis</th><th class="text-end">Margin %</th><th>Effective Date</th><th>Active</th></tr></thead>
+        <tbody>
+            @foreach (var m in Model.Margins)
+            {
+                <tr>
+                    <td>Domain @m.DomainId</td>
+                    <td><span class="badge @(m.GradeId==1?"bg-warning text-dark":m.GradeId==2?"bg-info text-dark":"bg-secondary")">Grade @(m.GradeId==1?"A":m.GradeId==2?"B":"C")</span></td>
+                    <td>@m.MarginBasis</td>
+                    <td class="text-end fw-bold">@m.MarginValue.ToString("0.00")%</td>
+                    <td>@m.EffectiveDate.ToString("dd MMM yyyy")</td>
+                    <td><span class="dvn-badge-status @(m.IsActive?"active":"inactive")">@(m.IsActive?"Active":"Inactive")</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Add / Update Margin Rule</h6></div>
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Domain ID</label>
+                    <input type="number" name="DomainId" value="1" class="form-control" min="1" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Grade</label>
+                    <select name="GradeId" class="form-select" required>
+                        <option value="1">A — Premium</option>
+                        <option value="2">B — Standard</option>
+                        <option value="3">C — Economy</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Margin %</label>
+                    <input type="number" name="MarginValue" step="0.01" class="form-control" required placeholder="e.g. 35.00" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Effective Date</label>
+                    <input type="date" name="EffectiveDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-plus-lg me-1"></i>Save Rule</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

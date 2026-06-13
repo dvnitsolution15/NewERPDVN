@@ -1,0 +1,268 @@
+@page "/PLM/Designs/{id:guid}/Price"
+@model DVN.EOS.Web.Pages.PLM.Designs.PriceModel
+@{
+    ViewData["Title"] = "Calculate Price";
+    ViewData["ActiveMenu"] = "Designs";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex align-items-center mb-3 gap-2 flex-wrap">
+        <a asp-page="Detail" asp-route-id="@Model.DesignId" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <span class="badge bg-dark fs-6 py-2 px-3">@Model.DesignSKU</span>
+        <span class="fs-5 fw-semibold">@Model.DesignTitle</span>
+        <span class="badge bg-info text-dark">
+            <i class="bi bi-rulers me-1"></i>Wax: @Model.WaxWeight.ToString("0.##")g
+        </span>
+        <span class="fs-6 text-muted ms-auto">Pricing Engine — Phase 3</span>
+    </div>
+
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @err <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Calculate Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white py-2">
+            <i class="bi bi-calculator me-2"></i>Price Calculation Parameters
+        </div>
+        <div class="card-body">
+            <form method="post">
+                <input type="hidden" asp-for="DesignId" />
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Domain</label>
+                        <select asp-for="DomainId" class="form-select" required>
+                            <option value="">-- Select Domain --</option>
+                            @foreach (var d in Model.Domains)
+                            {
+                                <option value="@d.DomainId" selected="@(Model.DomainId == d.DomainId)">@d.DomainName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Metal</label>
+                        <select asp-for="MetalId" class="form-select" id="metalSelect" required>
+                            <option value="">-- Select Metal --</option>
+                            @foreach (var m in Model.Metals)
+                            {
+                                <option value="@m.MetalId" selected="@(Model.MetalId == m.MetalId)">@m.MetalName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Karat</label>
+                        <select asp-for="KaratId" class="form-select" id="karatSelect" required>
+                            <option value="">-- Select Karat --</option>
+                            @foreach (var k in Model.Karats)
+                            {
+                                <option value="@k.KaratId" selected="@(Model.KaratId == k.KaratId)">@k.KaratName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Tone</label>
+                        <select asp-for="ToneId" class="form-select">
+                            @foreach (var t in Model.Tones)
+                            {
+                                <option value="@t.ToneId" selected="@(Model.ToneId == t.ToneId)">@t.ToneName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-calculator"></i> Calc
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Result is not null && Model.Result.Success)
+    {
+        var r = Model.Result;
+
+        @if (r.Warnings.Any())
+        {
+            <div class="alert alert-warning d-flex align-items-start gap-2 mb-3">
+                <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+                <div>
+                    <strong>Warnings:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach (var w in r.Warnings)
+                        {
+                            <li>@w</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+
+        <!-- Metal Breakdown -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header py-2 fw-semibold">
+                <i class="bi bi-brilliance me-2"></i>Metal Breakdown
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Wax Weight (g)</th>
+                            <th>Chart Value</th>
+                            <th>Metal Weight (g)</th>
+                            <th>Rate/Gram INR (base)</th>
+                            <th>Tax Multiplier</th>
+                            <th>Eff. Rate/Gram</th>
+                            <th class="fw-bold">Metal Price INR</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>@r.WaxWeight.ToString("0.####")</td>
+                            <td>@(r.MetalWeightGrams > 0 && r.WaxWeight > 0 ? (r.MetalWeightGrams / r.WaxWeight).ToString("0.####") : "-")</td>
+                            <td>@r.MetalWeightGrams.ToString("0.####")</td>
+                            <td>@(r.EffectiveRatePerGram > 0 ? (r.EffectiveRatePerGram / r.TaxMultiplier).ToString("0.00") : "0.00")</td>
+                            <td>@r.TaxMultiplier.ToString("0.####")x</td>
+                            <td>@r.EffectiveRatePerGram.ToString("0.00")</td>
+                            <td class="fw-bold text-primary">₹@r.MetalPriceINR.ToString("N2")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stone Breakdown -->
+        @if (r.Stones.Any())
+        {
+            <div class="card shadow-sm mb-3">
+                <div class="card-header py-2 fw-semibold">
+                    <i class="bi bi-gem me-2"></i>Stone Breakdown
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Stone</th><th>Shape</th><th>Size</th><th>Color</th><th>Clarity</th>
+                                <th class="text-end">Qty</th><th class="text-end">Price/Pc INR</th>
+                                <th class="text-end">Total INR</th><th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in r.Stones)
+                            {
+                                <tr class="@(s.PriceFound ? "" : "table-warning")">
+                                    <td>@s.StoneName</td>
+                                    <td>@s.Shape</td>
+                                    <td>@s.Size</td>
+                                    <td>@s.Color</td>
+                                    <td>@s.Clarity</td>
+                                    <td class="text-end">@s.Qty.ToString("0.##")</td>
+                                    <td class="text-end">@s.PricePerPiece.ToString("N2")</td>
+                                    <td class="text-end fw-semibold">@s.Total.ToString("N2")</td>
+                                    <td>
+                                        @if (s.PriceFound)
+                                        { <span class="badge bg-success">Found</span> }
+                                        else
+                                        { <span class="badge bg-warning text-dark">Missing</span> }
+                                    </td>
+                                </tr>
+                            }
+                            <tr class="table-light fw-bold">
+                                <td colspan="7" class="text-end">Stone Total:</td>
+                                <td class="text-end text-primary">₹@r.StonePriceINR.ToString("N2")</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Grade Price Table -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-header py-2 fw-semibold">
+                <i class="bi bi-table me-2"></i>Grade Price Summary
+                <small class="text-muted ms-2">(Rate Date: @r.RateDate.ToString("dd-MMM-yyyy") | Dollar Rate: @r.DollarRate.ToString("N2"))</small>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-bordered mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Grade</th>
+                            <th class="text-end">Metal INR</th>
+                            <th class="text-end">Stone INR</th>
+                            <th class="text-end">Margin %</th>
+                            <th class="text-end">Margin Amt INR</th>
+                            <th class="text-end fs-6 text-warning">Final Price INR</th>
+                            <th class="text-end fs-6 text-warning">Final Price USD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var gp in r.GradePrices)
+                        {
+                            var rowClass = gp.GradeCode == "A" ? "table-success" : (gp.GradeCode == "B" ? "table-primary" : "table-warning");
+                            <tr class="@rowClass">
+                                <td class="fw-bold">Grade @gp.GradeCode — @gp.GradeName</td>
+                                <td class="text-end">₹@r.MetalPriceINR.ToString("N2")</td>
+                                <td class="text-end">₹@r.StonePriceINR.ToString("N2")</td>
+                                <td class="text-end">@gp.MarginPct.ToString("0.##")%</td>
+                                <td class="text-end">₹@gp.MarginAmtINR.ToString("N2")</td>
+                                <td class="text-end fw-bold fs-6">₹@gp.FinalPriceINR.ToString("N2")</td>
+                                <td class="text-end fw-bold fs-6">$@gp.FinalPriceUSD.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Save to Cache -->
+        <div class="d-flex gap-2">
+            <form method="post" asp-page-handler="Save">
+                <input type="hidden" asp-for="DesignId" />
+                <input type="hidden" asp-for="DomainId" />
+                <input type="hidden" asp-for="MetalId" />
+                <input type="hidden" asp-for="KaratId" />
+                <input type="hidden" asp-for="ToneId" />
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-floppy me-1"></i>Save to Price Cache
+                </button>
+            </form>
+            <a asp-page="Detail" asp-route-id="@Model.DesignId" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Back to Design
+            </a>
+        </div>
+    }
+    else if (Model.Result is not null && !Model.Result.Success)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-circle me-2"></i>@Model.Result.Error
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+// Dynamic karat filtering based on metal selection
+document.getElementById('metalSelect')?.addEventListener('change', function () {
+    var metalId = this.value;
+    var karatSel = document.getElementById('karatSelect');
+    if (!metalId) return;
+    fetch('/api/v1/masters/metals/' + metalId + '/karats')
+        .then(r => r.json())
+        .then(data => {
+            karatSel.innerHTML = '<option value="">-- Select Karat --</option>';
+            data.forEach(k => {
+                var opt = document.createElement('option');
+                opt.value = k.karatId; opt.text = k.karatName;
+                karatSel.appendChild(opt);
+            });
+        });
+});
+</script>
+}

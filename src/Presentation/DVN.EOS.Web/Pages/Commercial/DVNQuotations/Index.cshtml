@@ -1,0 +1,46 @@
+﻿@page "/Commercial/DVNQuotations"
+@model DVN.EOS.Web.Pages.Commercial.DVNQuotations.DVNQuotationsModel
+@{ ViewData["Title"] = "Quotations"; ViewData["ActiveMenu"] = "DVNQuotations"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales</div><h1 class="dvn-page-title"><i class="bi bi-file-text me-2"></i>Quotations <span class="badge bg-primary ms-1">QT</span></h1></div>
+    <div><a href="/Commercial/DVNQuotations/Create" class="btn btn-dvn-navy"><i class="bi bi-plus-lg me-1"></i>New Quotation</a></div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show">@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+<div class="dvn-card">
+    @if (!Model.Quotations.Any()) {
+        <div class="text-center py-5 text-muted"><i class="bi bi-file-text fs-1 d-block mb-3 opacity-25"></i><p>No quotations yet.</p></div>
+    } else {
+        <table class="table table-hover mb-0">
+            <thead><tr><th>QT No</th><th>Customer</th><th>Grade</th><th>Lines</th><th class="text-end">Value USD</th><th>Valid Until</th><th>Status</th><th>Created</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var q in Model.Quotations) {
+                <tr>
+                    <td><a href="/Commercial/DVNQuotations/@q.QuotationId" class="fw-bold text-decoration-none">@q.QuotationNo</a></td>
+                    <td>@q.CustomerName</td>
+                    <td><span class="badge @(q.GradeId==1?"bg-warning text-dark":q.GradeId==2?"bg-info text-dark":"bg-secondary")">Grade @(q.GradeId==1?"A":q.GradeId==2?"B":"C")</span></td>
+                    <td>@q.Lines.Count</td>
+                    <td class="text-end fw-bold">$@q.TotalValueUSD.ToString("N2")</td>
+                    <td>@q.ValidUntilDate.ToString("dd MMM yyyy")</td>
+                    <td><span class="dvn-badge-status @(q.Status=="Accepted"?"active":q.Status=="Rejected"?"red":"inactive")">@q.Status</span></td>
+                    <td class="text-muted small">@q.CreatedAt.ToString("dd MMM")</td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="/Commercial/DVNQuotations/@q.QuotationId" class="btn btn-xs btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+                            @if (q.Status != "Accepted") {
+                                <a href="/Commercial/DVNQuotations/Create?editId=@q.QuotationId" class="btn btn-xs btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form method="post" asp-page-handler="Delete" asp-route-id="@q.QuotationId"
+                                      onsubmit="return confirm('Delete quotation @q.QuotationNo? This cannot be undone.')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-xs btn-outline-danger" title="Delete"><i class="bi bi-trash3"></i></button>
+                                </form>
+                            }
+                            <a href="/Commercial/DVNProforma/Create?quotationId=@q.QuotationId" class="btn btn-xs btn-dvn-navy" title="Create PI"><i class="bi bi-file-earmark-text"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

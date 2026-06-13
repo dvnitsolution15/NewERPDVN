@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Commission\bin\Debug\net9.0\DVN.EOS.Commission.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Commission\bin\Debug\net9.0\DVN.EOS.Commission.dll
+D:\251\DES\src\Supporting\DVN.EOS.Commission\bin\Debug\net9.0\DVN.EOS.Commission.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.dll
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\refint\DVN.EOS.Commission.dll
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\ref\DVN.EOS.Commission.dll
+D:\251\DES\src\Supporting\DVN.EOS.Commission\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Commission\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS.Commission.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Commission\obj\Debug\net9.0\DVN.EOS..19D9FF6B.Up2Date

@@ -1,0 +1,1820 @@
+{
+  "format": 1,
+  "restore": {
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Presentation\\DVN.EOS.Web\\DVN.EOS.Web.csproj": {}
+  },
+  "projects": {
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\DVN.EOS.Commercial.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\DVN.EOS.Commercial.csproj",
+        "projectName": "DVN.EOS.Commercial",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\DVN.EOS.Commercial.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\DVN.EOS.Costing.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\DVN.EOS.Costing.csproj",
+        "projectName": "DVN.EOS.Costing",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\DVN.EOS.Costing.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\DVN.EOS.CustomerRelations.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\DVN.EOS.CustomerRelations.csproj",
+        "projectName": "DVN.EOS.CustomerRelations",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\DVN.EOS.CustomerRelations.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\DVN.EOS.MES.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\DVN.EOS.MES.csproj",
+        "projectName": "DVN.EOS.MES",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\DVN.EOS.MES.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj",
+        "projectName": "DVN.EOS.MetalAccounting",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\DVN.EOS.PLM.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\DVN.EOS.PLM.csproj",
+        "projectName": "DVN.EOS.PLM",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\DVN.EOS.PLM.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\DVN.EOS.Documents.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\DVN.EOS.Documents.csproj",
+        "projectName": "DVN.EOS.Documents",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\DVN.EOS.Documents.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\DVN.EOS.IAM.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\DVN.EOS.IAM.csproj",
+        "projectName": "DVN.EOS.IAM",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\DVN.EOS.IAM.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.0.3, )"
+            },
+            "GoogleAuthenticator": {
+              "target": "Package",
+              "version": "[3.2.0, )"
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\DVN.EOS.Integration.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\DVN.EOS.Integration.csproj",
+        "projectName": "DVN.EOS.Integration",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\DVN.EOS.Integration.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\DVN.EOS.Notifications.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\DVN.EOS.Notifications.csproj",
+        "projectName": "DVN.EOS.Notifications",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\DVN.EOS.Notifications.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\DVN.EOS.Platform.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\DVN.EOS.Platform.csproj",
+        "projectName": "DVN.EOS.Platform",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\DVN.EOS.Platform.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.EntityFrameworkCore.Relational": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\DVN.EOS.Workflow.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\DVN.EOS.Workflow.csproj",
+        "projectName": "DVN.EOS.Workflow",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\DVN.EOS.Workflow.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Presentation\\DVN.EOS.Web\\DVN.EOS.Web.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Presentation\\DVN.EOS.Web\\DVN.EOS.Web.csproj",
+        "projectName": "DVN.EOS.Web",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Presentation\\DVN.EOS.Web\\DVN.EOS.Web.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Presentation\\DVN.EOS.Web\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\DVN.EOS.Commercial.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Commercial\\DVN.EOS.Commercial.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\DVN.EOS.Costing.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.Costing\\DVN.EOS.Costing.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\DVN.EOS.CustomerRelations.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.CustomerRelations\\DVN.EOS.CustomerRelations.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\DVN.EOS.MES.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MES\\DVN.EOS.MES.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\DVN.EOS.PLM.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.PLM\\DVN.EOS.PLM.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\DVN.EOS.Documents.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Documents\\DVN.EOS.Documents.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\DVN.EOS.IAM.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.IAM\\DVN.EOS.IAM.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\DVN.EOS.Integration.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Integration\\DVN.EOS.Integration.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\DVN.EOS.Notifications.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Notifications\\DVN.EOS.Notifications.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\DVN.EOS.Platform.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Platform\\DVN.EOS.Platform.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\DVN.EOS.Workflow.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Generic\\DVN.EOS.Workflow\\DVN.EOS.Workflow.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\DVN.EOS.Commission.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\DVN.EOS.Commission.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\DVN.EOS.Finance.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\DVN.EOS.Finance.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\DVN.EOS.HumanResources.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\DVN.EOS.HumanResources.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\DVN.EOS.Intelligence.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\DVN.EOS.Intelligence.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\DVN.EOS.Inventory.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\DVN.EOS.Inventory.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\DVN.EOS.Procurement.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\DVN.EOS.Procurement.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\DVN.EOS.Quality.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\DVN.EOS.Quality.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\DVN.EOS.Shipping.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\DVN.EOS.Shipping.csproj"
+              },
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\DVN.EOS.WhatsApp.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\DVN.EOS.WhatsApp.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "Azure.Storage.Blobs": {
+              "target": "Package",
+              "version": "[12.24.0, )"
+            },
+            "BCrypt.Net-Next": {
+              "target": "Package",
+              "version": "[4.0.3, )"
+            },
+            "ClosedXML": {
+              "target": "Package",
+              "version": "[0.102.3, )"
+            },
+            "FluentValidation.AspNetCore": {
+              "target": "Package",
+              "version": "[11.3.0, )"
+            },
+            "Hangfire.AspNetCore": {
+              "target": "Package",
+              "version": "[1.8.20, )"
+            },
+            "Hangfire.SqlServer": {
+              "target": "Package",
+              "version": "[1.8.20, )"
+            },
+            "MediatR": {
+              "target": "Package",
+              "version": "[12.4.1, )"
+            },
+            "Microsoft.AspNetCore.Authentication.JwtBearer": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.AspNetCore.Identity.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.EntityFrameworkCore.Design": {
+              "include": "Runtime, Build, Native, ContentFiles, Analyzers, BuildTransitive",
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.EntityFrameworkCore.SqlServer": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "Microsoft.Extensions.Caching.StackExchangeRedis": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            },
+            "OpenAI-DotNet": {
+              "target": "Package",
+              "version": "[8.7.0, )"
+            },
+            "QuestPDF": {
+              "target": "Package",
+              "version": "[2024.10.4, )"
+            },
+            "Serilog.AspNetCore": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            },
+            "Serilog.Enrichers.Environment": {
+              "target": "Package",
+              "version": "[3.0.0, )"
+            },
+            "Serilog.Sinks.Console": {
+              "target": "Package",
+              "version": "[6.0.0, )"
+            },
+            "Serilog.Sinks.File": {
+              "target": "Package",
+              "version": "[6.0.0, )"
+            },
+            "SixLabors.ImageSharp": {
+              "target": "Package",
+              "version": "[3.1.7, )"
+            },
+            "StackExchange.Redis": {
+              "target": "Package",
+              "version": "[2.8.40, )"
+            },
+            "Swashbuckle.AspNetCore": {
+              "target": "Package",
+              "version": "[7.3.1, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.AspNetCore.App": {
+              "privateAssets": "none"
+            },
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj",
+        "projectName": "DVN.EOS.SharedKernel",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "FluentValidation": {
+              "target": "Package",
+              "version": "[11.11.0, )"
+            },
+            "MediatR": {
+              "target": "Package",
+              "version": "[12.4.1, )"
+            },
+            "Microsoft.Extensions.DependencyInjection.Abstractions": {
+              "target": "Package",
+              "version": "[9.0.0, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\DVN.EOS.Commission.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\DVN.EOS.Commission.csproj",
+        "projectName": "DVN.EOS.Commission",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\DVN.EOS.Commission.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Commission\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\DVN.EOS.Finance.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\DVN.EOS.Finance.csproj",
+        "projectName": "DVN.EOS.Finance",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\DVN.EOS.Finance.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Finance\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\DVN.EOS.HumanResources.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\DVN.EOS.HumanResources.csproj",
+        "projectName": "DVN.EOS.HumanResources",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\DVN.EOS.HumanResources.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.HumanResources\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\DVN.EOS.Intelligence.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\DVN.EOS.Intelligence.csproj",
+        "projectName": "DVN.EOS.Intelligence",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\DVN.EOS.Intelligence.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Intelligence\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\DVN.EOS.Inventory.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\DVN.EOS.Inventory.csproj",
+        "projectName": "DVN.EOS.Inventory",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\DVN.EOS.Inventory.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Inventory\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\DVN.EOS.Procurement.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\DVN.EOS.Procurement.csproj",
+        "projectName": "DVN.EOS.Procurement",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\DVN.EOS.Procurement.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Procurement\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\DVN.EOS.Quality.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\DVN.EOS.Quality.csproj",
+        "projectName": "DVN.EOS.Quality",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\DVN.EOS.Quality.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Quality\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\DVN.EOS.Shipping.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\DVN.EOS.Shipping.csproj",
+        "projectName": "DVN.EOS.Shipping",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\DVN.EOS.Shipping.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.Shipping\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\DVN.EOS.WhatsApp.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\DVN.EOS.WhatsApp.csproj",
+        "projectName": "DVN.EOS.WhatsApp",
+        "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\DVN.EOS.WhatsApp.csproj",
+        "packagesPath": "C:\\Users\\IT1\\.nuget\\packages\\",
+        "outputPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Supporting\\DVN.EOS.WhatsApp\\obj\\",
+        "projectStyle": "PackageReference",
+        "fallbackFolders": [
+          "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",
+          "C:\\Program Files\\dotnet\\sdk\\NuGetFallbackFolder"
+        ],
+        "configFilePaths": [
+          "C:\\Users\\IT1\\AppData\\Roaming\\NuGet\\NuGet.Config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+          "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj": {
+                "projectPath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\SharedKernel\\DVN.EOS.SharedKernel\\DVN.EOS.SharedKernel.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "9.0.300"
+      },
+      "frameworks": {
+        "net9.0": {
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "MediatR": {
+              "target": "Package",
+              "version": "[12.4.1, )"
+            },
+            "Microsoft.EntityFrameworkCore": {
+              "target": "Package",
+              "version": "[9.0.6, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\9.0.306/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

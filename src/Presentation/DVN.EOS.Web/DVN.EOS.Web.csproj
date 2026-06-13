@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\SharedKernel\DVN.EOS.SharedKernel\DVN.EOS.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.Platform\DVN.EOS.Platform.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.IAM\DVN.EOS.IAM.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.PLM\DVN.EOS.PLM.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.Costing\DVN.EOS.Costing.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.Commercial\DVN.EOS.Commercial.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.MES\DVN.EOS.MES.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.MetalAccounting\DVN.EOS.MetalAccounting.csproj" />
+    <ProjectReference Include="..\..\Core\DVN.EOS.CustomerRelations\DVN.EOS.CustomerRelations.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Procurement\DVN.EOS.Procurement.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Inventory\DVN.EOS.Inventory.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Quality\DVN.EOS.Quality.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Shipping\DVN.EOS.Shipping.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Finance\DVN.EOS.Finance.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.HumanResources\DVN.EOS.HumanResources.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Commission\DVN.EOS.Commission.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.Intelligence\DVN.EOS.Intelligence.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.Documents\DVN.EOS.Documents.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.Notifications\DVN.EOS.Notifications.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.Workflow\DVN.EOS.Workflow.csproj" />
+    <ProjectReference Include="..\..\Generic\DVN.EOS.Integration\DVN.EOS.Integration.csproj" />
+    <ProjectReference Include="..\..\Supporting\DVN.EOS.WhatsApp\DVN.EOS.WhatsApp.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.24.0" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="ClosedXML" Version="0.102.3" />
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.0" />
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.8.20" />
+    <PackageReference Include="Hangfire.SqlServer" Version="1.8.20" />
+    <PackageReference Include="MediatR" Version="12.4.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.6" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.6" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.6">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.6" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="9.0.6" />
+    <PackageReference Include="OpenAI-DotNet" Version="8.7.0" />
+    <PackageReference Include="QuestPDF" Version="2024.10.4" />
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.7" />
+    <PackageReference Include="StackExchange.Redis" Version="2.8.40" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>

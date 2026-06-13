@@ -1,0 +1,223 @@
+@page "/Masters/Categories"
+@model DVN.EOS.Web.Pages.Masters.Categories.IndexModel
+@{
+    ViewData["Title"] = "Category & Subcategory Master";
+    ViewData["ActiveMenu"] = "MasterCategories";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-tags me-2"></i>Category &amp; Subcategory Master</h4>
+    </div>
+
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success alert-dismissible fade show py-2"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show py-2"><i class="bi bi-x-circle me-2"></i>@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+    <div class="row g-3">
+        <!-- Categories Table -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Categories</strong>
+                    <span class="badge bg-secondary">@Model.Categories.Count</span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light">
+                            <tr><th>ID</th><th>Name</th><th>Order</th><th>Active</th><th style="width:80px"></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Categories)
+                            {
+                                <tr class="@(c.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@c.CategoryId</td>
+                                    <td>
+                                        <a href="#" class="text-decoration-none" onclick="selectCategory(@c.CategoryId, '@c.CategoryName.Replace("'","\\'")')">
+                                            @c.CategoryName
+                                        </a>
+                                    </td>
+                                    <td>@c.DisplayOrder</td>
+                                    <td>@(c.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1"
+                                                onclick="openEditCat(@c.CategoryId, '@c.CategoryName.Replace("'","\\'")', @c.DisplayOrder)"
+                                                title="Edit"><i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleCategory" class="d-inline">
+                                            <input type="hidden" name="id" value="@c.CategoryId" />
+                                            <button type="submit" class="btn btn-xs @(c.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(c.IsActive ? "Deactivate" : "Activate")">
+                                                <i class="bi bi-@(c.IsActive ? "pause-circle" : "play-circle")"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddCategory" class="row g-2">
+                        <div class="col-6"><input type="text" name="categoryName" class="form-control form-control-sm" placeholder="Category name" required maxlength="100" /></div>
+                        <div class="col-3"><input type="number" name="displayOrder" class="form-control form-control-sm" placeholder="Order" value="0" /></div>
+                        <div class="col-3"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subcategories Panel -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>Subcategories for: <span id="selected-cat-name" class="text-primary">— select a category —</span></strong>
+                    <span class="badge bg-secondary" id="sub-count">0</span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0" id="sub-table">
+                        <thead class="table-light">
+                            <tr><th>ID</th><th>Name</th><th>Order</th><th>Active</th><th style="width:80px"></th></tr>
+                        </thead>
+                        <tbody id="sub-tbody">
+                            <tr><td colspan="5" class="text-center text-muted py-3">Select a category</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddSubcategory" class="row g-2" id="sub-form">
+                        <input type="hidden" name="categoryId" id="selected-cat-id" value="0" />
+                        <div class="col-6"><input type="text" name="subcategoryName" class="form-control form-control-sm" placeholder="Subcategory name" required maxlength="150" /></div>
+                        <div class="col-3"><input type="number" name="subDisplayOrder" class="form-control form-control-sm" placeholder="Order" value="0" /></div>
+                        <div class="col-3"><button type="submit" class="btn btn-success btn-sm w-100" id="add-sub-btn" disabled><i class="bi bi-plus-lg"></i> Add</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="modalEditCat" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header py-2"><h6 class="modal-title">Edit Category</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+            <form method="post" asp-page-handler="EditCategory">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="editCatId" />
+                    <div class="mb-2">
+                        <label class="form-label form-label-sm">Name</label>
+                        <input type="text" name="categoryName" id="editCatName" class="form-control form-control-sm" required maxlength="100" />
+                    </div>
+                    <div>
+                        <label class="form-label form-label-sm">Display Order</label>
+                        <input type="number" name="displayOrder" id="editCatOrder" class="form-control form-control-sm" />
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Subcategory Modal -->
+<div class="modal fade" id="modalEditSub" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header py-2"><h6 class="modal-title">Edit Subcategory</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+            <form method="post" asp-page-handler="EditSubcategory">
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="editSubId" />
+                    <input type="hidden" name="retCat" id="editSubRetCat" />
+                    <div class="mb-2">
+                        <label class="form-label form-label-sm">Name</label>
+                        <input type="text" name="subcategoryName" id="editSubName" class="form-control form-control-sm" required maxlength="150" />
+                    </div>
+                    <div>
+                        <label class="form-label form-label-sm">Display Order</label>
+                        <input type="number" name="subDisplayOrder" id="editSubOrder" class="form-control form-control-sm" />
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const allSubs = @Html.Raw(Model.SubcategoriesJson);
+let selectedCatId = 0;
+const csrfToken = document.querySelector('input[name=__RequestVerificationToken]')?.value ?? '';
+
+function selectCategory(catId, catName) {
+    selectedCatId = catId;
+    document.getElementById('selected-cat-name').textContent = catName;
+    document.getElementById('selected-cat-id').value = catId;
+    document.getElementById('add-sub-btn').disabled = false;
+
+    const subs = allSubs.filter(s => s.categoryId === catId);
+    document.getElementById('sub-count').textContent = subs.length;
+
+    const tbody = document.getElementById('sub-tbody');
+    if (subs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">No subcategories yet</td></tr>';
+        return;
+    }
+    tbody.innerHTML = subs.map(s => `
+        <tr class="${s.isActive ? '' : 'table-secondary text-muted'}">
+            <td class="text-muted">${s.subcategoryId}</td>
+            <td>${s.subcategoryName}</td>
+            <td>${s.displayOrder}</td>
+            <td>${s.isActive ? "<span class='badge bg-success'>Yes</span>" : "<span class='badge bg-secondary'>No</span>"}</td>
+            <td class="text-end">
+                <button class="btn btn-xs btn-outline-primary me-1"
+                        onclick="openEditSub(${s.subcategoryId}, '${s.subcategoryName.replace(/'/g,"\\'")}', ${s.displayOrder})"
+                        title="Edit"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-xs ${s.isActive ? 'btn-outline-warning' : 'btn-outline-success'}"
+                        onclick="toggleSub(${s.subcategoryId})"
+                        title="${s.isActive ? 'Deactivate' : 'Activate'}">
+                    <i class="bi bi-${s.isActive ? 'pause-circle' : 'play-circle'}"></i>
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function openEditCat(id, name, order) {
+    document.getElementById('editCatId').value = id;
+    document.getElementById('editCatName').value = name;
+    document.getElementById('editCatOrder').value = order;
+    new bootstrap.Modal(document.getElementById('modalEditCat')).show();
+}
+
+function openEditSub(id, name, order) {
+    document.getElementById('editSubId').value = id;
+    document.getElementById('editSubName').value = name;
+    document.getElementById('editSubOrder').value = order;
+    document.getElementById('editSubRetCat').value = selectedCatId;
+    new bootstrap.Modal(document.getElementById('modalEditSub')).show();
+}
+
+function toggleSub(id) {
+    const f = document.createElement('form');
+    f.method = 'post';
+    f.action = '?handler=ToggleSubcategory';
+    f.innerHTML = `<input name="__RequestVerificationToken" value="${csrfToken}" /><input name="id" value="${id}" /><input name="retCat" value="${selectedCatId}" />`;
+    document.body.appendChild(f);
+    f.submit();
+}
+
+// Restore selected category panel after redirect
+const retCat = @Model.RetCat;
+if (retCat > 0) {
+    const cat = @Html.Raw(Model.CategoriesJson);
+    const found = cat.find(c => c.categoryId === retCat);
+    if (found) selectCategory(found.categoryId, found.categoryName);
+}
+</script>
+}

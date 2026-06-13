@@ -1,0 +1,294 @@
+@page "/Masters/Stones"
+@model DVN.EOS.Web.Pages.Masters.Stones.IndexModel
+@{
+    ViewData["Title"] = "Stone Master";
+    ViewData["ActiveMenu"] = "MasterStones";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-circle-half me-2"></i>Stone Master</h4>
+    </div>
+
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success alert-dismissible fade show py-2"><i class="bi bi-check-circle me-2"></i>@ok<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+    @if (TempData["Error"] is string err) { <div class="alert alert-danger alert-dismissible fade show py-2"><i class="bi bi-x-circle me-2"></i>@err<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div> }
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-stones">Stones</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-shapes">Shapes</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sizes">Sizes</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-colors">Colors</a></li>
+        <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-clarity">Clarity</a></li>
+    </ul>
+
+    <div class="tab-content">
+
+        <!-- Stones Tab -->
+        <div class="tab-pane fade show active" id="tab-stones">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Stones</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Name</th><th>Code</th><th>Default</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.Stones)
+                            {
+                                <tr class="@(s.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@s.StoneId</td>
+                                    <td>@s.StoneName @if (s.IsDefault) { <span class="badge bg-warning text-dark ms-1">DEFAULT</span> }</td>
+                                    <td><code>@s.StoneCode</code></td>
+                                    <td>@(s.IsDefault ? Html.Raw("<span class='badge bg-warning text-dark'>Yes</span>") : Html.Raw("<span class='badge bg-light text-muted border'>No</span>"))</td>
+                                    <td>@(s.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditStone',{editStoneId:@s.StoneId,editStoneName:'@s.StoneName.Replace("'","\\'")',editStoneCode:'@(s.StoneCode??"")',editStoneDefault:'@(s.IsDefault ? "true" : "")'})">
+                                            <i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleStone" class="d-inline">
+                                            <input type="hidden" name="id" value="@s.StoneId" />
+                                            <button type="submit" class="btn btn-xs @(s.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="@(s.IsActive ? "Deactivate" : "Activate")"><i class="bi bi-@(s.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddStone" class="row g-2">
+                        <div class="col-4"><input type="text" name="stoneName" class="form-control form-control-sm" placeholder="Stone name" required maxlength="100" /></div>
+                        <div class="col-2"><input type="text" name="stoneCode" class="form-control form-control-sm" placeholder="Code (CZ)" maxlength="20" /></div>
+                        <div class="col-2 d-flex align-items-center gap-1"><input type="checkbox" name="isDefault" value="true" id="stone-default" class="form-check-input" /><label for="stone-default" class="form-check-label small">Default</label></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Stone</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shapes Tab -->
+        <div class="tab-pane fade" id="tab-shapes">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Stone Shapes</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Shape</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.Shapes)
+                            {
+                                <tr class="@(s.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@s.ShapeId</td>
+                                    <td>@s.ShapeName</td>
+                                    <td>@(s.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditShape',{editShapeId:@s.ShapeId,editShapeName:'@s.ShapeName.Replace("'","\\'")'})"><i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleShape" class="d-inline">
+                                            <input type="hidden" name="id" value="@s.ShapeId" />
+                                            <button type="submit" class="btn btn-xs @(s.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(s.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddShape" class="row g-2">
+                        <div class="col-8"><input type="text" name="shapeName" class="form-control form-control-sm" placeholder="Shape name" required maxlength="50" /></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Shape</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sizes Tab -->
+        <div class="tab-pane fade" id="tab-sizes">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Stone Sizes</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Size</th><th>MM</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var s in Model.Sizes)
+                            {
+                                <tr class="@(s.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@s.SizeId</td>
+                                    <td>@s.SizeName</td>
+                                    <td>@s.SizeMM?.ToString("0.00")</td>
+                                    <td>@(s.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditSize',{editSizeId:@s.SizeId,editSizeName:'@s.SizeName.Replace("'","\\'")',editSizeMM:'@(s.SizeMM?.ToString("0.00").Replace(',','.')??"")'"})"><i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleSize" class="d-inline">
+                                            <input type="hidden" name="id" value="@s.SizeId" />
+                                            <button type="submit" class="btn btn-xs @(s.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(s.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddSize" class="row g-2">
+                        <div class="col-5"><input type="text" name="sizeName" class="form-control form-control-sm" placeholder="2.5mm" required maxlength="50" /></div>
+                        <div class="col-3"><input type="number" name="sizeMM" step="0.01" min="0" class="form-control form-control-sm" placeholder="2.50" /></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Size</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colors Tab -->
+        <div class="tab-pane fade" id="tab-colors">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Stone Colors</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Color</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Colors)
+                            {
+                                <tr class="@(c.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@c.ColorId</td>
+                                    <td>@c.ColorName</td>
+                                    <td>@(c.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditColor',{editColorId:@c.ColorId,editColorName:'@c.ColorName.Replace("'","\\'")'})"><i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleColor" class="d-inline">
+                                            <input type="hidden" name="id" value="@c.ColorId" />
+                                            <button type="submit" class="btn btn-xs @(c.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(c.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddColor" class="row g-2">
+                        <div class="col-8"><input type="text" name="colorName" class="form-control form-control-sm" placeholder="Color name" required maxlength="50" /></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Color</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clarity Tab -->
+        <div class="tab-pane fade" id="tab-clarity">
+            <div class="card shadow-sm">
+                <div class="card-header"><strong>Stone Clarity</strong></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Clarity</th><th>Default</th><th>Active</th><th style="width:80px"></th></tr></thead>
+                        <tbody>
+                            @foreach (var c in Model.Clarity)
+                            {
+                                <tr class="@(c.IsActive ? "" : "table-secondary text-muted")">
+                                    <td class="text-muted">@c.ClarityId</td>
+                                    <td>@c.ClarityName @if (c.IsDefault) { <span class="badge bg-warning text-dark ms-1">DEFAULT</span> }</td>
+                                    <td>@(c.IsDefault ? Html.Raw("<span class='badge bg-warning text-dark'>Yes</span>") : Html.Raw("<span class='badge bg-light text-muted border'>No</span>"))</td>
+                                    <td>@(c.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-xs btn-outline-primary me-1" title="Edit"
+                                                onclick="openModal('modalEditClarity',{editClarityId:@c.ClarityId,editClarityName:'@c.ClarityName.Replace("'","\\'")',editClarityDefault:'@(c.IsDefault ? "true" : "")'})"><i class="bi bi-pencil"></i></button>
+                                        <form method="post" asp-page-handler="ToggleClarity" class="d-inline">
+                                            <input type="hidden" name="id" value="@c.ClarityId" />
+                                            <button type="submit" class="btn btn-xs @(c.IsActive ? "btn-outline-warning" : "btn-outline-success")" title="Toggle"><i class="bi bi-@(c.IsActive ? "pause-circle" : "play-circle")"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer">
+                    <form method="post" asp-page-handler="AddClarity" class="row g-2">
+                        <div class="col-6"><input type="text" name="clarityName" class="form-control form-control-sm" placeholder="Clarity (AAAA)" required maxlength="50" /></div>
+                        <div class="col-2 d-flex align-items-center gap-1"><input type="checkbox" name="clarityIsDefault" value="true" id="clarity-default" class="form-check-input" /><label for="clarity-default" class="form-check-label small">Default</label></div>
+                        <div class="col-4"><button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-plus-lg"></i> Add Clarity</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Edit Stone Modal -->
+<div class="modal fade" id="modalEditStone" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Stone</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditStone">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editStoneId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Name</label><input type="text" name="stoneName" id="editStoneName" class="form-control form-control-sm" required maxlength="100" /></div>
+            <div class="mb-2"><label class="form-label form-label-sm">Code</label><input type="text" name="stoneCode" id="editStoneCode" class="form-control form-control-sm" maxlength="20" /></div>
+            <div class="d-flex align-items-center gap-2"><input type="checkbox" name="stoneIsDefault" id="editStoneDefault" class="form-check-input" value="true" /><label for="editStoneDefault" class="form-check-label small">Set as Default</label></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Shape Modal -->
+<div class="modal fade" id="modalEditShape" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Shape</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditShape">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editShapeId" />
+            <div><label class="form-label form-label-sm">Shape Name</label><input type="text" name="shapeName" id="editShapeName" class="form-control form-control-sm" required maxlength="50" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Size Modal -->
+<div class="modal fade" id="modalEditSize" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Size</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditSize">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editSizeId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Size Name</label><input type="text" name="sizeName" id="editSizeName" class="form-control form-control-sm" required maxlength="50" /></div>
+            <div><label class="form-label form-label-sm">Size MM</label><input type="number" name="sizeMM" id="editSizeMM" class="form-control form-control-sm" step="0.01" min="0" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Color Modal -->
+<div class="modal fade" id="modalEditColor" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Color</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditColor">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editColorId" />
+            <div><label class="form-label form-label-sm">Color Name</label><input type="text" name="colorName" id="editColorName" class="form-control form-control-sm" required maxlength="50" /></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+<!-- Edit Clarity Modal -->
+<div class="modal fade" id="modalEditClarity" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content">
+    <div class="modal-header py-2"><h6 class="modal-title">Edit Clarity</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
+    <form method="post" asp-page-handler="EditClarity">
+        <div class="modal-body">
+            <input type="hidden" name="id" id="editClarityId" />
+            <div class="mb-2"><label class="form-label form-label-sm">Clarity Name</label><input type="text" name="clarityName" id="editClarityName" class="form-control form-control-sm" required maxlength="50" /></div>
+            <div class="d-flex align-items-center gap-2"><input type="checkbox" name="clarityIsDefault" id="editClarityDefault" class="form-check-input" value="true" /><label for="editClarityDefault" class="form-check-label small">Set as Default</label></div>
+        </div>
+        <div class="modal-footer py-2"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-sm btn-primary">Save</button></div>
+    </form>
+</div></div></div>
+
+@section Scripts {
+<script>
+function openModal(modalId, fields) {
+    Object.entries(fields).forEach(([key, val]) => {
+        const el = document.getElementById(key);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!val;
+        else el.value = val;
+    });
+    new bootstrap.Modal(document.getElementById(modalId)).show();
+}
+</script>
+}

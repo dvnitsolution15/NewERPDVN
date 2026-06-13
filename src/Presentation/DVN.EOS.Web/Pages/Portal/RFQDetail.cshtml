@@ -1,0 +1,83 @@
+﻿@page "/portal/rfqs/{id:guid}"
+@model DVN.EOS.Web.Pages.Portal.PortalRFQDetailModel
+@{
+    ViewData["Title"] = $"RFQ {Model.RFQ?.RFQNumber}";
+    Layout = "_PortalLayout";
+    var r = Model.RFQ;
+}
+@if (r is null) { <div class="container py-4"><div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>RFQ not found.</div></div></div> return; }
+
+<div class="portal-hero">
+    <div class="container">
+        <h1 class="portal-title">@r.RFQNumber — @r.Title</h1>
+        <p class="portal-subtitle">Submitted @r.CreatedAt.ToString("dd MMMM yyyy") &nbsp;|&nbsp; Source: @r.Source</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">RFQ Status</h6></div>
+                <div class="text-center py-3">
+                    <span class="dvn-badge-status @r.Status.ToLower().Replace("costinginprogress","in_progress").Replace("won","active") fs-6">
+                        @r.Status.Replace("CostingInProgress","Costing in Progress").Replace("NoBid","No Bid")
+                    </span>
+                </div>
+                <hr />
+                <table class="w-100 small">
+                    <tr><td class="text-muted py-1">RFQ Number</td><td><code>@r.RFQNumber</code></td></tr>
+                    <tr><td class="text-muted py-1">Submitted</td><td>@r.CreatedAt.ToString("dd MMM yyyy")</td></tr>
+                    <tr><td class="text-muted py-1">Age</td><td>@((int)(DateTimeOffset.UtcNow - r.CreatedAt).TotalDays) days</td></tr>
+                    <tr><td class="text-muted py-1">Quotation</td><td>@(r.QuotationId.HasValue ? "✅ Available" : "Pending")</td></tr>
+                    <tr><td class="text-muted py-1">Proforma Invoice</td><td>@(r.PIId.HasValue ? "✅ Issued" : "Pending")</td></tr>
+                    <tr><td class="text-muted py-1">Sales Order</td><td>@(r.SalesOrderId.HasValue ? "✅ Confirmed" : "Pending")</td></tr>
+                </table>
+                <hr />
+                @if (r.QuotationId.HasValue)
+                {
+                    <a href="/api/v1/commercial/quotations/@r.QuotationId/pdf" class="btn btn-dvn-primary btn-sm w-100 mb-2">
+                        <i class="bi bi-download me-1"></i>Download Quotation
+                    </a>
+                }
+                @if (r.PIId.HasValue)
+                {
+                    <a href="/api/v1/commercial/proforma-invoices/@r.PIId/pdf" class="btn btn-dvn-navy btn-sm w-100">
+                        <i class="bi bi-file-earmark-text me-1"></i>Download Proforma Invoice
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="dvn-card">
+                <div class="dvn-card-header"><h6 class="dvn-card-title">What's Happening</h6></div>
+                <div class="small">
+                    @{
+                        var steps = new[] {
+                            ("RFQ Received", "new"),
+                            ("Under Review", "new"),
+                            ("Costing in Progress", "costinginprogress"),
+                            ("Quotation Sent", "quoted"),
+                            ("Order Confirmed", "won")
+                        };
+                    }
+                    @foreach (var (label, matchStatus) in steps)
+                    {
+                        var isDone = r.Status.ToLower() == "won" || new[]{"quoted","negotiation","costinginprogress"}.Contains(r.Status.ToLower()) && matchStatus != "quoted" && matchStatus != "won";
+                        var isCurrent = r.Status.ToLower().Replace("costinginprogress","costinginprogress") == matchStatus;
+                        <div class="d-flex align-items-center gap-3 mb-3 p-2 rounded @(isCurrent ? "border border-warning" : "")">
+                            <div class="@(isDone || isCurrent ? "text-success" : "text-muted")" style="font-size:1.2rem">
+                                @(isDone ? "✅" : isCurrent ? "⏳" : "○")
+                            </div>
+                            <div>
+                                <div class="fw-bold @(isCurrent ? "" : "text-muted")">@label</div>
+                                @if (isCurrent) { <small class="text-warning">Currently here</small> }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,65 @@
+@page
+@model DVN.EOS.Web.Pages.Inventory.ShortfallsModel
+@{
+    ViewData["Title"] = "Inventory Shortfalls";
+    ViewData["ActiveMenu"] = "Shortfalls";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Inventory Shortfalls</h2>
+        <small class="text-muted">Sales orders with insufficient stock — create Purchase Requests to cover</small>
+    </div>
+</div>
+
+@if (!Model.Shortfalls.Any())
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle me-1"></i> No shortfalls — all confirmed orders have sufficient stock.
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-1"></i>
+        @Model.Shortfalls.Count order line(s) are short on stock.
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order</th>
+                            <th>Item</th>
+                            <th class="text-end">Required</th>
+                            <th class="text-end">Available</th>
+                            <th class="text-end">Shortfall</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Shortfalls)
+                        {
+                            <tr>
+                                <td><a href="/Commercial/Orders/Detail/@s.SalesOrderId">SO-@s.SalesOrderId</a></td>
+                                <td>@s.ItemCode <span class="text-muted small">@s.Description</span></td>
+                                <td class="text-end">@s.RequiredDisplay</td>
+                                <td class="text-end text-danger">@s.AvailableDisplay</td>
+                                <td class="text-end fw-bold text-danger">@s.ShortfallDisplay</td>
+                                <td>
+                                    <a href="/Procurement/PurchaseRequests/Create?itemId=@s.ItemId&salesOrderId=@s.SalesOrderId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-file-earmark-plus me-1"></i>Create PR
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

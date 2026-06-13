@@ -1,0 +1,28 @@
+﻿@page "/Commercial/DVNOrders"
+@model DVN.EOS.Web.Pages.Commercial.DVNOrders.DVNOrdersModel
+@{ ViewData["Title"] = "Sales Orders"; ViewData["ActiveMenu"] = "DVNOrders"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb">Sales</div><h1 class="dvn-page-title"><i class="bi bi-bag-check me-2"></i>Sales Orders</h1></div>
+</div>
+<div class="dvn-card">
+    @if (!Model.Orders.Any()) {
+        <div class="text-center py-5 text-muted"><i class="bi bi-bag-check fs-1 d-block mb-3 opacity-25"></i><p>No orders yet. Create a PI and confirm to generate an order.</p></div>
+    } else {
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Order No</th><th>Customer</th><th>Lines</th><th class="text-end">Value USD</th><th>Order Date</th><th>Delivery</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var o in Model.Orders) {
+                <tr>
+                    <td><a href="/Commercial/DVNOrders/@o.DvnOrderId" class="fw-bold text-decoration-none">@o.OrderNo</a></td>
+                    <td>@o.CustomerName</td><td>@o.Lines.Count</td>
+                    <td class="text-end fw-bold text-success">$@o.TotalValueUSD.ToString("N2")</td>
+                    <td>@o.OrderDate.ToString("dd MMM yyyy")</td>
+                    <td>@(o.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                    <td><span class="dvn-badge-status @(o.Status=="Delivered"||o.Status=="Closed"?"active":o.Status=="Cancelled"?"red":"pending")">@o.Status</span></td>
+                    <td><a href="/Commercial/DVNOrders/@o.DvnOrderId" class="btn btn-xs btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

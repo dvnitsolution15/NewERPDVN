@@ -1,0 +1,130 @@
+@page "/MES/Board"
+@model DVN.EOS.Web.Pages.MES.BoardModel
+@{
+    ViewData["Title"] = "Production Board";
+    ViewData["ActiveMenu"] = "ProductionBoard";
+    var stages = new[]
+    {
+        ("Pending",      "Pending",         "secondary"),
+        ("Scheduled",    "Scheduled",       "primary"),
+        ("InProgress",   "In Progress",     "info"),
+        ("OnHold",       "On Hold",         "warning"),
+        ("AwaitingQC",   "Awaiting QC",     "orange"),
+        ("QCInProgress", "QC In Progress",  "orange"),
+        ("QCPassed",     "QC Passed",       "success"),
+        ("QCFailed",     "QC Failed",       "danger"),
+    };
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Manufacturing Execution System</div>
+        <h1 class="dvn-page-title"><i class="bi bi-kanban me-2"></i>Live Production Board</h1>
+        <div class="dvn-page-subtitle">@Model.Items.Count active production order(s)</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/MES/Orders/Create" class="btn btn-dvn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i>New Production Order
+        </a>
+        <a href="/MES/Orders" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-list-ul me-1"></i>List View
+        </a>
+        <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+    </div>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <div class="dvn-card text-center py-5">
+        <i class="bi bi-kanban fs-1 text-muted d-block mb-3"></i>
+        <h5 class="text-muted">Production Board is Clear</h5>
+        <p class="text-muted mb-4">No active production orders. Create one from a DVN Sales Order.</p>
+        <a href="/MES/Orders/Create" class="btn btn-dvn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Create Production Order
+        </a>
+    </div>
+}
+else
+{
+    <div style="overflow-x:auto">
+        <div class="d-flex gap-3 pb-3" style="min-width:max-content">
+            @foreach (var (statusKey, statusLabel, colorClass) in stages)
+            {
+                var stageItems = Model.Items
+                    .Where(i => i.Status.Replace(" ", "").Equals(statusKey, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+                <div style="min-width:220px;max-width:240px">
+                    <!-- Column header -->
+                    <div class="d-flex align-items-center justify-content-between mb-2 px-2 py-2 rounded"
+                         style="background:var(--dvn-card-bg);border:1px solid var(--dvn-border)">
+                        <span class="fw-semibold small text-uppercase" style="letter-spacing:.05em">@statusLabel</span>
+                        <span class="badge bg-@colorClass">@stageItems.Count</span>
+                    </div>
+
+                    <!-- Cards -->
+                    @foreach (var item in stageItems)
+                    {
+                        var isOverdue = item.DaysOverdue.HasValue && item.DaysOverdue > 0;
+                        <a href="/MES/Orders/@item.ProductionOrderId" class="text-decoration-none d-block mb-2">
+                            <div class="p-2 rounded @(isOverdue ? "border border-danger" : "")"
+                                 style="background:var(--dvn-card-bg);border:1px solid var(--dvn-border);transition:box-shadow .15s"
+                                 onmouseover="this.style.boxShadow='0 2px 8px rgba(0,0,0,.15)'"
+                                 onmouseout="this.style.boxShadow='none'">
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <strong class="text-gold small">@item.PONumber</strong>
+                                    @if (item.Priority == "Urgent")
+                                    { <span class="badge bg-danger" style="font-size:.55rem">URGENT</span> }
+                                    else if (item.Priority == "High")
+                                    { <span class="badge bg-warning text-dark" style="font-size:.55rem">HIGH</span> }
+                                </div>
+                                <div class="small text-muted mb-1">Qty: @item.Quantity</div>
+                                @if (item.CurrentStageName is not null)
+                                {
+                                    <div class="small text-muted text-truncate mb-1">
+                                        <i class="bi bi-arrow-right-circle me-1"></i>@item.CurrentStageName
+                                        <span class="text-muted">(@item.CurrentStageSequence/@item.TotalStages)</span>
+                                    </div>
+                                }
+                                <div class="dvn-progress mb-1">
+                                    <div class="dvn-progress-bar" style="width:@item.ProgressPercent%"></div>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">@item.ProgressPercent.ToString("F0")%</small>
+                                    @if (item.TargetEndDate.HasValue)
+                                    {
+                                        <small class="@(isOverdue ? "text-danger fw-bold" : "text-muted")">
+                                            @item.TargetEndDate.Value.ToString("dd MMM")
+                                            @if (isOverdue) { <text>+@item.DaysOverdue d</text> }
+                                        </small>
+                                    }
+                                </div>
+                            </div>
+                        </a>
+                    }
+
+                    @if (!stageItems.Any())
+                    {
+                        <div class="text-center text-muted small py-3 rounded"
+                             style="border:2px dashed var(--dvn-border)">Empty</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Status Legend -->
+    <div class="dvn-card mt-3 py-2 px-3">
+        <div class="d-flex flex-wrap gap-3 align-items-center small text-muted">
+            <strong>Flow:</strong>
+            <span>Pending</span><i class="bi bi-arrow-right"></i>
+            <span>Scheduled</span><i class="bi bi-arrow-right"></i>
+            <span>In Progress</span><i class="bi bi-arrow-right"></i>
+            <span>Awaiting QC</span><i class="bi bi-arrow-right"></i>
+            <span class="text-success fw-bold">QC Passed</span><i class="bi bi-arrow-right"></i>
+            <span class="text-success fw-bold">✓ Complete</span>
+            <span class="text-muted ms-3">| Side: On Hold · QC Failed (rework)</span>
+        </div>
+    </div>
+}

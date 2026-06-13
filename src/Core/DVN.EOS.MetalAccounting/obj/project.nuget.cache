@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "9KqH9pAeaVw=",
+  "success": true,
+  "projectFilePath": "D:\\251\\GIT-DES\\NewERPDVN\\src\\Core\\DVN.EOS.MetalAccounting\\DVN.EOS.MetalAccounting.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\IT1\\.nuget\\packages\\fluentvalidation\\11.11.0\\fluentvalidation.11.11.0.nupkg.sha512",
+    "C:\\Users\\IT1\\.nuget\\packages\\mediatr\\12.4.1\\mediatr.12.4.1.nupkg.sha512",
+    "C:\\Users\\IT1\\.nuget\\packages\\mediatr.contracts\\2.0.1\\mediatr.contracts.2.0.1.nupkg.sha512",
+    "C:\\Users\\IT1\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.0\\microsoft.extensions.dependencyinjection.abstractions.9.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

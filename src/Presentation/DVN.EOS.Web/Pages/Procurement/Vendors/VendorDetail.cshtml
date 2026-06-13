@@ -1,0 +1,54 @@
+﻿@page "/Procurement/Vendors/{id:guid}"
+@model DVN.EOS.Web.Pages.Procurement.Vendors.VendorDetailModel
+@{ ViewData["Title"] = Model.Vendor?.LegalName ?? "Vendor"; ViewData["ActiveMenu"] = "Vendors"; var v = Model.Vendor; }
+@if (v is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Vendor not found.</div></div> return; }
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Procurement/Vendors">Vendors</a> / @v.VendorCode</div>
+        <h1 class="dvn-page-title">@v.LegalName</h1>
+        <div class="dvn-page-subtitle"><code>@v.VendorCode</code> &nbsp;|&nbsp; @(v.Category ?? "") &nbsp;|&nbsp; <span class="dvn-badge-status @v.Status.ToString().ToLower()">@v.Status</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-dvn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editVendorModal"><i class="bi bi-pencil me-1"></i>Edit</button>
+        @if (v.Status == DVN.EOS.Procurement.Domain.VendorStatus.Prospect) { <form method="post" asp-page-handler="Activate"><input type="hidden" name="id" value="@v.Id" /><button type="submit" class="btn btn-success btn-sm">Activate</button></form> }
+        @if (v.Status != DVN.EOS.Procurement.Domain.VendorStatus.Blacklisted) { <form method="post" asp-page-handler="Blacklist"><input type="hidden" name="id" value="@v.Id" /><button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Blacklist this vendor permanently?">Blacklist</button></form> }
+    </div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dvn-card mb-3">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-building me-2"></i>Vendor Info</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Code</td><td><code>@v.VendorCode</code></td></tr>
+                <tr><td class="text-muted py-1">Legal Name</td><td class="fw-bold">@v.LegalName</td></tr>
+                <tr><td class="text-muted py-1">Category</td><td>@(v.Category ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Country</td><td>@(v.Country ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Currency</td><td>@v.CurrencyCode</td></tr>
+                <tr><td class="text-muted py-1">Payment Terms</td><td>@(v.PaymentTerms ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">NDA</td><td>@(v.NDASigned ? $"Signed — Expires {v.NDAExpiryDate?.ToString("dd MMM yyyy") ?? "N/A"}" : "Not signed")</td></tr>
+            </table>
+        </div>
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Scorecard</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Quality Score</td><td>@v.QualityScore.ToString("F1") / 5</td></tr>
+                <tr><td class="text-muted py-1">Delivery Score</td><td>@v.DeliveryScore.ToString("F1") / 5</td></tr>
+                <tr><td class="text-muted py-1">Price Score</td><td>@v.PriceScore.ToString("F1") / 5</td></tr>
+                <tr><td class="text-muted py-1 fw-bold">Overall</td><td class="fw-bold">@v.OverallRating.ToString("F1") / 5</td></tr>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="editVendorModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content">
+        <form method="post" asp-page-handler="Edit"><input type="hidden" name="id" value="@v.Id" />
+            <div class="modal-header"><h5 class="modal-title">Edit Vendor</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <div class="mb-3"><label class="dvn-form-label">Legal Name</label><input name="legalName" value="@v.LegalName" class="dvn-input" required /></div>
+                <div class="mb-3"><label class="dvn-form-label">Country</label><input name="country" value="@v.Country" class="dvn-input" /></div>
+                <div class="mb-3"><label class="dvn-form-label">Payment Terms</label><input name="paymentTerms" value="@v.PaymentTerms" class="dvn-input" /></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-dvn-primary">Save</button></div>
+        </form>
+    </div></div>
+</div>

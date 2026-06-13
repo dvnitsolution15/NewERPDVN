@@ -1,0 +1,58 @@
+@page
+@model DVN.EOS.Web.Pages.Inventory.ReservationsModel
+@{
+    ViewData["Title"] = "Inventory Reservations";
+    ViewData["ActiveMenu"] = "Reservations";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Inventory Reservations</h2>
+        <small class="text-muted">Stock reserved against confirmed sales orders</small>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Item</th>
+                        <th>Sales Order</th>
+                        <th>Order Line</th>
+                        <th class="text-end">Reserved Qty</th>
+                        <th class="text-end">Reserved Grams</th>
+                        <th class="text-end">Reserved Carats</th>
+                        <th>Status</th>
+                        <th>Reserved At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr>
+                            <td>@r.ItemCode <span class="text-muted small">@r.ItemDesc</span></td>
+                            <td><a href="/Commercial/Orders/Detail/@r.SalesOrderId">SO-@r.SalesOrderId</a></td>
+                            <td class="text-muted small">#@r.OrderLineId</td>
+                            <td class="text-end">@r.ReservedQty.ToString("N0")</td>
+                            <td class="text-end">@r.ReservedGrams.ToString("N3") g</td>
+                            <td class="text-end">@r.ReservedCarats.ToString("N3") ct</td>
+                            <td>
+                                <span class="badge @(r.Status == "Reserved" ? "bg-primary" : r.Status == "Issued" ? "bg-success" : "bg-secondary") bg-opacity-75 small">
+                                    @r.Status
+                                </span>
+                            </td>
+                            <td class="text-muted small">@r.CreatedAt.ToString("dd MMM yy")</td>
+                        </tr>
+                    }
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No active reservations.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

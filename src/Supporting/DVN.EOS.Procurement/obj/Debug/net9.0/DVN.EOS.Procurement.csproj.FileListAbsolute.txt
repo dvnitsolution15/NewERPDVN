@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\bin\Debug\net9.0\DVN.EOS.Procurement.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\bin\Debug\net9.0\DVN.EOS.Procurement.dll
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\bin\Debug\net9.0\DVN.EOS.Procurement.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.dll
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\refint\DVN.EOS.Procurement.dll
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\ref\DVN.EOS.Procurement.dll
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS.Procurement.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Procurement\obj\Debug\net9.0\DVN.EOS..F7A9BB26.Up2Date

@@ -1,0 +1,80 @@
+@page "/IAM/Users/{id:guid}"
+@model DVN.EOS.Web.Pages.IAM.Users.UserEditModel
+@{
+    ViewData["Title"] = $"Edit User — {Model.FullName}";
+    ViewData["ActiveMenu"] = "Users";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/IAM/Users">Users</a> / Edit</div>
+        <h1 class="dvn-page-title">@Model.FullName</h1>
+        <div class="dvn-page-subtitle">@Model.Email &nbsp;|&nbsp; <span class="dvn-badge-status @(Model.IsActive ? "active" : "red")">@(Model.IsActive ? "Active" : "Inactive")</span></div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.IsActive)
+        {
+            <form method="post" asp-page-handler="Deactivate">
+                <input type="hidden" name="id" value="@Model.UserId" />
+                <button type="submit" class="btn btn-outline-warning btn-sm" data-confirm="Deactivate this user?">
+                    <i class="bi bi-person-x me-1"></i>Deactivate
+                </button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Activate">
+                <input type="hidden" name="id" value="@Model.UserId" />
+                <button type="submit" class="btn btn-outline-success btn-sm"><i class="bi bi-person-check me-1"></i>Re-Activate</button>
+            </form>
+        }
+        <form method="post" asp-page-handler="ResetMFA">
+            <input type="hidden" name="id" value="@Model.UserId" />
+            <button type="submit" class="btn btn-outline-secondary btn-sm" data-confirm="Reset MFA enrollment?">Reset MFA</button>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-person me-2"></i>Edit Profile</h6></div>
+            <form method="post" asp-page-handler="Update">
+                <input type="hidden" name="id" value="@Model.UserId" />
+                <div class="mb-3"><label class="dvn-form-label">Full Name *</label><input name="fullName" value="@Model.FullName" class="dvn-input" required /></div>
+                <div class="mb-3"><label class="dvn-form-label">Department</label><input name="department" value="@Model.Department" class="dvn-input" /></div>
+                <div class="mb-4">
+                    <label class="dvn-form-label">Assigned Roles</label>
+                    <div class="row g-1">
+                        @foreach (var role in Model.AllRoles)
+                        {
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="roleIds"
+                                           value="@role.RoleId" id="role_@role.RoleId"
+                                           @(Model.UserRoleIds.Contains(role.RoleId) ? "checked" : "") />
+                                    <label class="form-check-label small" for="role_@role.RoleId">
+                                        @role.RoleName <code class="ms-1">@role.RoleCode</code>
+                                    </label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-save me-1"></i>Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-clock-history me-2"></i>Account Info</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Email</td><td>@Model.Email</td></tr>
+                <tr><td class="text-muted py-1">MFA</td><td>@(Model.MFAEnabled ? "Enrolled ✅" : "Not enrolled")</td></tr>
+                <tr><td class="text-muted py-1">Last Login</td><td>@(Model.LastLoginAt?.ToString("dd MMM yyyy HH:mm") ?? "Never")</td></tr>
+                <tr><td class="text-muted py-1">Login IP</td><td>@(Model.LastLoginIP ?? "—")</td></tr>
+            </table>
+        </div>
+    </div>
+</div>

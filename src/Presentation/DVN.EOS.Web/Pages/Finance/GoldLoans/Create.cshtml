@@ -1,0 +1,99 @@
+@page "/Finance/GoldLoans/Create"
+@model DVN.EOS.Web.Pages.Finance.GoldLoans.CreateModel
+@{
+    ViewData["Title"] = "New Gold Loan";
+    ViewData["ActiveMenu"] = "GoldLoans";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Finance/GoldLoans">Gold Loans</a> / New</div>
+        <h1 class="dvn-page-title">Record Gold Loan</h1>
+        <div class="dvn-page-subtitle">Record a new precious metal loan from a lender</div>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="dvn-card">
+            <form method="post">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Loan Reference *</label>
+                        <input asp-for="LoanReference" class="dvn-input" placeholder="e.g. GL-2025-001" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="dvn-form-label">Lender Name *</label>
+                        <input asp-for="LenderName" class="dvn-input" placeholder="Bank or individual name" required />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Metal Type</label>
+                        <select asp-for="MetalType" class="dvn-input">
+                            <option value="Gold">Gold</option>
+                            <option value="Silver">Silver</option>
+                            <option value="Platinum">Platinum</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Karat / Purity</label>
+                        <select asp-for="Karat" class="dvn-input">
+                            <option value="999">999 (24K)</option>
+                            <option value="916">916 (22K)</option>
+                            <option value="750" selected>750 (18K)</option>
+                            <option value="925">925 (Sterling)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Weight Borrowed (g) *</label>
+                        <input asp-for="WeightBorrowedGrams" type="number" class="dvn-input"
+                               placeholder="0.0000" min="0.001" step="0.0001" required />
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Loan Date *</label>
+                        <input asp-for="LoanDate" type="date" class="dvn-input"
+                               value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Interest Rate (% p.a.)</label>
+                        <input asp-for="InterestRatePct" type="number" class="dvn-input"
+                               placeholder="e.g. 2.5" min="0" step="0.01" />
+                    </div>
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-dvn-primary">
+                        <i class="bi bi-piggy-bank me-1"></i>Record Gold Loan
+                    </button>
+                    <a href="/Finance/GoldLoans" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-info-circle me-2"></i>About Gold Loans</h6></div>
+            <p class="small text-muted">
+                Gold loans are common in the jewelry industry. A lender provides gold/silver in weight,
+                which is used in production and repaid in metal or cash equivalent.
+            </p>
+            <ul class="small text-muted ps-3">
+                <li class="mb-1">Record the weight borrowed and lender details here</li>
+                <li class="mb-1">The metal is credited to your Metal Ledger automatically</li>
+                <li class="mb-1">Record repayments as they are made</li>
+                <li>The ledger stays balanced and auditable</li>
+            </ul>
+        </div>
+    </div>
+</div>

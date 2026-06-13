@@ -1,0 +1,70 @@
+@page "/IAM/Roles"
+@model DVN.EOS.Web.Pages.IAM.RolesModel
+@{
+    ViewData["Title"] = "Role Management";
+    ViewData["ActiveMenu"] = "Roles";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Administration</div>
+        <h1 class="dvn-page-title">Role Management</h1>
+        <div class="dvn-page-subtitle">@Model.Roles.Count role(s) defined</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/IAM/Roles/Create" class="btn btn-dvn-primary"><i class="bi bi-plus-lg me-1"></i>New Role</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    @foreach (var role in Model.Roles)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="dvn-card h-100">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div>
+                        <div class="fw-bold">@role.RoleName</div>
+                        <code class="small text-muted">@role.RoleCode</code>
+                    </div>
+                    <div class="d-flex gap-1">
+                        @if (role.IsMFARequired)
+                        {
+                            <span class="badge bg-warning text-dark" title="MFA Required"><i class="bi bi-shield-lock"></i></span>
+                        }
+                        @if (role.BypassDataScope)
+                        {
+                            <span class="badge bg-info" title="Bypasses data scope"><i class="bi bi-eye"></i></span>
+                        }
+                        <span class="dvn-badge-status @(role.IsActive ? "active" : "red")">
+                            @(role.IsActive ? "Active" : "Inactive")
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row text-center mb-3">
+                    <div class="col-6 border-end">
+                        <div class="fw-bold fs-5">@role.Permissions.Count</div>
+                        <small class="text-muted">Permissions</small>
+                    </div>
+                    <div class="col-6">
+                        <div class="fw-bold fs-5">@role.UserCount</div>
+                        <small class="text-muted">Users</small>
+                    </div>
+                </div>
+
+                @if (!role.IsSystemRole)
+                {
+                    <a href="/IAM/Roles/@role.RoleId" class="btn btn-dvn-navy btn-sm w-100">
+                        <i class="bi bi-pencil me-1"></i>Edit Permissions
+                    </a>
+                }
+                else
+                {
+                    <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                        <i class="bi bi-lock me-1"></i>System Role
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>

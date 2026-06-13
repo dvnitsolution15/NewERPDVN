@@ -1,0 +1,15 @@
+D:\251\DES\src\Generic\DVN.EOS.IAM\bin\Release\net9.0\DVN.EOS.IAM.deps.json
+D:\251\DES\src\Generic\DVN.EOS.IAM\bin\Release\net9.0\DVN.EOS.IAM.dll
+D:\251\DES\src\Generic\DVN.EOS.IAM\bin\Release\net9.0\DVN.EOS.IAM.pdb
+D:\251\DES\src\Generic\DVN.EOS.IAM\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Generic\DVN.EOS.IAM\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.csproj.AssemblyReference.cache
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.AssemblyInfoInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.AssemblyInfo.cs
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS..79178FAC.Up2Date
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.dll
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\refint\DVN.EOS.IAM.dll
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\DVN.EOS.IAM.pdb
+D:\251\DES\src\Generic\DVN.EOS.IAM\obj\Release\net9.0\ref\DVN.EOS.IAM.dll

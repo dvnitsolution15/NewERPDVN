@@ -1,0 +1,86 @@
+@page
+@model DVN.EOS.Web.Pages.Procurement.GoodsReceiptsModel
+@{
+    ViewData["Title"] = "Goods Receipts";
+    ViewData["ActiveMenu"] = "GoodsReceipts";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Goods Receipt Notes</h2>
+        <small class="text-muted">Inbound material — post GRN to increment stock and metal/stone ledgers</small>
+    </div>
+    <a href="/Procurement/GoodsReceipts/Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> New GRN
+    </a>
+</div>
+
+@if (TempData["Success"] is string ok)
+{
+    <div class="alert alert-success alert-dismissible fade show">@ok <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger alert-dismissible fade show">@err <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>GRN Number</th>
+                        <th>Vendor</th>
+                        <th>PO</th>
+                        <th>Lines</th>
+                        <th>Inspection</th>
+                        <th>Status</th>
+                        <th>Received Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var g in Model.GRNs)
+                    {
+                        <tr>
+                            <td><a href="/Procurement/GoodsReceipts/Detail/@g.Id"><code>@g.GRNNumber</code></a></td>
+                            <td class="text-muted small">@(g.VendorId != Guid.Empty ? g.VendorId.ToString()[..8] + "…" : "—")</td>
+                            <td class="text-muted small">@g.POId.ToString()[..8]…</td>
+                            <td class="text-center">@g.LineCount</td>
+                            <td>
+                                <span class="badge @(g.Inspection == "Passed" ? "bg-success" : g.Inspection == "Failed" ? "bg-danger" : g.Inspection == "ConditionalPass" ? "bg-warning text-dark" : "bg-secondary") bg-opacity-75 small">
+                                    @g.Inspection
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(g.Status == "Posted" ? "bg-success" : g.Status == "Rejected" ? "bg-danger" : "bg-secondary") bg-opacity-75 small">
+                                    @g.Status
+                                </span>
+                            </td>
+                            <td class="text-muted small">@g.ReceivedDate.ToString("dd MMM yy")</td>
+                            <td>
+                                @if (g.Status == "Draft" && g.Inspection != "Failed")
+                                {
+                                    <form method="post" asp-page-handler="Post" class="d-inline">
+                                        <input type="hidden" name="grnId" value="@g.Id" />
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-xs btn-success btn-sm"
+                                                onclick="return confirm('Post GRN @g.GRNNumber? This will update stock, metal and stone ledgers.')">
+                                            Post GRN
+                                        </button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.GRNs.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No goods receipts found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

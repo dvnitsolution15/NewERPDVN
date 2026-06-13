@@ -1,0 +1,15 @@
+D:\251\DES\src\Generic\DVN.EOS.Documents\bin\Debug\net9.0\DVN.EOS.Documents.deps.json
+D:\251\DES\src\Generic\DVN.EOS.Documents\bin\Debug\net9.0\DVN.EOS.Documents.dll
+D:\251\DES\src\Generic\DVN.EOS.Documents\bin\Debug\net9.0\DVN.EOS.Documents.pdb
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.AssemblyInfoInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.AssemblyInfo.cs
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.dll
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\refint\DVN.EOS.Documents.dll
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.pdb
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\ref\DVN.EOS.Documents.dll
+D:\251\DES\src\Generic\DVN.EOS.Documents\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Generic\DVN.EOS.Documents\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS.Documents.csproj.AssemblyReference.cache
+D:\251\DES\src\Generic\DVN.EOS.Documents\obj\Debug\net9.0\DVN.EOS..ECB3399E.Up2Date

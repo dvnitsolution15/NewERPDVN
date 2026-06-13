@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\bin\Debug\net9.0\DVN.EOS.MetalAccounting.deps.json
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\bin\Debug\net9.0\DVN.EOS.MetalAccounting.dll
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\bin\Debug\net9.0\DVN.EOS.MetalAccounting.pdb
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.dll
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\refint\DVN.EOS.MetalAccounting.dll
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.pdb
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\ref\DVN.EOS.MetalAccounting.dll
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS.MetalAccounting.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.MetalAccounting\obj\Debug\net9.0\DVN.EOS..3AE92135.Up2Date

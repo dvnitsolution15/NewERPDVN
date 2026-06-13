@@ -1,0 +1,15 @@
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\bin\Debug\net9.0\DVN.EOS.Inventory.deps.json
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\bin\Debug\net9.0\DVN.EOS.Inventory.dll
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\bin\Debug\net9.0\DVN.EOS.Inventory.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.AssemblyInfoInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.AssemblyInfo.cs
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.dll
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\refint\DVN.EOS.Inventory.dll
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\ref\DVN.EOS.Inventory.dll
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS.Inventory.csproj.AssemblyReference.cache
+D:\251\DES\src\Supporting\DVN.EOS.Inventory\obj\Debug\net9.0\DVN.EOS..56458FCF.Up2Date

@@ -1,0 +1,49 @@
+@page "/Quality/CAPAs"
+@model DVN.EOS.Web.Pages.Quality.CAPAsModel
+@{
+    ViewData["Title"] = "CAPA Management";
+    ViewData["ActiveMenu"] = "CAPAs";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Quality Management</div>
+        <h1 class="dvn-page-title">Corrective & Preventive Actions</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount CAPAs — @Model.OpenCount open — @Model.OverdueCount overdue</div>
+    </div>
+</div>
+
+@if (Model.OverdueCount > 0)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+        <div><strong>@Model.OverdueCount CAPA(s) are past their target date.</strong> Immediate action required.</div>
+    </div>
+}
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>CAPA #</th><th>Defect Type</th><th>Origin Stage</th><th>Owner</th><th>Target Date</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var capa in Model.CAPAs)
+                {
+                    var isOverdue = capa.TargetDate < DateOnly.FromDateTime(DateTime.UtcNow) && capa.Status != DVN.EOS.Quality.Domain.CAPAStatus.Closed;
+                    <tr>
+                        <td><strong class="text-gold">@capa.CAPANumber</strong></td>
+                        <td>@capa.DefectType</td>
+                        <td>@(capa.OriginStage ?? "—")</td>
+                        <td>@capa.OwnerId.ToString()[..8]…</td>
+                        <td class="@(isOverdue ? "text-danger fw-bold" : "")">
+                            @capa.TargetDate.ToString("dd MMM yyyy")
+                            @if (isOverdue){<text> ⚠️</text>}
+                        </td>
+                        <td><span class="dvn-badge-status @capa.Status.ToString().ToLower().Replace("underinvestigation","in_progress").Replace("closed","active").Replace("overdue","red")">@capa.Status.ToString().Replace("UnderInvestigation","Investigating").Replace("RootCauseIdentified","Root Cause ID")</span></td>
+                        <td><a href="/Quality/CAPAs/@capa.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.CAPAs.Any()){<tr><td colspan="7" class="text-center py-4 text-muted">No CAPAs found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

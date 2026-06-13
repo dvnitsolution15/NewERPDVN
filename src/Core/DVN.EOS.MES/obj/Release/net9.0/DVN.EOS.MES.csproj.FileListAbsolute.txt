@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.MES\bin\Release\net9.0\DVN.EOS.MES.deps.json
+D:\251\DES\src\Core\DVN.EOS.MES\bin\Release\net9.0\DVN.EOS.MES.dll
+D:\251\DES\src\Core\DVN.EOS.MES\bin\Release\net9.0\DVN.EOS.MES.pdb
+D:\251\DES\src\Core\DVN.EOS.MES\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.MES\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS..67AA3DF6.Up2Date
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.dll
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\refint\DVN.EOS.MES.dll
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\DVN.EOS.MES.pdb
+D:\251\DES\src\Core\DVN.EOS.MES\obj\Release\net9.0\ref\DVN.EOS.MES.dll

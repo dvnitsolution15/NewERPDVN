@@ -1,0 +1,141 @@
+@page "/Commercial/RFQs"
+@model DVN.EOS.Web.Pages.Commercial.RFQsModel
+@{
+    ViewData["Title"] = "RFQ Pipeline";
+    ViewData["ActiveMenu"] = "RFQs";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales / Commercial</div>
+        <h1 class="dvn-page-title">RFQ Pipeline</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount total RFQ(s) — @Model.ActiveCount active</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Commercial/RFQs/Create" class="btn btn-dvn-primary">
+            <i class="bi bi-plus-lg me-1"></i>New RFQ
+        </a>
+        <a href="/api/v1/commercial/rfqs/export" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-download me-1"></i>Export
+        </a>
+    </div>
+</div>
+
+<!-- Pipeline Status Summary -->
+<div class="dvn-kpi-grid mb-4">
+    @foreach (var stage in Model.PipelineSummary)
+    {
+        <div class="dvn-kpi blue" data-href="/Commercial/RFQs?status=@stage.Key">
+            <div class="dvn-kpi-label">@stage.Key.Replace("_", " ")</div>
+            <div class="dvn-kpi-value">@stage.Value</div>
+        </div>
+    }
+</div>
+
+<!-- Filters -->
+<div class="dvn-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-4">
+            <label class="dvn-form-label">Search</label>
+            <input name="search" value="@Model.Search" class="dvn-input" placeholder="RFQ number, title, customer..." />
+        </div>
+        <div class="col-md-2">
+            <label class="dvn-form-label">Status</label>
+            <select name="status" class="dvn-input">
+                <option value="">All</option>
+                <option value="New" selected="@(Model.Status == "New")">New</option>
+                <option value="Assigned" selected="@(Model.Status == "Assigned")">Assigned</option>
+                <option value="CostingInProgress" selected="@(Model.Status == "CostingInProgress")">Costing</option>
+                <option value="Quoted" selected="@(Model.Status == "Quoted")">Quoted</option>
+                <option value="Negotiation" selected="@(Model.Status == "Negotiation")">Negotiation</option>
+                <option value="Won" selected="@(Model.Status == "Won")">Won</option>
+                <option value="Lost" selected="@(Model.Status == "Lost")">Lost</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100">
+                <i class="bi bi-funnel me-1"></i>Filter
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- RFQ List -->
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead>
+                <tr>
+                    <th>RFQ Number</th>
+                    <th>Title</th>
+                    <th>Customer</th>
+                    <th>Source</th>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Age (days)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.RFQs.Any())
+                {
+                    @foreach (var rfq in Model.RFQs)
+                    {
+                        <tr data-href="/Commercial/RFQs/@rfq.RFQId" class="cursor-pointer">
+                            <td><strong class="text-gold">@rfq.RFQNumber</strong></td>
+                            <td>@rfq.Title</td>
+                            <td>@(rfq.CustomerName ?? "—")</td>
+                            <td><span class="badge bg-light text-dark">@rfq.Source</span></td>
+                            <td>@(rfq.AssignedTo.HasValue ? rfq.AssignedTo.Value.ToString()[..8] + "..." : "—")</td>
+                            <td>
+                                <span class="dvn-badge-status @rfq.Status.ToLower().Replace("inprogress","in_progress")">
+                                    @rfq.Status.Replace("InProgress", " In Progress").Replace("_", " ")
+                                </span>
+                            </td>
+                            <td>@rfq.CreatedAt.ToString("dd MMM")</td>
+                            <td>
+                                @{var age = (int)(DateTimeOffset.UtcNow - rfq.CreatedAt).TotalDays;}
+                                <span class="@(age > 14 ? "text-danger fw-bold" : age > 7 ? "text-warning" : "")">
+                                    @age
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="/Commercial/RFQs/@rfq.RFQId" class="btn btn-sm btn-outline-secondary" title="View">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="9" class="text-center py-4 text-muted">No RFQs found matching the filters.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <small class="text-muted">Showing @((Model.Page-1)*Model.PageSize+1)–@Math.Min(Model.Page*Model.PageSize, Model.TotalCount) of @Model.TotalCount</small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    @if (Model.Page > 1)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@(Model.Page-1)&search=@Model.Search&status=@Model.Status">‹ Prev</a></li>
+                    }
+                    <li class="page-item disabled"><span class="page-link">@Model.Page / @Model.TotalPages</span></li>
+                    @if (Model.Page < Model.TotalPages)
+                    {
+                        <li class="page-item"><a class="page-link" href="?page=@(Model.Page+1)&search=@Model.Search&status=@Model.Status">Next ›</a></li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    }
+</div>

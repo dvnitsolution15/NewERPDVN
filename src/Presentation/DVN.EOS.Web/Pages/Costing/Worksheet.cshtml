@@ -1,0 +1,293 @@
+@page "/Costing/Worksheet/{rfqId:guid?}"
+@model DVN.EOS.Web.Pages.Costing.WorksheetModel
+@{
+    ViewData["Title"] = "Costing Worksheet";
+    ViewData["ActiveMenu"] = "RFQs";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/RFQs">RFQ Pipeline</a> / Costing Worksheet</div>
+        <h1 class="dvn-page-title">Costing Worksheet</h1>
+        <div class="dvn-page-subtitle">Build a complete cost model and generate a quotation</div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left: Cost Components -->
+    <div class="col-lg-8">
+        <div class="dvn-card mb-4">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-calculator me-2 text-gold"></i>Cost Components</h6>
+            </div>
+
+            <!-- Metal Rates Banner -->
+            <div class="dvn-alert dvn-alert-info mb-4">
+                <i class="bi bi-info-circle"></i>
+                <div>
+                    <strong>Live Metal Rates</strong> —
+                    Gold 18K: <strong id="rate-gold-750">Loading...</strong> /g &nbsp;|&nbsp;
+                    Silver 925: <strong id="rate-silver-925">Loading...</strong> /g
+                    <small class="ms-2 text-muted">Updated every 15 min</small>
+                </div>
+            </div>
+
+            <form id="costing-form">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Quantity</label>
+                        <input type="number" id="quantity" class="dvn-input" value="100" min="1" oninput="recalculate()" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Design Reference</label>
+                        <input type="text" id="design-ref" class="dvn-input" placeholder="DVN-RNG-00124" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="dvn-form-label">Currency</label>
+                        <select id="currency" class="dvn-input" onchange="recalculate()">
+                            <option value="USD">USD — US Dollar</option>
+                            <option value="EUR">EUR — Euro</option>
+                            <option value="AED">AED — UAE Dirham</option>
+                            <option value="INR">INR — Indian Rupee</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Component Table -->
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table" id="components-table">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Description</th>
+                                <th>Qty/Weight</th>
+                                <th>UOM</th>
+                                <th>Unit Rate</th>
+                                <th class="text-end">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="components-body">
+                            <tr data-type="Metal">
+                                <td><span class="badge bg-warning text-dark">Metal</span></td>
+                                <td><input class="dvn-input form-control-sm" placeholder="18K Yellow Gold" onchange="recalculate()" /></td>
+                                <td><input type="number" class="dvn-input form-control-sm qty" value="2.45" step="0.001" oninput="recalculate()" /></td>
+                                <td><select class="dvn-input form-control-sm uom"><option>grams</option></select></td>
+                                <td><input type="number" class="dvn-input form-control-sm rate" id="metal-rate-18k" value="5250" step="0.01" oninput="recalculate()" /></td>
+                                <td class="text-end font-monospace fw-bold total-cell">—</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="7">
+                                    <div class="d-flex gap-2 flex-wrap mt-2">
+                                        @foreach (var type in new[] { "Metal", "Stone", "Labor", "Machine", "Mold", "Plating", "Packaging", "Freight", "Insurance", "Customs", "Commission", "Overhead", "Other" })
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                                                    onclick="addComponent('@type')">
+                                                <i class="bi bi-plus"></i> @type
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Right: Summary -->
+    <div class="col-lg-4">
+        <div class="dvn-card mb-4 dvn-costing-summary">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-graph-up me-2"></i>Cost Summary</h6>
+            </div>
+
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Total Cost</td><td class="text-end fw-bold font-monospace" id="s-total-cost">—</td></tr>
+                <tr><td class="text-muted py-1">Per Piece</td><td class="text-end font-monospace" id="s-per-piece">—</td></tr>
+            </table>
+
+            <hr />
+
+            <div class="mb-3">
+                <label class="dvn-form-label">Selling Price (total)</label>
+                <input type="number" id="selling-price" class="dvn-input" placeholder="0.00"
+                       oninput="recalculate()" step="0.01" />
+            </div>
+
+            <!-- Margin Display -->
+            <div id="margin-display" class="text-center p-3 rounded mb-3" style="background:#f7f9fc">
+                <div class="text-muted small mb-1">Gross Margin</div>
+                <div id="margin-pct" class="fs-2 fw-bold">—%</div>
+                <div id="margin-amt" class="small text-muted">—</div>
+                <div id="margin-status" class="mt-1"></div>
+            </div>
+
+            <div class="mb-2">
+                <label class="dvn-form-label">Target Margin %</label>
+                <input type="number" id="target-margin" class="dvn-input" value="20" step="0.1" oninput="recalculate()" />
+            </div>
+            <div class="mb-3">
+                <label class="dvn-form-label">Minimum Margin %</label>
+                <input type="number" id="min-margin" class="dvn-input" value="10" step="0.1" oninput="recalculate()" />
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="button" class="btn btn-dvn-primary" onclick="saveCosting()">
+                    <i class="bi bi-save me-1"></i>Save Version
+                </button>
+                <button type="button" class="btn btn-dvn-navy" onclick="submitForApproval()">
+                    <i class="bi bi-send me-1"></i>Submit for Approval
+                </button>
+            </div>
+        </div>
+
+        <!-- Breakdown chart -->
+        <div class="dvn-card">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-pie-chart me-2"></i>Cost Breakdown</h6>
+            </div>
+            <div id="breakdown-list"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+const componentTypes = {
+    Metal: { color: '#c9a84c', icon: '⚪' },
+    Stone: { color: '#805ad5', icon: '💎' },
+    Labor: { color: '#3182ce', icon: '👷' },
+    Machine: { color: '#718096', icon: '⚙️' },
+    Mold: { color: '#d69e2e', icon: '🔩' },
+    Plating: { color: '#38a169', icon: '✨' },
+    Packaging: { color: '#e53e3e', icon: '📦' },
+    Freight: { color: '#2b6cb0', icon: '🚢' },
+    Insurance: { color: '#276749', icon: '🛡️' },
+    Customs: { color: '#975a16', icon: '🏛️' },
+    Commission: { color: '#c53030', icon: '💼' },
+    Overhead: { color: '#4a5568', icon: '🏭' },
+    Other: { color: '#718096', icon: '📋' }
+};
+
+function addComponent(type) {
+    const tbody = document.getElementById('components-body');
+    const tr = document.createElement('tr');
+    tr.dataset.type = type;
+    tr.innerHTML = `
+        <td><span class="badge" style="background:${componentTypes[type]?.color||'#718096'};color:white">${type}</span></td>
+        <td><input class="dvn-input form-control-sm" placeholder="${type} description" onchange="recalculate()" /></td>
+        <td><input type="number" class="dvn-input form-control-sm qty" value="1" step="0.001" oninput="recalculate()" /></td>
+        <td><input class="dvn-input form-control-sm uom" value="${type === 'Metal' ? 'grams' : type === 'Labor' ? 'hours' : 'unit'}" /></td>
+        <td><input type="number" class="dvn-input form-control-sm rate" value="0" step="0.01" oninput="recalculate()" /></td>
+        <td class="text-end font-monospace fw-bold total-cell">—</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove(); recalculate()"><i class="bi bi-trash"></i></button></td>
+    `;
+    tbody.appendChild(tr);
+    recalculate();
+}
+
+function recalculate() {
+    const rows = document.querySelectorAll('#components-body tr');
+    let grandTotal = 0;
+    const breakdown = {};
+
+    rows.forEach(row => {
+        const qty = parseFloat(row.querySelector('.qty')?.value || 0);
+        const rate = parseFloat(row.querySelector('.rate')?.value || 0);
+        const total = qty * rate;
+        const cell = row.querySelector('.total-cell');
+        if (cell) cell.textContent = total.toFixed(4);
+        grandTotal += total;
+        const type = row.dataset.type || 'Other';
+        breakdown[type] = (breakdown[type] || 0) + total;
+    });
+
+    const qty = parseInt(document.getElementById('quantity').value || 1);
+    const perPiece = qty > 0 ? grandTotal / qty : 0;
+
+    document.getElementById('s-total-cost').textContent = grandTotal.toFixed(4);
+    document.getElementById('s-per-piece').textContent = perPiece.toFixed(4) + ' /pc';
+
+    const sellingPrice = parseFloat(document.getElementById('selling-price').value || 0);
+    const targetMargin = parseFloat(document.getElementById('target-margin').value || 20);
+    const minMargin = parseFloat(document.getElementById('min-margin').value || 10);
+
+    if (sellingPrice > 0 && grandTotal > 0) {
+        const marginAmt = sellingPrice - grandTotal;
+        const marginPct = (marginAmt / sellingPrice * 100);
+        document.getElementById('margin-pct').textContent = marginPct.toFixed(1) + '%';
+        document.getElementById('margin-amt').textContent = marginAmt.toFixed(2) + ' ' + (document.getElementById('currency').value || 'USD');
+
+        const display = document.getElementById('margin-display');
+        const status = document.getElementById('margin-status');
+        if (marginPct >= targetMargin) {
+            display.style.background = '#f0fff4';
+            document.getElementById('margin-pct').className = 'fs-2 fw-bold text-success';
+            status.innerHTML = '<span class="badge bg-success">✓ Above Target</span>';
+        } else if (marginPct >= minMargin) {
+            display.style.background = '#fffbeb';
+            document.getElementById('margin-pct').className = 'fs-2 fw-bold text-warning';
+            status.innerHTML = '<span class="badge bg-warning text-dark">⚠ Below Target</span>';
+        } else {
+            display.style.background = '#fff5f5';
+            document.getElementById('margin-pct').className = 'fs-2 fw-bold text-danger';
+            status.innerHTML = '<span class="badge bg-danger">✗ Below Minimum</span>';
+        }
+    }
+
+    // Breakdown list
+    const breakdownList = document.getElementById('breakdown-list');
+    breakdownList.innerHTML = Object.entries(breakdown)
+        .sort((a, b) => b[1] - a[1])
+        .map(([type, amount]) => {
+            const pct = grandTotal > 0 ? (amount / grandTotal * 100).toFixed(1) : 0;
+            const color = componentTypes[type]?.color || '#718096';
+            return `<div class="mb-2">
+                <div class="d-flex justify-content-between small mb-1">
+                    <span>${componentTypes[type]?.icon || ''} ${type}</span>
+                    <span class="fw-bold">${amount.toFixed(2)} (${pct}%)</span>
+                </div>
+                <div class="progress" style="height:6px">
+                    <div class="progress-bar" style="width:${pct}%;background:${color}"></div>
+                </div>
+            </div>`;
+        }).join('');
+}
+
+async function saveCosting() {
+    alert('Costing saved as Version 1. In a real workflow, this posts to /api/v1/costing/costings.');
+}
+
+async function submitForApproval() {
+    alert('Costing submitted for Finance approval. In a real workflow, this posts to /api/v1/costing/costings/{id}/submit.');
+}
+
+// Load live rates
+async function loadRates() {
+    try {
+        const res = await fetch('/api/v1/costing/metal-rates/current', { credentials: 'include' });
+        if (res.ok) {
+            const json = await res.json();
+            if (json.success && json.data) {
+                const gold18K = json.data.find(r => r.metalType === 'Gold' && r.karat === 750);
+                const silver = json.data.find(r => r.metalType === 'Silver' && r.karat === 925);
+                if (gold18K) {
+                    document.getElementById('rate-gold-750').textContent = gold18K.spotRatePerGram.toFixed(2);
+                    document.getElementById('metal-rate-18k').value = gold18K.spotRatePerGram.toFixed(2);
+                    recalculate();
+                }
+                if (silver) document.getElementById('rate-silver-925').textContent = silver.spotRatePerGram.toFixed(2);
+            }
+        }
+    } catch { /* rates stay at defaults */ }
+}
+
+loadRates();
+recalculate();
+</script>
+}

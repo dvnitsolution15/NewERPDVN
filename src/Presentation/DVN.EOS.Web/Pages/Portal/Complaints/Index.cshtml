@@ -1,0 +1,30 @@
+﻿@page "/portal/complaints"
+@model DVN.EOS.Web.Pages.Portal.Complaints.IndexModel
+@{ ViewData["Title"] = "Support & Complaints"; Layout = "_PortalLayout"; }
+<div class="portal-hero"><div class="container"><h1 class="portal-title">Support & Complaints</h1><p class="portal-subtitle">@Model.TotalCount complaint(s) filed</p></div></div>
+<div class="container py-4">
+    <div class="d-flex justify-content-end mb-4"><a href="/portal/complaints/new" class="btn btn-warning fw-bold"><i class="bi bi-chat-left-text me-1"></i>File New Complaint</a></div>
+    @if (!Model.Complaints.Any()) {
+        <div class="dvn-card text-center py-5"><i class="bi bi-chat-left-check fs-1 text-success d-block mb-3"></i><h5>No Complaints</h5><p class="text-muted">You have no active complaints. We appreciate your satisfaction!</p></div>
+    }
+    else {
+        <div class="dvn-card">
+            <div class="dvn-table-wrap">
+                <table class="dvn-table">
+                    <thead><tr><th>Complaint #</th><th>Type</th><th>Order</th><th>Status</th><th>Filed</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.Complaints) {
+                            <tr>
+                                <td><strong>@c.ComplaintNumber</strong></td>
+                                <td>@c.ComplaintType</td>
+                                <td>@(c.OrderId.HasValue ? c.OrderId.Value.ToString()[..8]+"…" : "—")</td>
+                                <td><span class="dvn-badge-status @c.Status.ToString().ToLower().Replace("closedresolved","active").Replace("underinvestigation","in_progress")">@c.Status.ToString().Replace("ClosedResolved","Resolved").Replace("UnderInvestigation","Investigating")</span></td>
+                                <td>@c.CreatedAt.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

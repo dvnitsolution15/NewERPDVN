@@ -1,0 +1,142 @@
+@page "/Masters/MetalRates"
+@model DVN.EOS.Web.Pages.Masters.MetalRates.IndexModel
+@{
+    ViewData["Title"] = "Metal Rates (Kitco)";
+    ViewData["ActiveMenu"] = "MasterMetalRates";
+}
+
+<div class="container-fluid px-4 py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0 fw-semibold"><i class="bi bi-graph-up-arrow me-2"></i>Metal Rates — Kitco Entry</h4>
+        <span class="badge bg-secondary">Today: @DateTime.Now.ToString("dd-MMM-yyyy")</span>
+    </div>
+
+    <!-- Rate Entry Form -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-primary text-white"><strong>Enter Today's Rate</strong></div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="SaveRate">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Metal</label>
+                        <select name="MetalId" id="rate-metal" class="form-select form-select-sm" required onchange="filterKarats()">
+                            <option value="">Select...</option>
+                            @foreach (var m in Model.Metals)
+                            {
+                                <option value="@m.MetalId">@m.MetalName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Karat</label>
+                        <select name="KaratId" id="rate-karat" class="form-select form-select-sm" required>
+                            <option value="">Select metal first...</option>
+                            @foreach (var k in Model.Karats)
+                            {
+                                <option value="@k.KaratId" data-metal="@k.MetalId">@k.KaratName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Kitco Rate (USD/oz)</label>
+                        <input type="number" name="KitcoRateUSD" id="kitco-usd" step="0.01" min="0"
+                               class="form-control form-control-sm" placeholder="e.g. 2350.00" required oninput="calcRate()" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">USD → INR Rate</label>
+                        <input type="number" name="DollarRate" id="dollar-rate" step="0.01" min="0"
+                               class="form-control form-control-sm" placeholder="e.g. 83.50" required oninput="calcRate()" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">oz→g (fixed: 31.1035)</label>
+                        <input type="number" name="OunceRate" id="ounce-rate" value="31.1035" step="0.0001"
+                               class="form-control form-control-sm" readonly />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Rate/gram (INR) <span class="text-danger">*auto*</span></label>
+                        <input type="text" id="rate-per-gram" class="form-control form-control-sm bg-light fw-bold text-success" readonly placeholder="auto-calculated" />
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-save me-1"></i>Save Rate
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rate History Table -->
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between">
+            <strong>Rate History</strong>
+            <span class="badge bg-secondary">@Model.Rates.Count records</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Metal</th>
+                        <th>Karat</th>
+                        <th class="text-end">Kitco USD/oz</th>
+                        <th class="text-end">USD→INR</th>
+                        <th class="text-end">oz(g)</th>
+                        <th class="text-end">Rate/gram INR</th>
+                        <th>Active</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Rates)
+                    {
+                        var metalName = Model.Metals.FirstOrDefault(m => m.MetalId == r.MetalId)?.MetalName ?? "-";
+                        var karatName = Model.Karats.FirstOrDefault(k => k.KaratId == r.KaratId)?.KaratName ?? "-";
+                        <tr>
+                            <td><strong>@r.RateDate.ToString("dd-MMM-yyyy")</strong></td>
+                            <td>@metalName</td>
+                            <td>@karatName</td>
+                            <td class="text-end">@r.KitcoRateUSD.ToString("N2")</td>
+                            <td class="text-end">@r.DollarRate.ToString("N2")</td>
+                            <td class="text-end text-muted">@r.OunceRate.ToString("0.0000")</td>
+                            <td class="text-end fw-bold text-success">
+                                @(r.RatePerGramINR.HasValue ? r.RatePerGramINR.Value.ToString("N4") : "-")
+                            </td>
+                            <td>@(r.IsActive ? Html.Raw("<span class='badge bg-success'>Yes</span>") : Html.Raw("<span class='badge bg-secondary'>No</span>"))</td>
+                        </tr>
+                    }
+                    @if (!Model.Rates.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-3">No rates entered yet.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function filterKarats() {
+    const metalId = parseInt(document.getElementById('rate-metal').value);
+    const karatSel = document.getElementById('rate-karat');
+    Array.from(karatSel.options).forEach(opt => {
+        if (opt.value === '') return;
+        opt.hidden = (parseInt(opt.dataset.metal) !== metalId);
+    });
+    karatSel.value = '';
+    calcRate();
+}
+
+function calcRate() {
+    const kitco = parseFloat(document.getElementById('kitco-usd').value) || 0;
+    const dollar = parseFloat(document.getElementById('dollar-rate').value) || 0;
+    const ounce = parseFloat(document.getElementById('ounce-rate').value) || 31.1035;
+    if (kitco > 0 && dollar > 0 && ounce > 0) {
+        const rate = (kitco / ounce) * dollar;
+        document.getElementById('rate-per-gram').value = rate.toFixed(4);
+    } else {
+        document.getElementById('rate-per-gram').value = '';
+    }
+}
+</script>
+}

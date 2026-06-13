@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\bin\Release\net9.0\DVN.EOS.CustomerRelations.deps.json
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\bin\Release\net9.0\DVN.EOS.CustomerRelations.dll
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\bin\Release\net9.0\DVN.EOS.CustomerRelations.pdb
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\bin\Release\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\bin\Release\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS..B350170D.Up2Date
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.dll
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\refint\DVN.EOS.CustomerRelations.dll
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\DVN.EOS.CustomerRelations.pdb
+D:\251\DES\src\Core\DVN.EOS.CustomerRelations\obj\Release\net9.0\ref\DVN.EOS.CustomerRelations.dll

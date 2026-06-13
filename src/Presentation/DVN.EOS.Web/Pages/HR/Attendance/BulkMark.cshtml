@@ -1,0 +1,40 @@
+﻿@page "/HR/Attendance/BulkMark"
+@model DVN.EOS.Web.Pages.HR.Attendance.BulkMarkModel
+@{ ViewData["Title"] = "Mark Attendance"; ViewData["ActiveMenu"] = "Attendance"; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb"><a href="/HR/Attendance">Attendance</a> / Bulk Mark</div><h1 class="dvn-page-title">Mark Attendance</h1><div class="dvn-page-subtitle">@Model.Today.ToString("dddd, dd MMMM yyyy")</div></div>
+</div>
+<div class="dvn-card">
+    <form method="post">
+        <input type="hidden" name="date" value="@Model.Today.ToString("yyyy-MM-dd")" />
+        <div class="dvn-table-wrap">
+            <table class="dvn-table">
+                <thead><tr><th>Employee</th><th>Code</th><th>Department</th><th>Status</th><th>Check In</th><th>Check Out</th></tr></thead>
+                <tbody>
+                    @foreach (var emp in Model.Employees)
+                    {
+                        <tr>
+                            <td><strong>@emp.FullName</strong></td>
+                            <td><code>@emp.EmployeeCode</code></td>
+                            <td>@(emp.DepartmentCode ?? "—")</td>
+                            <td>
+                                <select name="status_@emp.Id" class="dvn-input form-select-sm">
+                                    <option value="Present">Present</option>
+                                    <option value="Absent">Absent</option>
+                                    <option value="HalfDay">Half Day</option>
+                                    <option value="Leave">On Leave</option>
+                                </select>
+                            </td>
+                            <td><input type="time" name="checkin_@emp.Id" class="dvn-input" value="09:00" /></td>
+                            <td><input type="time" name="checkout_@emp.Id" class="dvn-input" value="18:00" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex gap-3 mt-4">
+            <button type="submit" class="btn btn-dvn-primary"><i class="bi bi-calendar-check me-1"></i>Save Attendance</button>
+            <a href="/HR/Attendance" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

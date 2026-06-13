@@ -1,0 +1,72 @@
+@page "/Procurement/PurchaseOrders"
+@model DVN.EOS.Web.Pages.Procurement.PurchaseOrders.IndexModel
+@{
+    ViewData["Title"] = "Purchase Orders";
+    ViewData["ActiveMenu"] = "PurchaseOrders";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Purchase Orders</h2>
+        <small class="text-muted">Formal orders issued to vendors — with cost ceiling audit</small>
+    </div>
+    <a href="/Procurement/PurchaseOrders/Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> New PO
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>PO Number</th>
+                        <th>Vendor</th>
+                        <th>Lines</th>
+                        <th class="text-end">Total Cost</th>
+                        <th>Currency</th>
+                        <th>Ceiling</th>
+                        <th>Status</th>
+                        <th>Expected</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var po in Model.POs)
+                    {
+                        <tr>
+                            <td><a href="/Procurement/PurchaseOrders/Detail/@po.Id"><code>@po.PONumber</code></a></td>
+                            <td class="text-muted small">@po.VendorId.ToString()[..8]…</td>
+                            <td class="text-center">@po.LineCount</td>
+                            <td class="text-end">@po.TotalCost.ToString("N2")</td>
+                            <td>@po.Currency</td>
+                            <td>
+                                @if (po.CostCeilingCheckPassed)
+                                {
+                                    <span class="badge bg-success bg-opacity-75 small"><i class="bi bi-check-circle"></i> Pass</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger bg-opacity-75 small"><i class="bi bi-exclamation-triangle"></i> Breached</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge @(po.Status == "FullyReceived" ? "bg-success" : po.Status == "Cancelled" ? "bg-secondary" : po.Status == "Sent" ? "bg-primary" : "bg-warning text-dark") bg-opacity-75 small">
+                                    @po.Status
+                                </span>
+                            </td>
+                            <td class="text-muted small">@(po.ExpectedDelivery.HasValue ? po.ExpectedDelivery.Value.ToString("dd MMM yy") : "—")</td>
+                            <td class="text-muted small">@po.CreatedAt.ToString("dd MMM yy")</td>
+                        </tr>
+                    }
+                    @if (!Model.POs.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">No purchase orders yet. <a href="/Procurement/PurchaseOrders/Create">Create one</a>.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,219 @@
+@page "/Dashboard"
+@model DVN.EOS.Web.Pages.Dashboard.IndexModel
+@{
+    ViewData["Title"] = "Executive Dashboard";
+    ViewData["ActiveMenu"] = "Dashboard";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">DVN Enterprise Operating System</div>
+        <h1 class="dvn-page-title">Executive Command Center</h1>
+        <div class="dvn-page-subtitle">Real-time business intelligence — Updated @DateTime.UtcNow.ToString("dd MMM yyyy HH:mm") UTC</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-dvn-primary" onclick="location.reload()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Critical Alerts -->
+@if (Model.CriticalAlerts.Any())
+{
+    <div class="dvn-alert dvn-alert-critical mb-3">
+        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+        <div>
+            <strong>@Model.CriticalAlerts.Count Critical Alert(s) Require Attention</strong>
+            <ul class="mb-0 mt-1">
+                @foreach (var alert in Model.CriticalAlerts.Take(3))
+                {
+                    <li>@alert</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+<!-- KPI Tiles Row 1 — Revenue -->
+<div class="dvn-kpi-grid">
+    <div class="dvn-kpi blue" data-href="/Commercial/DVNOrders">
+        <div class="dvn-kpi-icon"><i class="bi bi-bag-check"></i></div>
+        <div class="dvn-kpi-label">Today's Orders</div>
+        <div class="dvn-kpi-value">@Model.TodaysOrderCount</div>
+        <div class="dvn-kpi-sub">@Model.FormatCurrency(Model.TodaysOrderValue) value</div>
+    </div>
+    <div class="dvn-kpi green" data-href="/Commercial/DVNOrders">
+        <div class="dvn-kpi-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="dvn-kpi-label">MTD Revenue</div>
+        <div class="dvn-kpi-value">@Model.FormatCurrency(Model.MTDRevenue)</div>
+        <div class="dvn-kpi-sub">@Model.MTDOrderCount orders</div>
+    </div>
+    <div class="dvn-kpi gold" data-href="/Commercial/Inquiries">
+        <div class="dvn-kpi-icon"><i class="bi bi-envelope-open"></i></div>
+        <div class="dvn-kpi-label">Open Inquiries</div>
+        <div class="dvn-kpi-value">@Model.ActiveInquiryCount</div>
+        <div class="dvn-kpi-sub">@Model.PendingQuotations QT pending · @Model.OpenPIs PI open</div>
+    </div>
+    <div class="dvn-kpi @(Model.CashBalance < 0 ? "red" : "green")" data-href="/Finance/Banking">
+        <div class="dvn-kpi-icon"><i class="bi bi-bank"></i></div>
+        <div class="dvn-kpi-label">Cash Balance</div>
+        <div class="dvn-kpi-value">@Model.FormatCurrency(Model.CashBalance)</div>
+        <div class="dvn-kpi-sub">@Model.CurrencyCode</div>
+    </div>
+</div>
+
+<!-- KPI Tiles Row 2 — Production -->
+<div class="dvn-kpi-grid">
+    <div class="dvn-kpi blue" data-href="/MES/Board">
+        <div class="dvn-kpi-icon"><i class="bi bi-kanban"></i></div>
+        <div class="dvn-kpi-label">Active Production</div>
+        <div class="dvn-kpi-value">@Model.ActiveProductionOrders</div>
+        <div class="dvn-kpi-sub">orders in progress</div>
+    </div>
+    <div class="dvn-kpi @(Model.DelayedOrders > 0 ? "red" : "green")" data-href="/MES/Orders?status=delayed">
+        <div class="dvn-kpi-icon"><i class="bi bi-clock-history"></i></div>
+        <div class="dvn-kpi-label">Delayed Orders</div>
+        <div class="dvn-kpi-value">@Model.DelayedOrders</div>
+        <div class="dvn-kpi-sub">past target date</div>
+    </div>
+    <div class="dvn-kpi @(Model.MetalInProduction > 500 ? "amber" : "blue")" data-href="/Metal/Balances">
+        <div class="dvn-kpi-icon"><i class="bi bi-currency-exchange"></i></div>
+        <div class="dvn-kpi-label">Gold in Production</div>
+        <div class="dvn-kpi-value">@Model.MetalInProduction.ToString("F2")g</div>
+        <div class="dvn-kpi-sub">18K pure weight</div>
+    </div>
+    <div class="dvn-kpi @(Model.MetalLossToday > 2 ? "red" : Model.MetalLossToday > 1 ? "amber" : "green")" data-href="/Metal/Ledger?type=loss">
+        <div class="dvn-kpi-icon"><i class="bi bi-shield-exclamation"></i></div>
+        <div class="dvn-kpi-label">Metal Loss Today</div>
+        <div class="dvn-kpi-value">@Model.MetalLossToday.ToString("F4")g</div>
+        <div class="dvn-kpi-sub">all metals combined</div>
+    </div>
+</div>
+
+<!-- KPI Tiles Row 3 — Quality & CRM -->
+<div class="dvn-kpi-grid">
+    <div class="dvn-kpi @(Model.AROverdue > 0 ? "amber" : "green")" data-href="/Finance/Invoices?status=overdue">
+        <div class="dvn-kpi-icon"><i class="bi bi-receipt"></i></div>
+        <div class="dvn-kpi-label">AR Overdue</div>
+        <div class="dvn-kpi-value">@Model.FormatCurrency(Model.AROverdue)</div>
+        <div class="dvn-kpi-sub">@Model.AROverdueCount invoices</div>
+    </div>
+    <div class="dvn-kpi @(Model.OpenComplaints > 5 ? "red" : Model.OpenComplaints > 0 ? "amber" : "green")" data-href="/Commercial/Inquiries">
+        <div class="dvn-kpi-icon"><i class="bi bi-chat-left-text"></i></div>
+        <div class="dvn-kpi-label">Open Complaints</div>
+        <div class="dvn-kpi-value">@Model.OpenComplaints</div>
+        <div class="dvn-kpi-sub">@Model.OverdueComplaints overdue</div>
+    </div>
+    <div class="dvn-kpi blue" data-href="/Shipping/Shipments?status=transit">
+        <div class="dvn-kpi-icon"><i class="bi bi-truck"></i></div>
+        <div class="dvn-kpi-label">In Transit</div>
+        <div class="dvn-kpi-value">@Model.ShipmentsInTransit</div>
+        <div class="dvn-kpi-sub">shipments tracking</div>
+    </div>
+    <div class="dvn-kpi @(Model.QCRejectionRatePct > 2 ? "red" : Model.QCRejectionRatePct > 0.5m ? "amber" : "green")" data-href="/Quality/Inspections">
+        <div class="dvn-kpi-icon"><i class="bi bi-patch-check"></i></div>
+        <div class="dvn-kpi-label">QC Rejection Rate</div>
+        <div class="dvn-kpi-value">@Model.QCRejectionRatePct.ToString("F1")%</div>
+        <div class="dvn-kpi-sub">last 30 days</div>
+    </div>
+</div>
+
+<!-- Charts & Activity Row -->
+<div class="row">
+    <!-- Production Board Preview -->
+    <div class="col-lg-8 mb-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-kanban me-2 text-gold"></i>Live Production Board</h6>
+                <a href="/MES/Board" class="btn btn-sm btn-dvn-navy">View Full Board</a>
+            </div>
+            @if (Model.ProductionBoardItems.Any())
+            {
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead>
+                            <tr>
+                                <th>PO Number</th>
+                                <th>Priority</th>
+                                <th>Current Stage</th>
+                                <th>Progress</th>
+                                <th>Target Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ProductionBoardItems)
+                            {
+                                <tr data-href="/MES/Orders/@item.ProductionOrderId" class="cursor-pointer">
+                                    <td><strong>@item.PONumber</strong></td>
+                                    <td>
+                                        <span class="dvn-badge-status @item.Priority.ToLower()">@item.Priority</span>
+                                    </td>
+                                    <td>@(item.CurrentStageName ?? "—")</td>
+                                    <td style="min-width:120px">
+                                        <div class="dvn-progress">
+                                            <div class="dvn-progress-bar" style="width:@item.ProgressPercent%"></div>
+                                        </div>
+                                        <small class="text-muted">@item.ProgressPercent.ToString("F0")%</small>
+                                    </td>
+                                    <td>
+                                        @if (item.TargetEndDate.HasValue)
+                                        {
+                                            <span class="@(item.DaysOverdue.HasValue && item.DaysOverdue > 0 ? "text-danger fw-bold" : "")">
+                                                @item.TargetEndDate.Value.ToString("dd MMM")
+                                                @if (item.DaysOverdue.HasValue && item.DaysOverdue > 0)
+                                                {
+                                                    <text> (+@item.DaysOverdue d)</text>
+                                                }
+                                            </span>
+                                        }
+                                        else { <text>—</text> }
+                                    </td>
+                                    <td>
+                                        <span class="dvn-badge-status @item.Status.ToLower().Replace("_", "")">@item.Status.Replace("_", " ")</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-check-circle fs-2 d-block mb-2 text-success"></i>
+                    No active production orders
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Metal Balance Summary -->
+    <div class="col-lg-4 mb-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-currency-exchange me-2 text-gold"></i>Metal Balances</h6>
+                <a href="/Metal/Balances" class="btn btn-sm btn-dvn-navy">Full Ledger</a>
+            </div>
+            @foreach (var balance in Model.MetalBalances)
+            {
+                <div class="dvn-metal-card mb-3">
+                    <div class="dvn-metal-icon">
+                        @if (balance.MetalType == "Gold") { <text>🥇</text> }
+                        else if (balance.MetalType == "Silver") { <text>🥈</text> }
+                        else if (balance.MetalType == "Platinum") { <text>⚪</text> }
+                        else { <text>💎</text> }
+                    </div>
+                    <div class="dvn-metal-name">@balance.KaratLabel</div>
+                    <div class="dvn-metal-weight">@balance.ClosingPureWeightGrams.ToString("F4")</div>
+                    <div class="dvn-metal-unit">grams pure</div>
+                </div>
+            }
+            @if (!Model.MetalBalances.Any())
+            {
+                <div class="text-center py-3 text-muted"><small>No metal inventory on hand</small></div>
+            }
+        </div>
+    </div>
+</div>

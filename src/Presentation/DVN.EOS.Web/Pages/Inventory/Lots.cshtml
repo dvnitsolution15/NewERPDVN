@@ -1,0 +1,83 @@
+@page
+@model DVN.EOS.Web.Pages.Inventory.LotsModel
+@{
+    ViewData["Title"] = "Lots / Batches";
+    ViewData["ActiveMenu"] = "Lots";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Lots / Batches</h2>
+        <small class="text-muted">FIFO lot traceability — one row per GRN receipt</small>
+    </div>
+    <div class="d-flex gap-2">
+        <select id="filterStatus" class="form-select form-select-sm" style="width:150px" onchange="applyFilter()">
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="Exhausted">Exhausted</option>
+            <option value="Quarantine">Quarantine</option>
+        </select>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Lot Number</th>
+                        <th>Item</th>
+                        <th>Receipt Date</th>
+                        <th class="text-end">Received</th>
+                        <th class="text-end">Remaining</th>
+                        <th class="text-end">Unit Cost</th>
+                        <th>Currency</th>
+                        <th>Vendor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lot in Model.Lots)
+                    {
+                        <tr class="lot-row" data-status="@lot.Status">
+                            <td><code class="small">@lot.LotNumber</code></td>
+                            <td>@lot.ItemCode <span class="text-muted small">@lot.ItemDesc</span></td>
+                            <td class="text-muted small">@lot.ReceiptDate.ToString("dd MMM yy")</td>
+                            <td class="text-end small">
+                                @lot.ReceivedQty.ToString("N0") pcs / @lot.ReceivedWeightGrams.ToString("N3") g
+                            </td>
+                            <td class="text-end small">
+                                @lot.RemainingQty.ToString("N0") pcs / @lot.RemainingWeightGrams.ToString("N3") g
+                            </td>
+                            <td class="text-end">@lot.UnitCost.ToString("N4")</td>
+                            <td>@lot.CostCurrency</td>
+                            <td class="text-muted small">@(lot.VendorId.HasValue ? lot.VendorId.ToString()!.Substring(0, 8) + "…" : "—")</td>
+                            <td>
+                                <span class="badge @(lot.Status == "Open" ? "bg-success" : lot.Status == "Quarantine" ? "bg-warning text-dark" : "bg-secondary") bg-opacity-75 small">
+                                    @lot.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Lots.Any())
+                    {
+                        <tr><td colspan="9" class="text-center text-muted py-4">No lots found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function applyFilter() {
+    const status = document.getElementById('filterStatus').value.toLowerCase();
+    document.querySelectorAll('.lot-row').forEach(row => {
+        row.style.display = (!status || row.dataset.status.toLowerCase() === status) ? '' : 'none';
+    });
+}
+</script>
+}

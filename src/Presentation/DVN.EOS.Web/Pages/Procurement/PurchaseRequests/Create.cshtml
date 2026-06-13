@@ -1,0 +1,137 @@
+@page "/Procurement/PurchaseRequests/Create"
+@model DVN.EOS.Web.Pages.Procurement.PurchaseRequests.CreateModel
+@{
+    ViewData["Title"] = "New Purchase Request";
+    ViewData["ActiveMenu"] = "PurchaseRequests";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="/Procurement/PurchaseRequests" class="text-muted text-decoration-none small">
+            <i class="bi bi-arrow-left me-1"></i> Purchase Requests
+        </a>
+        <h2 class="mb-0 mt-1">New Purchase Request</h2>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<form method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label fw-semibold">Department <span class="text-danger">*</span></label>
+            <input name="Department" class="form-control" placeholder="e.g. Production, Design, QC" required />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-semibold">Priority</label>
+            <select name="Priority" class="form-select">
+                <option value="Low">Low</option>
+                <option value="Normal" selected>Normal</option>
+                <option value="High">High</option>
+                <option value="Urgent">Urgent</option>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label fw-semibold">Notes</label>
+            <input name="Notes" class="form-control" placeholder="Optional notes or justification" />
+        </div>
+    </div>
+
+    <h6 class="text-muted mb-2">Lines</h6>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-0">
+            <table class="table table-sm align-middle mb-0" id="lines-table">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:25%">Item</th>
+                        <th style="width:22%">Description</th>
+                        <th style="width:8%">Qty</th>
+                        <th style="width:8%">Wt (g)</th>
+                        <th style="width:8%">Wt (cts)</th>
+                        <th style="width:7%">UOM</th>
+                        <th style="width:10%">Req. By</th>
+                        <th style="width:7%">Est. Cost</th>
+                        <th style="width:4%">CCY</th>
+                        <th style="width:3%"></th>
+                    </tr>
+                </thead>
+                <tbody id="lines-body">
+                    <tr id="line-template" data-row="0">
+                        <td>
+                            <select name="Lines[0].ItemId" class="form-select form-select-sm item-select" onchange="fillDesc(this)">
+                                <option value="">— select —</option>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <option value="@item.Id" data-desc="@item.ItemName" data-uom="@item.UOM">
+                                        @item.ItemCode — @item.ItemName
+                                    </option>
+                                }
+                            </select>
+                        </td>
+                        <td><input name="Lines[0].Description" class="form-control form-control-sm" /></td>
+                        <td><input name="Lines[0].Qty" type="number" step="0.001" min="0" class="form-control form-control-sm" value="0" /></td>
+                        <td><input name="Lines[0].WeightGrams" type="number" step="0.001" min="0" class="form-control form-control-sm" value="0" /></td>
+                        <td><input name="Lines[0].WeightCarats" type="number" step="0.001" min="0" class="form-control form-control-sm" value="0" /></td>
+                        <td><input name="Lines[0].UOM" class="form-control form-control-sm" value="pcs" /></td>
+                        <td><input name="Lines[0].RequiredByDate" type="date" class="form-control form-control-sm" /></td>
+                        <td><input name="Lines[0].EstUnitCost" type="number" step="0.01" min="0" class="form-control form-control-sm" value="0" /></td>
+                        <td><input name="Lines[0].CostCurrency" class="form-control form-control-sm" value="USD" style="width:50px" /></td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeLine(this)"><i class="bi bi-x"></i></button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mb-4">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addLine()">
+            <i class="bi bi-plus me-1"></i> Add Line
+        </button>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-1"></i> Create Purchase Request
+        </button>
+        <a href="/Procurement/PurchaseRequests" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+<script>
+let rowCount = 1;
+const itemOptions = `@Html.Raw(string.Join("", Model.Items.Select(i => $"<option value=\"{i.Id}\" data-desc=\"{Html.Encode(i.ItemName)}\" data-uom=\"{i.UOM}\">{Html.Encode(i.ItemCode)} — {Html.Encode(i.ItemName)}</option>")))`;
+
+function fillDesc(select) {
+    const opt = select.selectedOptions[0];
+    const row = select.closest('tr');
+    row.querySelector('[name$=".Description"]').value = opt.dataset.desc || '';
+    row.querySelector('[name$=".UOM"]').value = opt.dataset.uom || 'pcs';
+}
+
+function addLine() {
+    const body = document.getElementById('lines-body');
+    const row = document.getElementById('line-template').cloneNode(true);
+    row.id = '';
+    row.dataset.row = rowCount;
+    row.querySelectorAll('[name]').forEach(el => {
+        el.name = el.name.replace('[0]', `[${rowCount}]`);
+        if (el.tagName === 'INPUT') el.value = el.defaultValue || '';
+        if (el.tagName === 'SELECT') el.innerHTML = '<option value="">— select —</option>' + itemOptions;
+    });
+    body.appendChild(row);
+    rowCount++;
+}
+
+function removeLine(btn) {
+    const rows = document.querySelectorAll('#lines-body tr');
+    if (rows.length > 1) btn.closest('tr').remove();
+}
+</script>
+}

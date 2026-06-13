@@ -1,0 +1,248 @@
+@page "/Commercial/Inquiries/{id:int}"
+@model DVN.EOS.Web.Pages.Commercial.Inquiries.InquiryDetailModel
+@{ ViewData["Title"] = $"Inquiry {Model.Inquiry?.InquiryNo}"; ViewData["ActiveMenu"] = "Inquiries"; }
+
+@if (Model.Inquiry is null) { <div class="alert alert-danger">Inquiry not found.</div> return; }
+
+@{
+    var imagesBySpec = Model.Images.Where(img => img.SpecId.HasValue)
+        .GroupBy(img => img.SpecId!.Value)
+        .ToDictionary(g => g.Key, g => g.ToList());
+    var unlinkedImages = Model.Images.Where(img => !img.SpecId.HasValue).ToList();
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales → <a href="/Commercial/Inquiries">Inquiries</a></div>
+        <h1 class="dvn-page-title">
+            <span class="badge bg-dark me-2">@Model.Inquiry.InquiryNo</span>
+            @Model.Inquiry.CustomerName
+        </h1>
+    </div>
+    <div class="d-flex gap-2">
+        <span class="dvn-badge-status @(Model.Inquiry.Status=="Won"?"active":Model.Inquiry.Status=="Lost"?"red":"inactive") fs-6">@Model.Inquiry.Status</span>
+        <a href="/Commercial/DVNQuotations/Create?inquiryId=@Model.Inquiry.InquiryId" class="btn btn-dvn-navy">
+            <i class="bi bi-file-text me-1"></i>Create Quotation
+        </a>
+    </div>
+</div>
+
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-danger">@err</div> }
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Customer</h6></div>
+            <div class="card-body">
+                <div class="mb-2"><i class="bi bi-person me-2 text-muted"></i><strong>@Model.Inquiry.CustomerName</strong></div>
+                @if (!string.IsNullOrEmpty(Model.Inquiry.CustomerCompany)) { <div class="mb-2"><i class="bi bi-building me-2 text-muted"></i>@Model.Inquiry.CustomerCompany</div> }
+                @if (!string.IsNullOrEmpty(Model.Inquiry.CustomerEmail)) { <div class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i>@Model.Inquiry.CustomerEmail</div> }
+                @if (!string.IsNullOrEmpty(Model.Inquiry.CustomerPhone)) { <div class="mb-2"><i class="bi bi-whatsapp me-2 text-muted"></i>@Model.Inquiry.CustomerPhone</div> }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Inquiry Info</h6></div>
+            <div class="card-body">
+                <div class="row text-sm">
+                    <div class="col-6 text-muted">Source</div><div class="col-6 fw-semibold">@Model.Inquiry.Source</div>
+                    <div class="col-6 text-muted">Domain</div><div class="col-6">@Model.Inquiry.DomainId</div>
+                    <div class="col-6 text-muted">Required By</div><div class="col-6">@(Model.Inquiry.RequiredByDate?.ToString("dd MMM yyyy") ?? "—")</div>
+                    <div class="col-6 text-muted">Created</div><div class="col-6">@Model.Inquiry.CreatedAt.ToString("dd MMM yyyy")</div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Inquiry.Notes)) {
+                    <div class="mt-3 p-2 bg-light rounded small">@Model.Inquiry.Notes</div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title">Linked Quotations</h6></div>
+            <div class="card-body">
+                @if (!Model.Quotations.Any()) {
+                    <p class="text-muted small mb-2">No quotations yet.</p>
+                    <a href="/Commercial/DVNQuotations/Create?inquiryId=@Model.Inquiry.InquiryId" class="btn btn-sm btn-dvn-navy w-100"><i class="bi bi-plus me-1"></i>Create Quotation</a>
+                } else {
+                    @foreach (var q in Model.Quotations) {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <a href="/Commercial/DVNQuotations/@q.QuotationId" class="fw-bold text-decoration-none">@q.QuotationNo</a>
+                            <span class="dvn-badge-status @(q.Status=="Accepted"?"active":"inactive")">@q.Status</span>
+                        </div>
+                    }
+                    <div class="mt-2">
+                        <a href="/Commercial/DVNQuotations/Create?inquiryId=@Model.Inquiry.InquiryId" class="btn btn-sm btn-outline-secondary w-100"><i class="bi bi-plus me-1"></i>New Quotation</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Design Specifications with images per spec -->
+<div class="dvn-card mt-4">
+    <div class="dvn-card-header"><h6 class="dvn-card-title">Design Specifications (@Model.Inquiry.Specs.Count)</h6></div>
+
+    @foreach (var s in Model.Inquiry.Specs.OrderBy(x => x.Sequence))
+    {
+        var specImgs = imagesBySpec.TryGetValue(s.SpecId, out var imgs) ? imgs : new();
+        <div class="border-bottom">
+            <!-- Spec row -->
+            <div class="d-flex flex-wrap align-items-center gap-3 px-3 py-2">
+                <span class="badge bg-secondary">#@s.Sequence</span>
+                @if (!string.IsNullOrEmpty(s.DesignSKU)) {
+                    <a href="/PLM/Designs/@s.DesignId" class="fw-bold text-decoration-none">@s.DesignSKU</a>
+                }
+                <span class="fw-semibold">@(s.DesignTitle ?? "—")</span>
+                <span class="badge bg-light text-dark border">@s.CategoryName</span>
+                <span class="small text-muted">@s.KaratName @s.MetalName @s.ToneName</span>
+                @if (!string.IsNullOrEmpty(s.Size)) { <span class="small text-muted">Size: @s.Size</span> }
+                <span class="fw-bold">@s.TotalPcs pcs</span>
+                @if (s.TargetPricePerPcUSD.HasValue) { <span class="small text-muted">$@(s.TargetPricePerPcUSD.Value.ToString("0.00"))/pc</span> }
+                @if (!string.IsNullOrEmpty(s.SpecNotes)) { <span class="text-muted small fst-italic">@s.SpecNotes</span> }
+                <!-- Upload button for this spec -->
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-auto"
+                        onclick="toggleUpload('uploadBox_@s.SpecId')" title="Upload images for this design">
+                    <i class="bi bi-images me-1"></i>@specImgs.Count image@(specImgs.Count != 1 ? "s" : "")
+                </button>
+            </div>
+
+            <!-- Images for this spec -->
+            @if (specImgs.Any())
+            {
+                <div class="px-3 pb-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var img in specImgs)
+                        {
+                            <div style="position:relative">
+                                @if (img.ContentType.StartsWith("image/"))
+                                {
+                                    <img src="/@img.StoredPath" alt="@img.FileName"
+                                         style="height:80px;width:80px;object-fit:cover;border-radius:6px;cursor:pointer;border:1px solid #dee2e6"
+                                         onclick="openLightbox('@("/" + img.StoredPath)', '@img.FileName')"
+                                         title="@img.FileName" />
+                                }
+                                else
+                                {
+                                    <a href="/@img.StoredPath" target="_blank"
+                                       style="height:80px;width:80px;display:flex;align-items:center;justify-content:center;border:1px solid #dee2e6;border-radius:6px;background:#f8f9fa">
+                                        <i class="bi bi-file-earmark-pdf text-danger fs-3"></i>
+                                    </a>
+                                }
+                                <form method="post" asp-page-handler="DeleteImage" style="position:absolute;top:2px;right:2px">
+                                    <input type="hidden" name="id" value="@Model.Inquiry.InquiryId" />
+                                    <input type="hidden" name="imageId" value="@img.ImageId" />
+                                    <button type="submit" class="btn btn-sm p-0" style="width:20px;height:20px;background:rgba(220,53,69,.85);border:none;border-radius:50%;color:#fff;font-size:.65rem;line-height:1"
+                                            onclick="return confirm('Delete this image?')" title="Delete">×</button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- Upload box for this spec (hidden) -->
+            <div id="uploadBox_@s.SpecId" style="display:none" class="px-3 pb-2">
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Upload">
+                    <input type="hidden" name="id" value="@Model.Inquiry.InquiryId" />
+                    <input type="hidden" name="specId" value="@s.SpecId" />
+                    <div class="d-flex gap-2 align-items-end">
+                        <div class="flex-grow-1">
+                            <label class="form-label small text-muted mb-1">Select images for <strong>@(s.DesignTitle ?? s.DesignSKU ?? $"Design #{s.Sequence}")</strong> (JPG/PNG/WebP/PDF, max 5MB)</label>
+                            <input type="file" name="Images" class="form-control form-control-sm"
+                                   multiple accept="image/jpeg,image/png,image/webp,application/pdf"
+                                   onchange="previewUploads(this, 'up_@s.SpecId')" />
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-dvn-primary">Upload</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleUpload('uploadBox_@s.SpecId')">Cancel</button>
+                    </div>
+                    <div id="up_@s.SpecId" class="row g-2 mt-1"></div>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@if (unlinkedImages.Any())
+{
+    <!-- Unlinked images (uploaded before SpecId feature or via old upload) -->
+    <div class="dvn-card mt-4">
+        <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-images me-2"></i>Other Attachments (@unlinkedImages.Count)</h6></div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var img in unlinkedImages)
+                {
+                    <div style="position:relative">
+                        @if (img.ContentType.StartsWith("image/"))
+                        {
+                            <img src="/@img.StoredPath" alt="@img.FileName"
+                                 style="height:80px;width:80px;object-fit:cover;border-radius:6px;cursor:pointer;border:1px solid #dee2e6"
+                                 onclick="openLightbox('@("/" + img.StoredPath)', '@img.FileName')" title="@img.FileName" />
+                        }
+                        else
+                        {
+                            <a href="/@img.StoredPath" target="_blank"
+                               style="height:80px;width:80px;display:flex;align-items:center;justify-content:center;border:1px solid #dee2e6;border-radius:6px;background:#f8f9fa">
+                                <i class="bi bi-file-earmark-pdf text-danger fs-3"></i>
+                            </a>
+                        }
+                        <form method="post" asp-page-handler="DeleteImage" style="position:absolute;top:2px;right:2px">
+                            <input type="hidden" name="id" value="@Model.Inquiry.InquiryId" />
+                            <input type="hidden" name="imageId" value="@img.ImageId" />
+                            <button type="submit" class="btn btn-sm p-0" style="width:20px;height:20px;background:rgba(220,53,69,.85);border:none;border-radius:50%;color:#fff;font-size:.65rem;line-height:1"
+                                    onclick="return confirm('Delete this image?')" title="Delete">×</button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;flex-direction:column">
+    <img id="lbImg" style="max-width:90vw;max-height:85vh;border-radius:8px" />
+    <div id="lbCaption" class="text-white mt-2 small"></div>
+    <button onclick="closeLightbox()" style="position:absolute;top:16px;right:24px;background:none;border:none;color:white;font-size:2rem">&times;</button>
+</div>
+
+@section Scripts {
+<script>
+function openLightbox(src, name) {
+    const lb = document.getElementById('lightbox');
+    document.getElementById('lbImg').src = src;
+    document.getElementById('lbCaption').textContent = name;
+    lb.style.display = 'flex';
+}
+function closeLightbox() { document.getElementById('lightbox').style.display = 'none'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+function toggleUpload(id) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function previewUploads(input, previewId) {
+    const grid = document.getElementById(previewId);
+    if (!grid) return;
+    grid.innerHTML = '';
+    Array.from(input.files).slice(0,10).forEach(f => {
+        const col = document.createElement('div');
+        col.className = 'col-4 col-md-2';
+        if (f.type.startsWith('image/')) {
+            const img = document.createElement('img');
+            img.style = 'width:100%;height:70px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6';
+            const r = new FileReader();
+            r.onload = e => img.src = e.target.result;
+            r.readAsDataURL(f);
+            col.appendChild(img);
+        } else {
+            col.innerHTML = '<div style="height:70px;display:flex;align-items:center;justify-content:center;border:1px solid #dee2e6;border-radius:4px"><i class="bi bi-file-earmark-pdf text-danger fs-4"></i></div>';
+        }
+        grid.appendChild(col);
+    });
+}
+</script>
+}

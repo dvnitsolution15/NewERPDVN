@@ -1,0 +1,73 @@
+﻿@page "/Commercial/Quotations"
+@model DVN.EOS.Web.Pages.Commercial.Quotations.IndexModel
+@{
+    ViewData["Title"] = "Quotations";
+    ViewData["ActiveMenu"] = "RFQs";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Sales / Commercial</div>
+        <h1 class="dvn-page-title">Quotations</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount quotation(s)</div>
+    </div>
+    <div>
+        <a href="/Commercial/RFQs" class="btn btn-dvn-navy btn-sm"><i class="bi bi-envelope-open me-1"></i>View RFQ Pipeline</a>
+    </div>
+</div>
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <select name="status" class="dvn-input">
+                <option value="">All Statuses</option>
+                <option value="Draft" selected="@(Model.Status == "Draft")">Draft</option>
+                <option value="Sent" selected="@(Model.Status == "Sent")">Sent</option>
+                <option value="Accepted" selected="@(Model.Status == "Accepted")">Accepted</option>
+                <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
+                <option value="Expired" selected="@(Model.Status == "Expired")">Expired</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Quotation #</th><th>Customer</th><th>Date</th><th>Valid Until</th><th>Value</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var q in Model.Quotations)
+                {
+                    <tr>
+                        <td><strong class="text-gold">@q.QuotationNumber</strong></td>
+                        <td>@q.CustomerId.ToString()[..8]…</td>
+                        <td>@q.QuotationDate.ToString("dd MMM yyyy")</td>
+                        <td class="@(q.IsExpired && q.Status != "Accepted" ? "text-danger" : "")">@q.ValidUntilDate.ToString("dd MMM yyyy")@(q.IsExpired ? " (Expired)" : "")</td>
+                        <td>@q.TotalValue.ToString("N2") @q.CurrencyCode</td>
+                        <td>
+                            <span class="dvn-badge-status @q.Status.ToString().ToLower()">@q.Status</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/api/v1/commercial/quotations/@q.QuotationId/pdf" class="btn btn-sm btn-outline-secondary" title="Download PDF">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                @if (q.Status == "Sent")
+                                {
+                                    <form method="post" asp-page-handler="GeneratePI">
+                                        <input type="hidden" name="quotationId" value="@q.QuotationId" />
+                                        <button type="submit" class="btn btn-sm btn-dvn-primary" title="Generate Proforma Invoice">PI</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Quotations.Any()){<tr><td colspan="7" class="text-center py-4 text-muted">No quotations found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

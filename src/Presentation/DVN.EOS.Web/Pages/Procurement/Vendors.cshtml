@@ -1,0 +1,64 @@
+﻿@page "/Procurement/Vendors"
+@model DVN.EOS.Web.Pages.Procurement.VendorsModel
+@{
+    ViewData["Title"] = "Vendor Master";
+    ViewData["ActiveMenu"] = "Vendors";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Supply Chain / Procurement</div>
+        <h1 class="dvn-page-title">Vendor Master</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount vendor(s) registered</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Procurement/Vendors/Create" class="btn btn-dvn-primary"><i class="bi bi-plus-lg me-1"></i>New Vendor</a>
+    </div>
+</div>
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-4"><input name="search" value="@Model.Search" class="dvn-input" placeholder="Vendor name, code..." /></div>
+        <div class="col-md-2">
+            <select name="category" class="dvn-input">
+                <option value="">All Categories</option>
+                <option value="MetalSupplier">Metal Supplier</option>
+                <option value="StoneDealer">Stone Dealer</option>
+                <option value="FindingSupplier">Finding Supplier</option>
+                <option value="ServiceProvider">Service Provider</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Vendor Code</th><th>Legal Name</th><th>Category</th><th>Country</th><th>Currency</th><th>Rating</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var v in Model.Vendors)
+                {
+                    <tr data-href="/Procurement/Vendors/@v.Id" class="cursor-pointer">
+                        <td><strong class="text-gold">@v.VendorCode</strong></td>
+                        <td>@v.LegalName</td>
+                        <td><span class="badge bg-light text-dark">@(v.Category ?? "—")</span></td>
+                        <td>@(v.Country ?? "—")</td>
+                        <td>@v.CurrencyCode</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= (int)(decimal)v.OverallRating ? "bi-star-fill text-warning" : "bi-star text-muted")" style="font-size:.75rem"></i>
+                                }
+                            </div>
+                        </td>
+                        <td><span class="dvn-badge-status @v.Status.ToString().ToLower()">@v.Status</span></td>
+                        <td><a href="/Procurement/Vendors/@v.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Vendors.Any()){<tr><td colspan="8" class="text-center py-4 text-muted">No vendors found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

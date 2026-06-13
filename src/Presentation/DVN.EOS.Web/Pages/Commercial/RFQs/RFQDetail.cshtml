@@ -1,0 +1,285 @@
+@page "/Commercial/RFQs/{id:guid}"
+@model DVN.EOS.Web.Pages.Commercial.RFQs.RFQDetailModel
+@{
+    ViewData["Title"] = $"RFQ {Model.RFQ?.RFQNumber}";
+    ViewData["ActiveMenu"] = "RFQs";
+    var r = Model.RFQ;
+}
+@if (r is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>RFQ not found.</div></div> return; }
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/RFQs">RFQ Pipeline</a> / @r.RFQNumber</div>
+        <h1 class="dvn-page-title">@r.RFQNumber — @r.Title</h1>
+        <div class="dvn-page-subtitle">
+            <span class="dvn-badge-status @r.Status.ToLower().Replace("costinginprogress","in_progress")">@r.Status.Replace("CostingInProgress","Costing")</span>
+            &nbsp;Source: @r.Source &nbsp;|&nbsp; @r.CreatedAt.ToString("dd MMM yyyy")
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (r.Status is "New" or "UnderReview" or "Assigned")
+        {
+            <a href="/Costing/Worksheet?rfqId=@r.RFQId" class="btn btn-dvn-primary">
+                <i class="bi bi-calculator me-1"></i>Start Costing
+            </a>
+        }
+        @if (r.Status is "New" or "UnderReview")
+        {
+            <form method="post" asp-page-handler="MarkNoBid">
+                <input type="hidden" name="id" value="@r.RFQId" />
+                <button type="submit" class="btn btn-outline-secondary btn-sm" data-confirm="Mark as No Bid?">No Bid</button>
+            </form>
+        }
+        @if (r.Status is "Quoted" or "Negotiation")
+        {
+            <form method="post" asp-page-handler="MarkLost">
+                <input type="hidden" name="id" value="@r.RFQId" />
+                <input type="hidden" name="reason" value="Customer declined" />
+                <button type="submit" class="btn btn-outline-danger btn-sm" data-confirm="Mark as Lost?">Mark Lost</button>
+            </form>
+        }
+    </div>
+</div>
+
+@if (TempData["Success"] is string suc)
+{ <div class="dvn-alert dvn-alert-success mb-3"><i class="bi bi-check-circle"></i><div>@suc</div></div> }
+@if (TempData["Error"] is string err)
+{ <div class="dvn-alert dvn-alert-critical mb-3"><i class="bi bi-x-circle"></i><div>@err</div></div> }
+@if (TempData["Info"] is string inf)
+{ <div class="dvn-alert mb-3" style="border-color:#6c757d"><i class="bi bi-info-circle"></i><div>@inf</div></div> }
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <!-- RFQ Details Card -->
+        <div class="dvn-card mb-3">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-info-circle me-2"></i>RFQ Details</h6></div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Customer</td><td>@(r.ProspectName ?? r.CustomerId?.ToString()[..8] ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Category</td><td>@(r.ProductCategory ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Qty Required</td><td>@(r.QuantityRequired?.ToString() ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Target Price</td><td>@(r.TargetPrice.HasValue ? $"{r.TargetCurrency} {r.TargetPrice:N2}" : "—")</td></tr>
+                <tr><td class="text-muted py-1">Required By</td><td>@(r.RequiredByDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Assigned To</td><td>@(r.AssignedTo.HasValue ? r.AssignedTo.Value.ToString()[..8]+"…" : "Unassigned")</td></tr>
+                <tr><td class="text-muted py-1">Age</td><td>@((int)(DateTimeOffset.UtcNow - r.CreatedAt).TotalDays) days</td></tr>
+            </table>
+            @if (!string.IsNullOrEmpty(r.Description))
+            {
+                <div class="mt-2 pt-2 border-top small text-muted">@r.Description</div>
+            }
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dvn-card mb-3">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-lightning me-2"></i>Actions</h6></div>
+            <div class="d-grid gap-2">
+                <a href="/Costing/Worksheet?rfqId=@r.RFQId" class="btn btn-dvn-primary btn-sm">
+                    <i class="bi bi-calculator me-1"></i>Open Costing Worksheet
+                </a>
+                @if (r.CostingId.HasValue)
+                {
+                    <a href="/api/v1/commercial/rfqs/@r.RFQId/quotation/generate" class="btn btn-dvn-navy btn-sm">
+                        <i class="bi bi-file-text me-1"></i>Generate Quotation
+                    </a>
+                }
+                @if (Model.LinkedInquiryId.HasValue)
+                {
+                    <a href="/Commercial/Inquiries/Detail?id=@Model.LinkedInquiryId" class="btn btn-success btn-sm">
+                        <i class="bi bi-arrow-right-circle me-1"></i>Open DVN Inquiry @Model.LinkedInquiryNo
+                    </a>
+                }
+            </div>
+        </div>
+
+        <!-- Assign -->
+        @if (r.Status is "New" or "UnderReview")
+        {
+            <div class="dvn-card mb-3">
+                <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-person-check me-2"></i>Assign</h6></div>
+                <form method="post" asp-page-handler="Assign">
+                    <input type="hidden" name="id" value="@r.RFQId" />
+                    <select name="assignedTo" class="dvn-input mb-2">
+                        @foreach (var u in Model.CostingUsers)
+                        {
+                            <option value="@u.UserId">@u.FullName</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-dvn-navy btn-sm w-100">Assign to Costing</button>
+                </form>
+            </div>
+        }
+
+        <!-- Convert to DVN Inquiry -->
+        @if (r.Status is not "Won" and not "Lost" and not "NoBid" and not "Cancelled" and not "Expired")
+        {
+            <div class="dvn-card">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title"><i class="bi bi-arrow-right-square me-2"></i>DVN Sales Flow</h6>
+                </div>
+                @if (Model.LinkedInquiryId.HasValue)
+                {
+                    <div class="text-center py-2 small text-success">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        Converted to <a href="/Commercial/Inquiries/Detail?id=@Model.LinkedInquiryId">@Model.LinkedInquiryNo</a>
+                    </div>
+                }
+                else
+                {
+                    <p class="small text-muted mb-2">Convert this RFQ into a DVN Sales Inquiry to begin the Quotation → PI → Order flow.</p>
+                    <button class="btn btn-dvn-primary btn-sm w-100 mb-0"
+                            onclick="document.getElementById('convertPanel').classList.toggle('d-none')">
+                        <i class="bi bi-arrow-right-circle me-1"></i>Convert to DVN Inquiry
+                    </button>
+                    <div id="convertPanel" class="d-none mt-3">
+                        <form method="post" asp-page-handler="ConvertToInquiry">
+                            <input type="hidden" name="id" value="@r.RFQId" />
+                            <div class="mb-2">
+                                <label class="dvn-form-label">Customer Name *</label>
+                                <input name="customerName" class="dvn-input" value="@(r.ProspectName ?? "")" required />
+                            </div>
+                            <div class="mb-2">
+                                <label class="dvn-form-label">Source</label>
+                                <select name="source" class="dvn-input">
+                                    <option value="Manual" selected="@(r.Source=="Manual")">Manual</option>
+                                    <option value="WhatsApp" selected="@(r.Source=="WhatsApp")">WhatsApp</option>
+                                    <option value="Email" selected="@(r.Source=="Email")">Email</option>
+                                    <option value="CustomerPortal" selected="@(r.Source=="CustomerPortal")">Customer Portal</option>
+                                    <option value="Exhibition" selected="@(r.Source=="Exhibition")">Exhibition</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="dvn-form-label">Weight per Piece (grams)</label>
+                                <input type="number" name="weightGrams" id="weightGrams" class="dvn-input"
+                                       step="0.001" min="0" placeholder="e.g. 3.5"
+                                       oninput="updateWaxWeight(this.value)" />
+                                <div id="waxWeightDisplay" class="small text-muted mt-1" style="display:none">
+                                    WaxWeight = <strong id="waxWeightVal"></strong> g
+                                    <span class="text-warning">(weight × 0.089)</span>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="dvn-form-label">
+                                    <input type="checkbox" name="createDesign" value="true" id="chkCreateDesign" checked
+                                           onchange="document.getElementById('catRow').classList.toggle('d-none', !this.checked)" />
+                                    Auto-create Design Master
+                                </label>
+                            </div>
+                            <div class="mb-2" id="catRow">
+                                <label class="dvn-form-label">Design Category</label>
+                                <select name="categoryId" class="dvn-input">
+                                    <option value="">— Select —</option>
+                                    @foreach (var c in Model.Categories)
+                                    {
+                                        <option value="@c.CategoryId"
+                                                selected="@(c.CategoryName.ToLower().Contains((r.ProductCategory ?? "").ToLower()) && !string.IsNullOrEmpty(r.ProductCategory))">
+                                            @c.CategoryName
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label class="dvn-form-label">Notes</label>
+                                <textarea name="notes" class="dvn-input" rows="2" placeholder="Add any additional notes..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-dvn-primary btn-sm w-100">
+                                <i class="bi bi-check-circle me-1"></i>Create DVN Inquiry
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-8">
+        <!-- Negotiation History -->
+        @if (r.NegotiationRoundCount > 0)
+        {
+            <div class="dvn-card mb-4">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title"><i class="bi bi-arrow-left-right me-2"></i>Negotiation History (@r.NegotiationRoundCount rounds)</h6>
+                </div>
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead><tr><th>#</th><th>DVN Offer</th><th>Customer Counter</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var n in Model.NegotiationRounds)
+                            {
+                                <tr>
+                                    <td>Round @n.RoundNumber</td>
+                                    <td class="fw-bold">@(n.DVNOfferedPrice?.ToString("N2") ?? "—")</td>
+                                    <td class="text-danger">@(n.CustomerCounterPrice?.ToString("N2") ?? "—")</td>
+                                    <td>@n.NegotiatedAt.ToString("dd MMM HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <!-- Record Negotiation -->
+        @if (r.Status is "Quoted" or "Negotiation")
+        {
+            <div class="dvn-card mb-4">
+                <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-chat-dots me-2"></i>Record Negotiation Round</h6></div>
+                <form method="post" asp-page-handler="RecordNegotiation" class="row g-2">
+                    <input type="hidden" name="id" value="@r.RFQId" />
+                    <div class="col-md-4"><input name="dvnPrice" type="number" class="dvn-input" placeholder="DVN Offered Price" step="0.01" /></div>
+                    <div class="col-md-4"><input name="customerPrice" type="number" class="dvn-input" placeholder="Customer Counter Price" step="0.01" /></div>
+                    <div class="col-md-4"><button type="submit" class="btn btn-dvn-navy w-100">Record Round</button></div>
+                </form>
+            </div>
+        }
+
+        <!-- Linked documents -->
+        <div class="dvn-card">
+            <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-link me-2"></i>Linked Records</h6></div>
+            <div class="row g-3 text-center">
+                <div class="col-md-2">
+                    <div class="fw-bold fs-5">@(r.CostingId.HasValue ? "✅" : "—")</div>
+                    <small class="text-muted">Costing</small>
+                </div>
+                <div class="col-md-2">
+                    <div class="fw-bold fs-5">@(r.QuotationId.HasValue ? "✅" : "—")</div>
+                    <small class="text-muted">Quotation</small>
+                </div>
+                <div class="col-md-2">
+                    <div class="fw-bold fs-5">@(r.PIId.HasValue ? "✅" : "—")</div>
+                    <small class="text-muted">Proforma Invoice</small>
+                </div>
+                <div class="col-md-3">
+                    @if (r.SalesOrderId.HasValue)
+                    {
+                        <a href="/Commercial/Orders/@r.SalesOrderId" class="fw-bold fs-5 d-block text-success">✅</a>
+                    }
+                    else { <div class="fw-bold fs-5">—</div> }
+                    <small class="text-muted">Sales Order</small>
+                </div>
+                <div class="col-md-3">
+                    @if (Model.LinkedInquiryId.HasValue)
+                    {
+                        <a href="/Commercial/Inquiries/Detail?id=@Model.LinkedInquiryId" class="fw-bold fs-5 d-block text-success">✅</a>
+                    }
+                    else { <div class="fw-bold fs-5 text-muted">—</div> }
+                    <small class="text-muted">DVN Inquiry</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+function updateWaxWeight(val) {
+    var n = parseFloat(val);
+    var disp = document.getElementById('waxWeightDisplay');
+    var wv = document.getElementById('waxWeightVal');
+    if (!isNaN(n) && n > 0) {
+        wv.textContent = (n * 0.089).toFixed(4);
+        disp.style.display = '';
+    } else {
+        disp.style.display = 'none';
+    }
+}
+</script>
+}

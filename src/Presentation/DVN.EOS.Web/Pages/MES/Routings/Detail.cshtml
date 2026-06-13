@@ -1,0 +1,29 @@
+﻿@page "/MES/Routings/{id:guid}"
+@model DVN.EOS.Web.Pages.MES.Routings.DetailModel
+@{ ViewData["Title"] = $"Routing {Model.Routing?.RoutingCode}"; ViewData["ActiveMenu"] = "Routings"; var r = Model.Routing; }
+@if (r is null) { <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Routing not found.</div></div> return; }
+<div class="dvn-page-header">
+    <div><div class="dvn-breadcrumb"><a href="/MES/Routings">Routings</a> / @r.RoutingCode</div><h1 class="dvn-page-title">@r.RoutingName</h1><div class="dvn-page-subtitle"><code>@r.RoutingCode</code> &nbsp;|&nbsp; @r.ProductCategory &nbsp;|&nbsp; v@r.Version @(r.IsCurrent ? "<span class=''badge bg-success ms-1''>Current</span>" : "")</div></div>
+    <div class="d-flex gap-2"><a href="/MES/Routings/Create" class="btn btn-dvn-navy btn-sm"><i class="bi bi-plus me-1"></i>New Version</a></div>
+</div>
+<div class="dvn-card">
+    <div class="dvn-card-header"><h6 class="dvn-card-title"><i class="bi bi-list-ol me-2"></i>Production Stages (@r.Stages.Count stages)</h6></div>
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>#</th><th>Stage Name</th><th>Code</th><th>Work Center</th><th>Std Time</th><th>QC Checkpoint</th><th>Mandatory</th></tr></thead>
+            <tbody>
+                @foreach (var stage in r.Stages.OrderBy(s => s.Sequence)) {
+                    <tr>
+                        <td><span class="badge bg-secondary">@stage.Sequence</span></td>
+                        <td class="fw-bold">@stage.StageName</td>
+                        <td><code>@stage.StageCode</code></td>
+                        <td>@(stage.WorkCenterType ?? "—")</td>
+                        <td>@stage.StandardTimeMinutes min</td>
+                        <td>@(stage.IsQCCheckpoint ? "<span class=''badge bg-warning text-dark''>QC Required</span>" : "—")</td>
+                        <td>@(stage.IsMandatory ? "✅" : "Optional")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

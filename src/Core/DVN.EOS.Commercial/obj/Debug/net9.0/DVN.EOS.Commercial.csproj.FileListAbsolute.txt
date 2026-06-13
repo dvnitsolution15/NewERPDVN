@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.Commercial\bin\Debug\net9.0\DVN.EOS.Commercial.deps.json
+D:\251\DES\src\Core\DVN.EOS.Commercial\bin\Debug\net9.0\DVN.EOS.Commercial.dll
+D:\251\DES\src\Core\DVN.EOS.Commercial\bin\Debug\net9.0\DVN.EOS.Commercial.pdb
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.dll
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\refint\DVN.EOS.Commercial.dll
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.pdb
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\ref\DVN.EOS.Commercial.dll
+D:\251\DES\src\Core\DVN.EOS.Commercial\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.Commercial\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS.Commercial.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.Commercial\obj\Debug\net9.0\DVN.EOS..8E7D87ED.Up2Date

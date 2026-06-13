@@ -1,0 +1,168 @@
+@page "/MES/Orders/Create"
+@model DVN.EOS.Web.Pages.MES.Orders.CreateModel
+@{
+    ViewData["Title"] = "New Production Order";
+    ViewData["ActiveMenu"] = "ProductionOrders";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/MES/Orders">Production Orders</a> / New Order</div>
+        <h1 class="dvn-page-title">Create Production Order</h1>
+        <div class="dvn-page-subtitle">Manually create a production order (usually auto-created from a Sales Order)</div>
+    </div>
+</div>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="dvn-alert dvn-alert-critical mb-4"><i class="bi bi-x-circle"></i><div>@err</div></div>
+}
+
+<div class="dvn-card" style="max-width:700px">
+    <form method="post">
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">DVN Order No *</label>
+                @if (Model.AvailableSalesOrders.Any())
+                {
+                    <select name="DvnOrderNo" id="dvnOrderSelect" class="dvn-input" required>
+                        <option value="">— Select Sales Order —</option>
+                        @foreach (var (orderNo, display) in Model.AvailableSalesOrders)
+                        {
+                            if (Model.DvnOrderNo == orderNo)
+                            {
+                                <option value="@orderNo" selected>@display</option>
+                            }
+                            else
+                            {
+                                <option value="@orderNo">@display</option>
+                            }
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="DvnOrderNo" class="dvn-input" placeholder="DVN-ORD-000001" required />
+                    <small class="text-muted">No confirmed sales orders found. Enter order no manually.</small>
+                }
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Design Code *</label>
+                <select name="DesignCode" id="designCodeSelect" class="dvn-input" required>
+                    <option value="">— Select DVN Order first —</option>
+                    @if (!string.IsNullOrEmpty(Model.DesignCode))
+                    {
+                        <option value="@Model.DesignCode" selected>@Model.DesignCode</option>
+                    }
+                </select>
+                <small class="text-muted">Designs from selected order</small>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <label class="dvn-form-label">Quantity *</label>
+                <input asp-for="Quantity" id="quantityInput" type="number" class="dvn-input" value="1" min="1" required />
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Priority</label>
+                <select asp-for="Priority" class="dvn-input">
+                    <option value="Low">Low</option>
+                    <option value="Normal" selected>Normal</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="dvn-form-label">Estimated Cost</label>
+                <input asp-for="EstimatedCost" type="number" class="dvn-input" value="0" min="0" step="0.01" />
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6">
+                <label class="dvn-form-label">Target Start Date</label>
+                <input asp-for="TargetStartDate" type="date" class="dvn-input" />
+            </div>
+            <div class="col-md-6">
+                <label class="dvn-form-label">Target End Date</label>
+                <input asp-for="TargetEndDate" type="date" class="dvn-input" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="dvn-form-label">Routing Template</label>
+            <select asp-for="RoutingId" class="dvn-input">
+                <option value="">Select routing... (uses default if blank)</option>
+                @foreach (var r in Model.AvailableRoutings)
+                {
+                    <option value="@r.RoutingId">@r.RoutingCode — @r.RoutingName (@r.ProductCategory)</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-4">
+            <label class="dvn-form-label">Notes</label>
+            <textarea asp-for="Notes" class="dvn-input" rows="2" placeholder="Special instructions for production..."></textarea>
+        </div>
+
+        <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-dvn-primary">
+                <i class="bi bi-list-task me-1"></i>Create Production Order
+            </button>
+            <a href="/MES/Board" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const orderLines = @Html.Raw(Model.OrderLinesJson);
+    const dvnOrderSelect = document.getElementById('dvnOrderSelect');
+    const designCodeSelect = document.getElementById('designCodeSelect');
+    const quantityInput = document.getElementById('quantityInput');
+
+    function populateDesigns(orderNo, preselectSku) {
+        designCodeSelect.innerHTML = '<option value="">— Select Design —</option>';
+        const lines = orderLines[orderNo];
+        if (!lines || lines.length === 0) {
+            designCodeSelect.innerHTML = '<option value="">No design lines on this order</option>';
+            return;
+        }
+        lines.forEach(function(line) {
+            const opt = document.createElement('option');
+            opt.value = line.sku;
+            opt.textContent = line.display;
+            opt.dataset.qty = line.qty;
+            if (preselectSku && line.sku === preselectSku) opt.selected = true;
+            designCodeSelect.appendChild(opt);
+        });
+        // Auto-select if only one line
+        if (lines.length === 1 && !preselectSku) {
+            designCodeSelect.value = lines[0].sku;
+            quantityInput.value = lines[0].qty;
+        }
+    }
+
+    if (dvnOrderSelect) {
+        dvnOrderSelect.addEventListener('change', function() {
+            populateDesigns(this.value, null);
+            quantityInput.value = 1;
+        });
+
+        designCodeSelect.addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            if (selected && selected.dataset.qty) {
+                quantityInput.value = selected.dataset.qty;
+            }
+        });
+
+        // On page load: if an order was pre-selected (post-back after error), populate designs
+        const preselectedOrder = dvnOrderSelect.value;
+        const preselectedSku = '@Model.DesignCode';
+        if (preselectedOrder) {
+            populateDesigns(preselectedOrder, preselectedSku || null);
+        }
+    }
+</script>
+}

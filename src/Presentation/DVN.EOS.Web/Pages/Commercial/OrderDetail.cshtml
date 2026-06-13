@@ -1,0 +1,245 @@
+﻿@page "/Commercial/Orders/{id:guid}"
+@model DVN.EOS.Web.Pages.Commercial.OrderDetailModel
+@{
+    ViewData["Title"] = $"Order {Model.Order?.OrderNumber}";
+    ViewData["ActiveMenu"] = "Orders";
+    var o = Model.Order;
+}
+
+@if (o is null)
+{
+    <div class="dvn-alert dvn-alert-critical"><i class="bi bi-x-circle"></i><div>Order not found.</div></div>
+    return;
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb"><a href="/Commercial/Orders">Sales Orders</a> / @o.OrderNumber</div>
+        <h1 class="dvn-page-title">@o.OrderNumber</h1>
+        <div class="dvn-page-subtitle">
+            Ordered @o.OrderDate.ToString("dd MMM yyyy") &nbsp;|&nbsp;
+            <span class="dvn-badge-status @o.Status.ToLower().Replace("inproduction","in_progress").Replace("qcpassed","active")">
+                @o.Status.Replace("InProduction","In Production").Replace("QCPassed","QC Passed").Replace("ReadyForDispatch","Ready for Dispatch")
+            </span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (o.Status == "Draft")
+        {
+            <button class="btn btn-dvn-primary" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                <i class="bi bi-check-lg me-1"></i>Confirm Order
+            </button>
+        }
+        @if (o.Status is "Draft" or "Confirmed")
+        {
+            <button class="btn btn-outline-danger btn-sm"
+                    data-confirm="Cancel this order?"
+                    hx-post="/api/v1/commercial/orders/@o.OrderId/cancel">
+                <i class="bi bi-x me-1"></i>Cancel
+            </button>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <!-- Left Column: Order Info -->
+    <div class="col-lg-8">
+        <!-- Line Items -->
+        <div class="dvn-card mb-4">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-list-ul me-2"></i>Line Items</h6>
+                <span class="badge bg-secondary">@o.LineItems.Count item(s)</span>
+            </div>
+            <div class="dvn-table-wrap">
+                <table class="dvn-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Product</th>
+                            <th>Metal Spec</th>
+                            <th>Stone Spec</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                            <th>Production</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (line, idx) in o.LineItems.Select((l, i) => (l, i + 1)))
+                        {
+                            <tr>
+                                <td class="text-muted">@idx</td>
+                                <td>
+                                    <strong>@line.ProductDescription</strong>
+                                    @if (line.DesignId.HasValue)
+                                    {
+                                        <br /><a href="/PLM/Designs/@line.DesignId" class="small text-muted">
+                                            <i class="bi bi-gem me-1"></i>View Design
+                                        </a>
+                                    }
+                                </td>
+                                <td><small>@(line.MetalSpec ?? "—")</small></td>
+                                <td><small>@(line.StoneSpec ?? "—")</small></td>
+                                <td class="text-center">@line.Quantity</td>
+                                <td>@line.UnitPrice.ToString("N2") @line.CurrencyCode</td>
+                                <td><strong>@line.TotalPrice.ToString("N2")</strong></td>
+                                <td>
+                                    @if (line.ProductionStatus is not null)
+                                    {
+                                        <span class="dvn-badge-status @line.ProductionStatus.ToLower()">@line.ProductionStatus</span>
+                                    }
+                                    else { <span class="text-muted">—</span> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-bold">
+                            <td colspan="6" class="text-end">Subtotal:</td>
+                            <td>@o.TotalValue.ToString("N2") @o.CurrencyCode</td>
+                            <td></td>
+                        </tr>
+                        @if (o.TaxAmount != 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-end text-muted">Tax:</td>
+                                <td>@o.TaxAmount.ToString("N2")</td>
+                                <td></td>
+                            </tr>
+                        }
+                        <tr class="fw-bold fs-6">
+                            <td colspan="6" class="text-end">Net Payable:</td>
+                            <td class="text-gold">@o.NetPayable.ToString("N2") @o.CurrencyCode</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Amendments -->
+        @if (o.Amendments.Any())
+        {
+            <div class="dvn-card mb-4">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title"><i class="bi bi-pencil-square me-2"></i>Amendments</h6>
+                </div>
+                <div class="dvn-table-wrap">
+                    <table class="dvn-table">
+                        <thead><tr><th>#</th><th>Type</th><th>Field</th><th>Previous</th><th>New</th><th>Reason</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var a in o.Amendments.OrderByDescending(x => x.RequestedAt))
+                            {
+                                <tr>
+                                    <td>@a.AmendmentNumber</td>
+                                    <td>@a.AmendmentType</td>
+                                    <td>@(a.FieldChanged ?? "—")</td>
+                                    <td><small class="text-muted">@(a.PreviousValue ?? "—")</small></td>
+                                    <td><small>@(a.NewValue ?? "—")</small></td>
+                                    <td><small>@a.Reason</small></td>
+                                    <td><span class="dvn-badge-status @a.Status.ToLower()">@a.Status</span></td>
+                                    <td>@a.RequestedAt.ToString("dd MMM HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Right Column: Summary -->
+    <div class="col-lg-4">
+        <!-- Order Summary Card -->
+        <div class="dvn-card mb-4">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-info-circle me-2"></i>Order Summary</h6>
+            </div>
+            <table class="w-100 small">
+                <tr><td class="text-muted py-1">Customer ID</td><td class="text-end">@o.CustomerId.ToString()[..8]…</td></tr>
+                <tr><td class="text-muted py-1">Order Date</td><td class="text-end">@o.OrderDate.ToString("dd MMM yyyy")</td></tr>
+                <tr><td class="text-muted py-1">Requested Delivery</td><td class="text-end">@(o.RequestedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Confirmed Delivery</td>
+                    <td class="text-end @(o.ConfirmedDeliveryDate < DateOnly.FromDateTime(DateTime.UtcNow) && o.Status is not "Delivered" and not "Closed" ? "text-danger fw-bold" : "")">
+                        @(o.ConfirmedDeliveryDate?.ToString("dd MMM yyyy") ?? "—")
+                    </td>
+                </tr>
+                @if (o.ActualDeliveryDate.HasValue)
+                {
+                    <tr><td class="text-muted py-1">Actual Delivery</td><td class="text-end text-success fw-bold">@o.ActualDeliveryDate.Value.ToString("dd MMM yyyy")</td></tr>
+                }
+                <tr class="border-top"><td class="text-muted py-1">Payment Terms</td><td class="text-end">@(o.PaymentTerms ?? "—")</td></tr>
+                <tr><td class="text-muted py-1">Currency</td><td class="text-end">@o.CurrencyCode</td></tr>
+            </table>
+        </div>
+
+        <!-- Profitability Card -->
+        <div class="dvn-card mb-4">
+            <div class="dvn-card-header">
+                <h6 class="dvn-card-title"><i class="bi bi-graph-up me-2"></i>Profitability</h6>
+            </div>
+            <div class="text-center mb-3">
+                @if (o.ActualGrossMarginPct.HasValue)
+                {
+                    var m = o.ActualGrossMarginPct.Value;
+                    <div class="dvn-metal-weight @(m >= 20 ? "text-success" : m >= 10 ? "text-warning" : "text-danger")">
+                        @m.ToString("F1")%
+                    </div>
+                    <div class="dvn-metal-unit">Actual Gross Margin</div>
+                }
+                else
+                {
+                    <div class="text-muted">Margin finalized after delivery</div>
+                }
+            </div>
+            <table class="w-100 small">
+                <tr><td class="text-muted">Selling Price</td><td class="text-end fw-bold">@o.TotalValue.ToString("N2")</td></tr>
+                @if (o.TotalLandedCost > 0)
+                {
+                    <tr><td class="text-muted">Total Landed Cost</td><td class="text-end">@o.TotalLandedCost.ToString("N2")</td></tr>
+                    <tr class="border-top"><td class="text-muted">Gross Margin Amt</td><td class="text-end fw-bold text-success">@((o.TotalValue - o.TotalLandedCost).ToString("N2"))</td></tr>
+                }
+            </table>
+        </div>
+
+        <!-- Special Instructions -->
+        @if (!string.IsNullOrWhiteSpace(o.SpecialInstructions))
+        {
+            <div class="dvn-card">
+                <div class="dvn-card-header">
+                    <h6 class="dvn-card-title"><i class="bi bi-sticky me-2"></i>Special Instructions</h6>
+                </div>
+                <p class="small mb-0">@o.SpecialInstructions</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Confirm Order Modal -->
+@if (o.Status == "Draft")
+{
+    <div class="modal fade" id="confirmModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form method="post" asp-page-handler="Confirm">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Confirm Order @o.OrderNumber</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="orderId" value="@o.OrderId" />
+                        <div class="mb-3">
+                            <label class="dvn-form-label">Confirmed Delivery Date *</label>
+                            <input type="date" name="deliveryDate" class="dvn-input" required
+                                   min="@DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)).ToString("yyyy-MM-dd")" />
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-dvn-primary">Confirm Order</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

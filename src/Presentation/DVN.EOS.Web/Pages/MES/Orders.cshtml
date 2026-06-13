@@ -1,0 +1,111 @@
+﻿@page "/MES/Orders"
+@model DVN.EOS.Web.Pages.MES.OrdersModel
+@{
+    ViewData["Title"] = "Production Orders";
+    ViewData["ActiveMenu"] = "ProductionOrders";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Manufacturing Execution System</div>
+        <h1 class="dvn-page-title">Production Orders</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount total — @Model.ActiveCount in progress</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/MES/Board" class="btn btn-dvn-navy btn-sm">
+            <i class="bi bi-kanban me-1"></i>Board View
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="dvn-card mb-4">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <label class="dvn-form-label">Status</label>
+            <select name="status" class="dvn-input">
+                <option value="">All Statuses</option>
+                <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                <option value="Scheduled" selected="@(Model.Status == "Scheduled")">Scheduled</option>
+                <option value="InProgress" selected="@(Model.Status == "InProgress")">In Progress</option>
+                <option value="AwaitingQC" selected="@(Model.Status == "AwaitingQC")">Awaiting QC</option>
+                <option value="QCPassed" selected="@(Model.Status == "QCPassed")">QC Passed</option>
+                <option value="Completed" selected="@(Model.Status == "Completed")">Completed</option>
+                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button>
+        </div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead>
+                <tr>
+                    <th>PO Number</th>
+                    <th>Sales Order</th>
+                    <th>Qty</th>
+                    <th>Output</th>
+                    <th>Priority</th>
+                    <th>Progress</th>
+                    <th>Target Date</th>
+                    <th>Est. Cost</th>
+                    <th>Actual Cost</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var po in Model.Orders)
+                {
+                    <tr data-href="/MES/Orders/@po.ProductionOrderId" class="cursor-pointer">
+                        <td><strong class="text-gold">@po.PONumber</strong></td>
+                        <td><a href="/Commercial/Orders/@po.SalesOrderId" class="small">@po.SalesOrderId.ToString()[..8]…</a></td>
+                        <td>@po.Quantity</td>
+                        <td>@po.OutputQuantity <small class="text-muted">/ @po.Quantity</small></td>
+                        <td>
+                            <span class="dvn-badge-status @(po.Priority.ToLower() == "urgent" ? "red" : po.Priority.ToLower() == "high" ? "amber" : "new")">
+                                @po.Priority
+                            </span>
+                        </td>
+                        <td style="min-width:140px">
+                            <div class="dvn-progress">
+                                <div class="dvn-progress-bar" style="width:@po.ProgressPercent%"></div>
+                            </div>
+                            <small class="text-muted">@po.CompletedStages/@po.TotalStages stages</small>
+                        </td>
+                        <td>
+                            @if (po.TargetEndDate.HasValue)
+                            {
+                                var overdue = po.TargetEndDate.Value < DateOnly.FromDateTime(DateTime.UtcNow)
+                                    && po.Status is not "Completed" and not "Cancelled";
+                                <span class="@(overdue ? "text-danger fw-bold" : "")">
+                                    @po.TargetEndDate.Value.ToString("dd MMM")
+                                    @if (overdue){<span> ⚠️</span>}
+                                </span>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td>@po.EstimatedCost.ToString("N0")</td>
+                        <td class="@(po.ActualCostToDate > po.EstimatedCost ? "text-danger" : "")">
+                            @po.ActualCostToDate.ToString("N0")
+                        </td>
+                        <td>
+                            <span class="dvn-badge-status @po.Status.ToLower().Replace("inprogress","in_progress").Replace("awaitingqc","pending").Replace("qcpassed","active")">
+                                @po.Status.Replace("InProgress","In Progress").Replace("AwaitingQC","Awaiting QC").Replace("QCPassed","QC Passed")
+                            </span>
+                        </td>
+                        <td><a href="/MES/Orders/@po.ProductionOrderId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Orders.Any())
+                {
+                    <tr><td colspan="11" class="text-center py-4 text-muted">No production orders found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

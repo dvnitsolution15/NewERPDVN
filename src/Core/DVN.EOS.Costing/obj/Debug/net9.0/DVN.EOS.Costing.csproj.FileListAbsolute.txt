@@ -1,0 +1,15 @@
+D:\251\DES\src\Core\DVN.EOS.Costing\bin\Debug\net9.0\DVN.EOS.Costing.deps.json
+D:\251\DES\src\Core\DVN.EOS.Costing\bin\Debug\net9.0\DVN.EOS.Costing.dll
+D:\251\DES\src\Core\DVN.EOS.Costing\bin\Debug\net9.0\DVN.EOS.Costing.pdb
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.GeneratedMSBuildEditorConfig.editorconfig
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.AssemblyInfoInputs.cache
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.AssemblyInfo.cs
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.csproj.CoreCompileInputs.cache
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.dll
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\refint\DVN.EOS.Costing.dll
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.pdb
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\ref\DVN.EOS.Costing.dll
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS.Costing.csproj.AssemblyReference.cache
+D:\251\DES\src\Core\DVN.EOS.Costing\bin\Debug\net9.0\DVN.EOS.SharedKernel.dll
+D:\251\DES\src\Core\DVN.EOS.Costing\bin\Debug\net9.0\DVN.EOS.SharedKernel.pdb
+D:\251\DES\src\Core\DVN.EOS.Costing\obj\Debug\net9.0\DVN.EOS..49DBE21B.Up2Date

@@ -1,0 +1,90 @@
+﻿@page "/Quality/Inspections"
+@model DVN.EOS.Web.Pages.Quality.InspectionsModel
+@{
+    ViewData["Title"] = "Quality Inspections";
+    ViewData["ActiveMenu"] = "QCInspections";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Quality Management</div>
+        <h1 class="dvn-page-title">Quality Inspections</h1>
+        <div class="dvn-page-subtitle">@Model.TotalCount inspections — @Model.FailCount failed this month</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Quality/CAPAs" class="btn btn-outline-danger btn-sm"><i class="bi bi-exclamation-triangle me-1"></i>CAPAs (@Model.OpenCAPACount open)</a>
+    </div>
+</div>
+
+<!-- Queue alerts -->
+@if (Model.PendingIQCCount > 0 || Model.PendingFinalQCCount > 0)
+{
+    <div class="dvn-alert dvn-alert-warning mb-4">
+        <i class="bi bi-clock-history fs-5"></i>
+        <div>
+            <strong>Inspection Queue:</strong>
+            @if (Model.PendingIQCCount > 0){<span>@Model.PendingIQCCount IQC pending &nbsp;|&nbsp;</span>}
+            @if (Model.PendingFinalQCCount > 0){<span>@Model.PendingFinalQCCount Final QC pending</span>}
+        </div>
+    </div>
+}
+
+<div class="dvn-card mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <select name="type" class="dvn-input">
+                <option value="">All Types</option>
+                <option value="IQC" selected="@(Model.TypeFilter == "IQC")">Incoming QC (IQC)</option>
+                <option value="InProcess" selected="@(Model.TypeFilter == "InProcess")">In-Process QC</option>
+                <option value="Final" selected="@(Model.TypeFilter == "Final")">Final QC</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="result" class="dvn-input">
+                <option value="">All Results</option>
+                <option value="Pass" selected="@(Model.ResultFilter == "Pass")">Pass</option>
+                <option value="Fail" selected="@(Model.ResultFilter == "Fail")">Fail</option>
+                <option value="ConditionalPass" selected="@(Model.ResultFilter == "ConditionalPass")">Conditional</option>
+            </select>
+        </div>
+        <div class="col-md-2"><button type="submit" class="btn btn-dvn-navy w-100"><i class="bi bi-funnel me-1"></i>Filter</button></div>
+    </form>
+</div>
+
+<div class="dvn-card">
+    <div class="dvn-table-wrap">
+        <table class="dvn-table">
+            <thead><tr><th>Date</th><th>Type</th><th>Inspector</th><th>Pieces</th><th>Defects</th><th>Result</th><th>Certificate</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var insp in Model.Inspections)
+                {
+                    var resultClass = insp.OverallResult switch {
+                        DVN.EOS.Quality.Domain.InspectionResult.Pass => "active",
+                        DVN.EOS.Quality.Domain.InspectionResult.Fail => "red",
+                        DVN.EOS.Quality.Domain.InspectionResult.ConditionalPass => "amber",
+                        _ => "new"
+                    };
+                    <tr>
+                        <td>@insp.InspectionDate.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge bg-secondary">@insp.InspectionType</span></td>
+                        <td>@insp.InspectorId.ToString()[..8]…</td>
+                        <td>@insp.TotalPiecesInspected</td>
+                        <td>@insp.Defects.Sum(d => d.DefectCount)</td>
+                        <td><span class="dvn-badge-status @resultClass">@(insp.OverallResult.HasValue ? insp.OverallResult.Value.ToString() : "Pending")</span></td>
+                        <td>
+                            @if (insp.CertificateDocumentId.HasValue)
+                            {
+                                <a href="/api/v1/documents/@insp.CertificateDocumentId/download" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            }
+                            else { <span class="text-muted">—</span> }
+                        </td>
+                        <td><a href="/Quality/Inspections/@insp.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (!Model.Inspections.Any()){<tr><td colspan="8" class="text-center py-4 text-muted">No inspections found.</td></tr>}
+            </tbody>
+        </table>
+    </div>
+</div>

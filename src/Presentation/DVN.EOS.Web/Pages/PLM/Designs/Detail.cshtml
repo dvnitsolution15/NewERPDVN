@@ -1,0 +1,505 @@
+﻿@page "/PLM/Designs/{id:guid}"
+@model DVN.EOS.Web.Pages.PLM.Designs.DetailModel
+@using DVN.EOS.PLM.Domain
+@{
+    ViewData["Title"] = Model.Design?.SKUNumber ?? "Design Detail";
+    var d = Model.Design!;
+    var statusLabel = DVN.EOS.PLM.Domain.DesignMaster.GetStatusLabel(d.Status);
+    var statusBadge = d.Status switch {
+        5 => "bg-success",
+        2 => "bg-primary",
+        3 => "bg-warning text-dark",
+        1 => "bg-secondary",
+        _ => "bg-light text-dark"
+    };
+}
+
+@if (d is null)
+{
+    <div class="alert alert-danger">Design not found.</div>
+    return;
+}
+
+<div class="container-fluid px-4 py-3">
+    <!-- Header -->
+    <div class="d-flex align-items-center mb-3 gap-2 flex-wrap">
+        <a asp-page="Index" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <span class="badge bg-dark fs-6 py-2 px-3">@d.SKUNumber</span>
+        <span class="fs-5 fw-semibold">@(d.Title ?? "(No Title)")</span>
+        <span class="badge @statusBadge ms-1">@statusLabel</span>
+        @if (d.IsActiveForQuotation)
+        {
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Eligible for Quotation</span>
+        }
+        <div class="ms-auto d-flex gap-1">
+            <a asp-page="Edit" asp-route-id="@d.Id" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"] <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"] <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Status Actions -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-2 d-flex gap-2 flex-wrap align-items-center">
+            <span class="text-muted small me-2">Status Actions:</span>
+            @if (d.Status == 1)
+            {
+                <form method="post" asp-page-handler="Confirm" asp-route-id="@d.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary btn-sm">Confirm</button>
+                </form>
+            }
+            @if (d.Status == 2)
+            {
+                <form method="post" asp-page-handler="Activate" asp-route-id="@d.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-success btn-sm">Mark Active</button>
+                </form>
+                <form method="post" asp-page-handler="Rectify" asp-route-id="@d.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-warning btn-sm">Send for Rectification</button>
+                </form>
+            }
+            @if (d.Status == 3)
+            {
+                <form method="post" asp-page-handler="Reconfirm" asp-route-id="@d.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary btn-sm">Re-confirm</button>
+                </form>
+            }
+            @if (d.Status == 5)
+            {
+                <form method="post" asp-page-handler="Deactivate" asp-route-id="@d.Id" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-secondary btn-sm">Deactivate</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <!-- Info Grid -->
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div class="row row-cols-2 row-cols-md-4 g-3 small">
+                <div><div class="text-muted">Category</div><div class="fw-semibold">@d.CategoryName</div></div>
+                <div><div class="text-muted">Subcategory</div><div class="fw-semibold">@d.SubcategoryName</div></div>
+                <div><div class="text-muted">Wax Weight</div><div class="fw-semibold">@d.WaxWeight.ToString("0.####") g</div></div>
+                @if (d.IsExclusiveClient) {
+                    <div><div class="text-muted">Exclusive Client</div>
+                        <div class="fw-semibold"><i class="bi bi-person-lock text-warning me-1"></i>@(d.ExclusiveClientName ?? "Yes")</div></div>
+                }
+                <div><div class="text-muted">Master Dye No.</div><div class="fw-semibold">@(d.MasterDyeNumber ?? "-")</div></div>
+                <div><div class="text-muted">Main Texture</div><div class="fw-semibold">@(d.MainTextureName ?? "-")</div></div>
+                <div><div class="text-muted">Sub Texture</div><div class="fw-semibold">@(d.SubTextureName ?? "-")</div></div>
+                <div><div class="text-muted">Tags</div><div class="fw-semibold">@(d.Tags ?? "-")</div></div>
+                <div><div class="text-muted">Created</div><div class="fw-semibold">@d.CreatedAt.ToString("dd MMM yyyy")</div></div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(d.Description))
+            {
+                <div class="mt-3 small"><span class="text-muted">Description:</span> @d.Description</div>
+            }
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-3" id="designTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#stonesTab">Stones (@d.Stones.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#metalsTab">Metals (@d.Metals.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#findingsTab">Findings (@d.Findings.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#dimensionsTab">Dimensions (@d.Dimensions.Count)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#imagesTab">Images (@d.Images.Count)</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- STONES TAB -->
+        <div class="tab-pane fade show active" id="stonesTab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-sm table-hover mb-3">
+                        <thead class="table-light"><tr>
+                            <th>#</th><th>Stone</th><th>Shape</th><th>Size</th><th>Color</th><th>Clarity</th><th class="text-end">Qty</th><th>Default</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var s in d.Stones.OrderBy(x => x.Sequence))
+                            {
+                                <tr>
+                                    <td>@s.Sequence</td>
+                                    <td>@s.StoneName</td><td>@s.ShapeName</td><td>@s.SizeName</td>
+                                    <td>@s.ColorName</td><td>@s.ClarityName</td>
+                                    <td class="text-end">@s.Quantity</td>
+                                    <td>@(s.IsDefault ? "Yes" : "")</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="RemoveStone" asp-route-id="@d.Id"
+                                              asp-route-stoneId="@s.Id" class="d-inline"
+                                              onsubmit="return confirm('Remove stone?')">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-outline-danger btn-sm py-0 px-1">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <form method="post" asp-page-handler="AddStone" asp-route-id="@d.Id" class="border rounded p-3 bg-light">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Stone Name</label>
+                                <input asp-for="Stone.StoneName" class="form-control form-control-sm" placeholder="CZ, Diamond..." />
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label form-label-sm">Stone ID</label>
+                                <input asp-for="Stone.StoneId" type="number" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Shape</label>
+                                <input asp-for="Stone.ShapeName" class="form-control form-control-sm" placeholder="Round..." />
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label form-label-sm">Size</label>
+                                <input asp-for="Stone.SizeName" class="form-control form-control-sm" placeholder="1.5mm" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Color</label>
+                                <input asp-for="Stone.ColorName" class="form-control form-control-sm" placeholder="White..." />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Clarity</label>
+                                <input asp-for="Stone.ClarityName" class="form-control form-control-sm" value="Standard" />
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label form-label-sm">Qty</label>
+                                <input asp-for="Stone.Quantity" type="number" step="0.0001" min="0" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- METALS TAB -->
+        <div class="tab-pane fade" id="metalsTab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-sm table-hover mb-3">
+                        <thead class="table-light"><tr>
+                            <th>#</th><th>Metal</th><th>Karat</th><th>Tone</th><th>Default</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var m in d.Metals.OrderBy(x => x.Sequence))
+                            {
+                                <tr>
+                                    <td>@m.Sequence</td>
+                                    <td>@m.MetalName</td><td>@m.KaratName</td><td>@m.ToneName</td>
+                                    <td>@(m.IsDefault ? "Yes" : "")</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="RemoveMetal" asp-route-id="@d.Id"
+                                              asp-route-metalId="@m.Id" class="d-inline"
+                                              onsubmit="return confirm('Remove metal?')">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-outline-danger btn-sm py-0 px-1">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <form method="post" asp-page-handler="AddMetal" asp-route-id="@d.Id" class="border rounded p-3 bg-light">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">Metal Name</label>
+                                <input asp-for="Metal.MetalName" class="form-control form-control-sm" placeholder="Gold, Silver..." />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Karat</label>
+                                <input asp-for="Metal.KaratName" class="form-control form-control-sm" placeholder="18K, 22K..." />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">Tone</label>
+                                <input asp-for="Metal.ToneName" class="form-control form-control-sm" placeholder="Yellow, White, Rose..." />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end gap-2">
+                                <div class="form-check mb-1">
+                                    <input asp-for="Metal.IsDefault" class="form-check-input" type="checkbox" />
+                                    <label class="form-check-label small">Default</label>
+                                </div>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINDINGS TAB -->
+        <div class="tab-pane fade" id="findingsTab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-sm table-hover mb-3">
+                        <thead class="table-light"><tr>
+                            <th>#</th><th>Type</th><th>Description</th><th class="text-end">Qty</th><th>UOM</th><th></th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var f in d.Findings.OrderBy(x => x.Sequence))
+                            {
+                                <tr>
+                                    <td>@f.Sequence</td>
+                                    <td>@f.FindingType</td><td>@(f.Description ?? "-")</td>
+                                    <td class="text-end">@f.Quantity</td><td>@f.UOM</td>
+                                    <td>
+                                        <form method="post" asp-page-handler="RemoveFinding" asp-route-id="@d.Id"
+                                              asp-route-findingId="@f.Id" class="d-inline"
+                                              onsubmit="return confirm('Remove finding?')">
+                                            @Html.AntiForgeryToken()
+                                            <button class="btn btn-outline-danger btn-sm py-0 px-1">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <form method="post" asp-page-handler="AddFinding" asp-route-id="@d.Id" class="border rounded p-3 bg-light">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">Finding Type</label>
+                                <input asp-for="Finding.FindingType" class="form-control form-control-sm" placeholder="Clasp, Hook, Jump-ring..." required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label form-label-sm">Description</label>
+                                <input asp-for="Finding.Description" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Quantity</label>
+                                <input asp-for="Finding.Quantity" type="number" step="0.0001" min="0" class="form-control form-control-sm" />
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">UOM</label>
+                                <input asp-for="Finding.UOM" class="form-control form-control-sm" value="pcs" />
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- DIMENSIONS TAB -->
+        <div class="tab-pane fade" id="dimensionsTab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <table class="table table-sm table-hover mb-3">
+                        <thead class="table-light"><tr>
+                            <th>Type</th><th>Size</th><th>Width</th><th>Height</th><th>Thickness</th><th>Length</th><th>Inner Dia.</th><th>Outer Dia.</th><th>UOM</th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var dim in d.Dimensions)
+                            {
+                                <tr>
+                                    <td>@dim.DimensionType</td><td>@(dim.Size ?? "-")</td>
+                                    <td>@(dim.Width?.ToString("0.##") ?? "-")</td>
+                                    <td>@(dim.Height?.ToString("0.##") ?? "-")</td>
+                                    <td>@(dim.Thickness?.ToString("0.##") ?? "-")</td>
+                                    <td>@(dim.Length?.ToString("0.##") ?? "-")</td>
+                                    <td>@(dim.InnerDiameter?.ToString("0.##") ?? "-")</td>
+                                    <td>@(dim.OuterDiameter?.ToString("0.##") ?? "-")</td>
+                                    <td>@dim.UOM</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <form method="post" asp-page-handler="SetDimension" asp-route-id="@d.Id" class="border rounded p-3 bg-light">
+                        @Html.AntiForgeryToken()
+                        <div class="row g-2">
+                            <div class="col-md-2">
+                                <label class="form-label form-label-sm">Dimension Type</label>
+                                <select asp-for="Dimension.DimensionType" class="form-select form-select-sm">
+                                    @foreach (var dt in Enum.GetValues<DesignDimensionType>())
+                                    {
+                                        <option value="@dt">@dt</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-1"><label class="form-label form-label-sm">Size</label><input asp-for="Dimension.Size" class="form-control form-control-sm" /></div>
+                            <div class="col-md-1"><label class="form-label form-label-sm">Width</label><input asp-for="Dimension.Width" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-1"><label class="form-label form-label-sm">Height</label><input asp-for="Dimension.Height" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-1"><label class="form-label form-label-sm">Thick</label><input asp-for="Dimension.Thickness" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-1"><label class="form-label form-label-sm">Length</label><input asp-for="Dimension.Length" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-2"><label class="form-label form-label-sm">Inner Dia.</label><input asp-for="Dimension.InnerDiameter" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-2"><label class="form-label form-label-sm">Outer Dia.</label><input asp-for="Dimension.OuterDiameter" type="number" step="0.01" class="form-control form-control-sm" /></div>
+                            <div class="col-md-1 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Save</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- IMAGES TAB -->
+        <div class="tab-pane fade" id="imagesTab">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <!-- Gallery -->
+                    @if (d.Images.Any())
+                    {
+                        <div class="d-flex flex-wrap gap-3 mb-4">
+                            @foreach (var img in d.Images.OrderBy(x => x.Sequence))
+                            {
+                                <div style="position:relative;width:130px">
+                                    <div class="border rounded text-center p-1" style="background:#f8f9fa">
+                                        @if (img.MediaType == DesignMediaType.Image && img.BlobUrl != null)
+                                        {
+                                            <img src="@img.BlobUrl" class="img-thumbnail mb-1"
+                                                 style="height:100px;width:118px;object-fit:cover;cursor:pointer"
+                                                 onclick="openDesignLightbox('@img.BlobUrl','@img.FileName')"
+                                                 alt="@img.FileName" />
+                                        }
+                                        else
+                                        {
+                                            <div style="height:100px;display:flex;align-items:center;justify-content:center">
+                                                <i class="bi bi-@(img.MediaType == DesignMediaType.Video ? "camera-video" : "image") fs-2 text-muted"></i>
+                                            </div>
+                                        }
+                                        <div class="small text-truncate" style="max-width:118px" title="@img.FileName">@img.FileName</div>
+                                        @if (img.IsMain) {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:.65rem">★ Main</span>
+                                        }
+                                    </div>
+                                    <!-- Delete button -->
+                                    <form method="post" asp-page-handler="RemoveImage" asp-route-id="@d.Id"
+                                          style="position:absolute;top:4px;right:4px">
+                                        <input type="hidden" name="imageId" value="@img.Id" />
+                                        <button type="submit" class="btn btn-sm p-0"
+                                                style="width:22px;height:22px;background:rgba(220,53,69,.85);border:none;border-radius:50%;color:#fff;font-size:.75rem;line-height:1"
+                                                onclick="return confirm('Remove this image?')" title="Remove">×</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center text-muted py-3 mb-3">
+                            <i class="bi bi-images d-block fs-2 mb-1"></i>No images yet. Upload files or add a Blob URL below.
+                        </div>
+                    }
+
+                    <!-- Upload files (multi) -->
+                    <div class="border rounded p-3 mb-3">
+                        <div class="fw-semibold small mb-2"><i class="bi bi-upload me-1"></i>Upload Image Files</div>
+                        <form method="post" enctype="multipart/form-data" asp-page-handler="UploadImages" asp-route-id="@d.Id">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-2 align-items-end">
+                                <div class="col">
+                                    <label class="form-label form-label-sm text-muted">Select files (JPG/PNG/WebP/GIF · max 10 MB each · up to 20)</label>
+                                    <input type="file" name="files" class="form-control form-control-sm"
+                                           multiple accept="image/jpeg,image/png,image/webp,image/gif"
+                                           onchange="previewDesignImages(this)" />
+                                </div>
+                                <div class="col-auto d-flex flex-column align-items-center gap-1">
+                                    <div class="form-check">
+                                        <input type="checkbox" name="isMainFirst" value="true" class="form-check-input" id="chkMainFirst" />
+                                        <label class="form-check-label small" for="chkMainFirst">Set first as Main</label>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-sm px-4">Upload</button>
+                                </div>
+                            </div>
+                            <div id="designImgPreview" class="d-flex flex-wrap gap-2 mt-2"></div>
+                        </form>
+                    </div>
+
+                    <!-- Add by Blob URL -->
+                    <details class="border rounded p-3">
+                        <summary class="fw-semibold small" style="cursor:pointer"><i class="bi bi-link-45deg me-1"></i>Add via Blob / External URL</summary>
+                        <form method="post" asp-page-handler="AddImage" asp-route-id="@d.Id" class="mt-2">
+                            @Html.AntiForgeryToken()
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label form-label-sm">File Name</label>
+                                    <input asp-for="Image.FileName" class="form-control form-control-sm" required placeholder="design-front.jpg" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label form-label-sm">Blob / CDN URL</label>
+                                    <input asp-for="Image.BlobUrl" class="form-control form-control-sm" placeholder="https://storage.azure.com/..." />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label form-label-sm">Media Type</label>
+                                    <select asp-for="Image.MediaType" class="form-select form-select-sm">
+                                        <option value="@DesignMediaType.Image">Image</option>
+                                        <option value="@DesignMediaType.Video">Video</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <div class="form-check mb-1">
+                                        <input asp-for="Image.IsMain" class="form-check-input" type="checkbox" />
+                                        <label class="form-check-label small">Main</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Add</button>
+                                </div>
+                            </div>
+                        </form>
+                    </details>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Design image lightbox -->
+        <div id="designLightbox" onclick="closeDesignLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;align-items:center;justify-content:center;flex-direction:column">
+            <img id="dlbImg" style="max-width:90vw;max-height:85vh;border-radius:8px" />
+            <div id="dlbCaption" class="text-white mt-2 small"></div>
+            <button onclick="closeDesignLightbox()" style="position:absolute;top:16px;right:24px;background:none;border:none;color:white;font-size:2rem">&times;</button>
+        </div>
+        <script>
+        function openDesignLightbox(src, name) {
+            const lb = document.getElementById('designLightbox');
+            document.getElementById('dlbImg').src = src;
+            document.getElementById('dlbCaption').textContent = name;
+            lb.style.display = 'flex';
+        }
+        function closeDesignLightbox() { document.getElementById('designLightbox').style.display = 'none'; }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDesignLightbox(); });
+
+        function previewDesignImages(input) {
+            const grid = document.getElementById('designImgPreview');
+            grid.innerHTML = '';
+            Array.from(input.files).slice(0, 20).forEach(f => {
+                if (!f.type.startsWith('image/')) return;
+                const img = document.createElement('img');
+                img.style = 'height:70px;width:70px;object-fit:cover;border-radius:4px;border:1px solid #dee2e6';
+                img.title = f.name;
+                const r = new FileReader();
+                r.onload = e => img.src = e.target.result;
+                r.readAsDataURL(f);
+                grid.appendChild(img);
+            });
+        }
+        </script>
+    </div>
+</div>
+

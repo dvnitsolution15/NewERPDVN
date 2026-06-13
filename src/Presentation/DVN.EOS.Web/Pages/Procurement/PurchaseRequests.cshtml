@@ -1,0 +1,70 @@
+@page
+@model DVN.EOS.Web.Pages.Procurement.PurchaseRequestsModel
+@{
+    ViewData["Title"] = "Purchase Requests";
+    ViewData["ActiveMenu"] = "PurchaseRequests";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-0">Purchase Requests</h2>
+        <small class="text-muted">Material procurement requests — create, review, convert to PO</small>
+    </div>
+    <a href="/Procurement/PurchaseRequests/Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-circle me-1"></i> New PR
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>PR Number</th>
+                        <th>Requested By</th>
+                        <th>Lines</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Required By</th>
+                        <th>Created</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pr in Model.PRs)
+                    {
+                        <tr>
+                            <td><a href="/Procurement/PurchaseRequests/Detail/@pr.Id"><code>@pr.PRNumber</code></a></td>
+                            <td class="text-muted small">@pr.RequestedBy</td>
+                            <td class="text-center">@pr.LineCount</td>
+                            <td>
+                                <span class="badge @(pr.Priority == "Urgent" ? "bg-danger" : pr.Priority == "High" ? "bg-warning text-dark" : "bg-secondary") bg-opacity-75 small">
+                                    @pr.Priority
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(pr.Status == "Approved" ? "bg-success" : pr.Status == "Rejected" ? "bg-danger" : pr.Status == "Submitted" ? "bg-primary" : "bg-secondary") bg-opacity-75 small">
+                                    @pr.Status
+                                </span>
+                            </td>
+                            <td class="text-muted small">@(pr.RequiredByDate.HasValue ? pr.RequiredByDate.Value.ToString("dd MMM yy") : "—")</td>
+                            <td class="text-muted small">@pr.CreatedAt.ToString("dd MMM yy")</td>
+                            <td>
+                                @if (pr.Status == "Approved")
+                                {
+                                    <a href="/Procurement/PurchaseOrders/Create?prId=@pr.Id" class="btn btn-xs btn-outline-primary btn-sm">Convert to PO</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.PRs.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-4">No purchase requests found.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

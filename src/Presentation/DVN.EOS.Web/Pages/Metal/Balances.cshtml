@@ -1,0 +1,99 @@
+@page "/Metal/Balances"
+@model DVN.EOS.Web.Pages.Metal.BalancesModel
+@{
+    ViewData["Title"] = "Metal Balances";
+    ViewData["ActiveMenu"] = "MetalBalances";
+}
+
+<div class="dvn-page-header">
+    <div>
+        <div class="dvn-breadcrumb">Metal Control</div>
+        <h1 class="dvn-page-title">Precious Metal Balances</h1>
+        <div class="dvn-page-subtitle">Real-time pure metal balance across all accounts</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/Metal/Ledger" class="btn btn-dvn-navy btn-sm">
+            <i class="bi bi-journal-text me-1"></i>Full Ledger
+        </a>
+        <a href="/Metal/AuditReport" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-clipboard-data me-1"></i>Audit Report
+        </a>
+    </div>
+</div>
+
+@if (Model.Balances.Any())
+{
+    <!-- Negative Balance Alert -->
+    @foreach (var neg in Model.Balances.Where(b => b.ClosingPureWeightGrams < 0))
+    {
+        <div class="dvn-alert dvn-alert-critical">
+            <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+            <div>
+                <strong>CRITICAL: NEGATIVE METAL BALANCE</strong><br />
+                @neg.KaratLabel balance is @neg.ClosingPureWeightGrams.ToString("F4")g — requires immediate Finance authorization.
+            </div>
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        @foreach (var balance in Model.Balances.OrderBy(b => b.MetalType).ThenBy(b => b.Karat))
+        {
+            var isNegative = balance.ClosingPureWeightGrams < 0;
+            <div class="col-md-4 col-lg-3">
+                <div class="dvn-card @(isNegative ? "border-danger" : "") text-center">
+                    <div class="dvn-metal-icon">
+                        @if (balance.MetalType == "Gold") { <text>🥇</text> }
+                        else if (balance.MetalType == "Silver") { <text>🥈</text> }
+                        else if (balance.MetalType == "Platinum") { <text>⚪</text> }
+                        else { <text>💎</text> }
+                    </div>
+                    <div class="dvn-metal-name">@balance.KaratLabel</div>
+                    <div class="dvn-metal-weight @(isNegative ? "text-danger" : "")">
+                        @balance.ClosingPureWeightGrams.ToString("F4")
+                    </div>
+                    <div class="dvn-metal-unit">grams pure</div>
+                    <hr class="my-2" />
+                    <div class="small text-muted">
+                        <span>@balance.EntryCount entries</span>
+                        @if (balance.LastEntryAt.HasValue)
+                        {
+                            <br /><span>Last: @balance.LastEntryAt.Value.ToString("dd MMM HH:mm")</span>
+                        }
+                    </div>
+                    <div class="mt-2">
+                        <a href="/Metal/Ledger?metalType=@balance.MetalType&karat=@balance.Karat"
+                           class="btn btn-sm btn-dvn-navy w-100">
+                            <i class="bi bi-journal-text me-1"></i>View Ledger
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="dvn-card">
+        <div class="dvn-card-header">
+            <h6 class="dvn-card-title"><i class="bi bi-lightning me-2"></i>Quick Actions</h6>
+        </div>
+        <div class="d-flex gap-3 flex-wrap">
+            <a href="/Metal/Ledger" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-journal me-1"></i>View Full Ledger
+            </a>
+            <a href="/Metal/AuditReport" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-clipboard-check me-1"></i>Generate Audit Report
+            </a>
+            <a href="/api/v1/metal/reports/export?metalType=Gold&karat=750" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-download me-1"></i>Export 18K Gold Report
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="dvn-card text-center py-5">
+        <i class="bi bi-currency-exchange fs-1 text-muted d-block mb-3"></i>
+        <h5>No Metal Records</h5>
+        <p class="text-muted">No precious metal movements have been recorded yet.</p>
+    </div>
+}
